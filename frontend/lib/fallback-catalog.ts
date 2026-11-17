@@ -3462,6 +3462,1061 @@ export const FALLBACK_PRODUCTS: ProductDetail[] = [
       }
     ]
   }
+,
+  {
+    "id": 83,
+    "name": "Pioneer Champion Series Dual 12\" Ported Subwoofer Enclosure",
+    "slug": "pioneer-champion-dual-12-ported-enclosure",
+    "brand": "Pioneer",
+    "model_number": "TS-W312D4 Dual Loaded Cabinet",
+    "category": {
+      "name": "Subwoofers & Bass",
+      "slug": "subwoofers"
+    },
+    "description": "Custom heavy-duty ported subwoofer enclosure pre-loaded with dual 12-inch Pioneer Champion Series subwoofers. Features thick high-density MDF construction, dual aero ports, heavy carpet finish, and reinforced internal bracing for extreme acoustic SPL output.",
+    "specifications": {
+      "Configuration": "Dual 12-Inch (30cm) Subwoofer Drivers",
+      "Enclosure Type": "Tuned Ported / Bass Reflex MDF Cabinet",
+      "Max Power": "3200 Watts Peak (Combined)",
+      "Terminals": "Heavy-Duty Gold-Plated Push Binding Posts",
+      "Cabinet Finish": "Non-Slip Automotive Charcoal Carpet with Embroidered Accent",
+      "Application": "Saloons, Hatchbacks, Station Wagons & SUVs"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/pioneer-champion-dual-12-ported-enclosure.jpg",
+      "alt_text": "Pioneer Champion Series Dual 12\" Ported Subwoofer Enclosure",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pioneer-champion-dual-12-ported-enclosure.jpg",
+        "alt_text": "Pioneer Champion Series Dual 12\" Ported Subwoofer Enclosure",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "name": "Kenwood KAC-HQR1004 HQ Reference 1200W 4/3/2-Channel Power Amplifier",
+    "slug": "kenwood-kac-hqr1004",
+    "brand": "Kenwood",
+    "model_number": "KAC-HQR1004",
+    "category": {
+      "name": "Power Amplifiers",
+      "slug": "amplifiers"
+    },
+    "description": "Kenwood HQ Reference series 4/3/2-channel bridgeable car audio power amplifier. Delivers 1200W maximum power with integrated high-pass and low-pass electronic crossover filters, 2-ohm stable stereo operation, and internal thermal cooling fan.",
+    "specifications": {
+      "Max Power": "1200 Watts Max",
+      "RMS Power": "100 Watts x 4 @ 4\u03a9",
+      "Channels": "4 / 3 / 2 Channel Bridgeable",
+      "Crossovers": "Variable Low-Pass & High-Pass Filters",
+      "Impedance Capability": "2-Ohm Stable Operation",
+      "Inputs": "RCA Line Inputs & Speaker-Level High Inputs with Signal Sensing",
+      "Cooling": "Internal High-Efficiency Forced-Air Cooling Fan",
+      "Dimensions": "326 mm x 187 mm x 55 mm"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/kenwood-kac-hqr1004.jpg",
+      "alt_text": "Kenwood KAC-HQR1004 HQ Reference 1200W Amplifier Front",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/kenwood-kac-hqr1004.jpg",
+        "alt_text": "Kenwood KAC-HQR1004 HQ Reference 1200W Amplifier Front",
+        "is_primary": true,
+        "sort_order": 0
+      },
+      {
+        "image_url": "/images/products/kenwood-kac-hqr1004-back.jpg",
+        "alt_text": "Kenwood KAC-HQR1004 Technical Specifications Rear View",
+        "is_primary": false,
+        "sort_order": 1
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "name": "Pioneer Champion Series PRO 12\" Slot-Ported Bass Cabinet",
+    "slug": "pioneer-champion-pro-12-slot-ported-sub",
+    "brand": "Pioneer",
+    "model_number": "TS-W3004D4 Pro Loaded Enclosure",
+    "category": {
+      "name": "Subwoofers & Bass",
+      "slug": "subwoofers"
+    },
+    "description": "Heavy-duty custom carpeted bass cabinet loaded with Pioneer Champion Series PRO 12-inch 2400W subwoofer driver. Precision engineered slot-port airflow design maximizes acoustic pressure and eliminates chuffing noise during heavy bass excursion.",
+    "specifications": {
+      "Driver": "Pioneer Champion Series PRO 12\" (30cm)",
+      "Max Power": "2400 Watts Peak",
+      "Enclosure Type": "Tuned Slot-Port Bass Reflex",
+      "Cabinet Construction": "Thick High-Density MDF with Charcoal Carpet",
+      "Terminals": "Spring-Loaded Heavy-Gauge Binding Posts"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/pioneer-champion-pro-12-slot-ported-sub.jpg",
+      "alt_text": "Pioneer Champion Series PRO 12\" Slot-Ported Bass Cabinet",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pioneer-champion-pro-12-slot-ported-sub.jpg",
+        "alt_text": "Pioneer Champion Series PRO 12\" Slot-Ported Bass Cabinet",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "name": "Pioneer Champion Series 12\" Subwoofer with 32-Segment RGB Spectrum Display",
+    "slug": "pioneer-champion-12-sub-rgb-spectrum",
+    "brand": "Pioneer",
+    "model_number": "TS-W312D4 RGB Edition",
+    "category": {
+      "name": "Subwoofers & Bass",
+      "slug": "subwoofers"
+    },
+    "description": "Pioneer Champion Series 12-inch subwoofer driver paired with an integrated 32-segment sound-reactive RGB spectrum level analyzer. Visualizes real-time acoustic bass pressure alongside verified high cone excursion.",
+    "specifications": {
+      "Driver Size": "12\" (30cm) IMPP Composite Cone",
+      "Max Power": "1600 Watts Peak",
+      "Voice Coil": "Dual 4-Ohm High-Temp Voice Coil",
+      "Lighting": "32-Segment Sound-Reactive Multi-Color LED Spectrum Bar",
+      "Application": "Custom Boot Installs, Demo Vehicles & Bass Builds"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/pioneer-champion-12-sub-rgb-spectrum.jpg",
+      "alt_text": "Pioneer Champion Series 12\" Subwoofer with RGB Spectrum Display",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pioneer-champion-12-sub-rgb-spectrum.jpg",
+        "alt_text": "Pioneer Champion Series 12\" Subwoofer with RGB Spectrum Display",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "name": "B2 Audio High-Excursion Competition Subwoofer Driver",
+    "slug": "b2-audio-competition-subwoofer",
+    "brand": "B2 Audio",
+    "model_number": "Rage / Riot Series High-Excursion",
+    "category": {
+      "name": "Subwoofers & Bass",
+      "slug": "subwoofers"
+    },
+    "description": "Competition-grade high-excursion subwoofer driver engineered for extreme SPL sound pressure. Features pure carbon-fiber dust cap, heavy red double-stitched tall-roll surround, reinforced non-pressed pulp cone, and high-temp voice coil.",
+    "specifications": {
+      "Dust Cap": "Genuine Woven Carbon-Fiber Cap",
+      "Surround": "High-Roll Foam with Red Double-Stitching",
+      "Basket": "Cast Aluminium Heavy-Duty Frame",
+      "Motor Structure": "Oversized High-Grade Ferrite Magnet",
+      "Application": "SPL Competition & Ground-Pounding Bass"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/b2-audio-competition-subwoofer.jpg",
+      "alt_text": "B2 Audio High-Excursion Competition Subwoofer Driver",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/b2-audio-competition-subwoofer.jpg",
+        "alt_text": "B2 Audio High-Excursion Competition Subwoofer Driver",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "name": "Fi Car Audio Ultra-High-Excursion Competition Subwoofer Driver",
+    "slug": "fi-audio-competition-subwoofer",
+    "brand": "Fi Car Audio",
+    "model_number": "BTL / SP4 Series",
+    "category": {
+      "name": "Subwoofers & Bass",
+      "slug": "subwoofers"
+    },
+    "description": "Ultra-heavyweight competition subwoofer driver featuring custom white powder-coated 12-spoke cast aluminum basket, triple-stack oversized ferrite motor assembly, tall-roll stitched surround, and high-temperature four-layer voice coil.",
+    "specifications": {
+      "Basket": "White Powder-Coated 12-Spoke Cast Aluminium",
+      "Motor": "Triple-Stack Massive Ferrite Magnet Structure",
+      "Suspension": "Multi-Layer Nomex Spiders with Dual Woven Tinsel Leads",
+      "Surround": "High-Roll Stitched Foam Surround"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/fi-audio-competition-subwoofer.jpg",
+      "alt_text": "Fi Car Audio Ultra-High-Excursion Competition Subwoofer Driver",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/fi-audio-competition-subwoofer.jpg",
+        "alt_text": "Fi Car Audio Ultra-High-Excursion Competition Subwoofer Driver",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "name": "Pioneer 6x9\" Multi-Way Coaxial Speakers in Custom Carpeted Enclosures with Blue LED Glow",
+    "slug": "pioneer-6x9-coaxial-carpeted-glow",
+    "brand": "Pioneer",
+    "model_number": "TS-6900 Enclosure Edition",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Pioneer high-performance 6x9-inch 3-way coaxial speakers installed in custom carpeted acoustic wedge pods with integrated blue neon accent illumination. Designed for parcel shelf, bootlid, or rear deck installations.",
+    "specifications": {
+      "Speaker Type": "6\" x 9\" 3-Way Triaxial Coaxial Drivers",
+      "Enclosure": "Dual Angled Wedge Acoustic Carpeted Pods",
+      "Illumination": "Integrated 12V Blue LED Accent Ring Lighting",
+      "Terminals": "Quick-Release Spring Terminals on Enclosure Rear"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/pioneer-6x9-coaxial-carpeted-glow.jpg",
+      "alt_text": "Pioneer 6x9\" Coaxial Speakers in Custom Carpeted Enclosures with Blue LED Glow",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pioneer-6x9-coaxial-carpeted-glow.jpg",
+        "alt_text": "Pioneer 6x9\" Coaxial Speakers in Custom Carpeted Enclosures with Blue LED Glow",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "name": "Pioneer TS-T120 1000W Piezoelectric Mini Dome Tweeters (Pair)",
+    "slug": "pioneer-ts-t120",
+    "brand": "Pioneer",
+    "model_number": "TS-T120",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Pair of Pioneer 1000W max compact dome tweeters engineered for crystal-clear high-frequency audio reproduction. Includes angled surface and flush mounting pods plus integrated inline crossover filters.",
+    "specifications": {
+      "Max Power": "1000 Watts Music Power",
+      "Type": "High-Efficiency Dome Tweeter Pair",
+      "Mounting": "Flush & Surface Angle Mount Pods Included",
+      "Crossover": "Built-in In-Line High-Pass Filter"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/pioneer-ts-t120.jpg",
+      "alt_text": "Pioneer TS-T120 1000W Piezoelectric Mini Dome Tweeters",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pioneer-ts-t120.jpg",
+        "alt_text": "Pioneer TS-T120 1000W Piezoelectric Mini Dome Tweeters",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "name": "Elevation Audio 6.5\" High-Output Mid-Bass Loudspeaker Driver",
+    "slug": "elevation-audio-midbass-driver",
+    "brand": "Elevation Audio",
+    "model_number": "DX Series Mid-Bass",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "High-output 6.5-inch mid-bass driver designed for loud and punchy vocal and percussion reproduction in multi-speaker vehicle builds. Features a textured non-pressed paper cone, accordion cloth surround, and vented magnet structure.",
+    "specifications": {
+      "Diameter": "6.5-Inch (165mm)",
+      "Cone": "Textured Non-Pressed Paper Pulp",
+      "Surround": "Multi-Wave Accordion Cloth Surround",
+      "Magnet": "High-Flux Ferrite Motor with Rear Cooling Vent"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/elevation-audio-midbass-driver.jpg",
+      "alt_text": "Elevation Audio 6.5\" High-Output Mid-Bass Loudspeaker Driver",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/elevation-audio-midbass-driver.jpg",
+        "alt_text": "Elevation Audio 6.5\" High-Output Mid-Bass Loudspeaker Driver",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "name": "Pro Audio 6.5\" Vented-Magnet High-Sensitivity Midbass Driver",
+    "slug": "pro-vented-magnet-midbass-driver",
+    "brand": "Pro Audio",
+    "model_number": "PA-65VM",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Pro audio high-efficiency midbass driver featuring an oversized rear-vented ceramic ferrite magnet structure, bump-out backplate for extended mechanical excursion, and heavy push terminals.",
+    "specifications": {
+      "Diameter": "6.5-Inch",
+      "Magnet": "Oversized Ferrite Magnet with Center Cooling Core",
+      "Terminals": "Heavy-Gauge Spring Push Terminals",
+      "Application": "Door Pods, Acoustic Sound Columns & Stunt Walls"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/pro-vented-magnet-midbass-driver.jpg",
+      "alt_text": "Pro Audio 6.5\" Vented-Magnet High-Sensitivity Midbass Driver",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/pro-vented-magnet-midbass-driver.jpg",
+        "alt_text": "Pro Audio 6.5\" Vented-Magnet High-Sensitivity Midbass Driver",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "name": "75.5mm (3\") High-Temperature Black-Former Subwoofer Voice Coil",
+    "slug": "subwoofer-voice-coil-75mm",
+    "brand": "Pro Repair",
+    "model_number": "VC-755-30",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Precision replacement subwoofer voice coil with 75.5mm internal diameter. Built on black anodized aluminum former with high-temperature copper windings, suitable for repairing 12-inch and 15-inch high-power subwoofers.",
+    "specifications": {
+      "Internal Diameter": "75.5 mm (3.0 Inch)",
+      "Former Material": "Black Anodized Heat-Resistant Aluminium",
+      "Winding": "Multi-Layer Pure Copper Wire",
+      "Compatibility": "High-Power Car Subwoofers & Pro Sound Drivers"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/subwoofer-voice-coil-75mm.jpg",
+      "alt_text": "75.5mm (3\") High-Temperature Subwoofer Voice Coil",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/subwoofer-voice-coil-75mm.jpg",
+        "alt_text": "75.5mm (3\") High-Temperature Subwoofer Voice Coil",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "name": "65.5mm (2.5\") High-Temperature Black-Former Subwoofer Voice Coil",
+    "slug": "subwoofer-voice-coil-65mm",
+    "brand": "Pro Repair",
+    "model_number": "VC-655-25",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "High-performance 65.5mm (2.5-inch) replacement voice coil for subwoofers and high-power mid-bass drivers. Features durable black anodized former and heat-cured copper windings.",
+    "specifications": {
+      "Internal Diameter": "65.5 mm (2.5 Inch)",
+      "Former Material": "Black Anodized Aluminium",
+      "Application": "Subwoofer & Woofer Voice Coil Re-cone / Repair"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/subwoofer-voice-coil-65mm.jpg",
+      "alt_text": "65.5mm (2.5\") High-Temperature Subwoofer Voice Coil",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/subwoofer-voice-coil-65mm.jpg",
+        "alt_text": "65.5mm (2.5\") High-Temperature Subwoofer Voice Coil",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "name": "99.5mm (4\") High-Power Competition Subwoofer Voice Coil",
+    "slug": "subwoofer-voice-coil-99mm",
+    "brand": "Pro Repair",
+    "model_number": "VC-995-40",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Heavy-duty 99.5mm (4-inch) competition-grade voice coil wound with heavy copper wire on a reinforced former. Engineered to withstand high thermal loads in extreme SPL competition subwoofer builds.",
+    "specifications": {
+      "Internal Diameter": "99.5 mm (4.0 Inch)",
+      "Former": "Reinforced High-Temperature Composite Former",
+      "Application": "High-SPL Competition Subwoofers (15\" & 18\" Drivers)"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/subwoofer-voice-coil-99mm.jpg",
+      "alt_text": "99.5mm (4\") High-Power Competition Subwoofer Voice Coil",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/subwoofer-voice-coil-99mm.jpg",
+        "alt_text": "99.5mm (4\") High-Power Competition Subwoofer Voice Coil",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "name": "Replacement Titanium Dome Diaphragm for Pro Audio Bullet Tweeters (72.2mm)",
+    "slug": "titanium-bullet-tweeter-diaphragm",
+    "brand": "Pro Repair",
+    "model_number": "TD-722",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "High-fidelity pure titanium dome replacement diaphragm assembly for heavy-duty pro audio bullet compression tweeters. Features 72.2mm voice coil and durable phenolic surround frame.",
+    "specifications": {
+      "Voice Coil Diameter": "72.2 mm",
+      "Diaphragm": "Pure Titanium Compression Dome",
+      "Frame": "Phenolic Resin Mounting Ring with Solder Lugs"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/titanium-bullet-tweeter-diaphragm.jpg",
+      "alt_text": "Replacement Titanium Dome Diaphragm for Bullet Tweeters",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/titanium-bullet-tweeter-diaphragm.jpg",
+        "alt_text": "Replacement Titanium Dome Diaphragm for Bullet Tweeters",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "name": "Replacement Dome Tweeter Voice Coil & Diaphragm Assemblies (Pair)",
+    "slug": "dome-tweeter-voice-coil-pair",
+    "brand": "Pro Repair",
+    "model_number": "TW-VC-PAIR",
+    "category": {
+      "name": "Speakers & Coaxials",
+      "slug": "speakers"
+    },
+    "description": "Matched pair of precision dome tweeter voice coil repair assemblies with pre-attached flexible leads and soft dome diaphragms for repairing damaged car audio tweeters.",
+    "specifications": {
+      "Quantity": "Matched Pair (2 Units)",
+      "Type": "Soft Dome Voice Coil Assembly",
+      "Leads": "Pre-Tinned Flexible Tinsel Lead Wires"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/dome-tweeter-voice-coil-pair.jpg",
+      "alt_text": "Replacement Dome Tweeter Voice Coil & Diaphragm Assemblies Pair",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/dome-tweeter-voice-coil-pair.jpg",
+        "alt_text": "Replacement Dome Tweeter Voice Coil & Diaphragm Assemblies Pair",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "name": "Audiobank Tango Series AB-47N 1000W Multi-Channel Car Power Amplifier",
+    "slug": "audiobank-tango-ab-47n-amp",
+    "brand": "Audiobank",
+    "model_number": "AB-47N",
+    "category": {
+      "name": "Power Amplifiers",
+      "slug": "amplifiers"
+    },
+    "description": "Audiobank Tango Series AB-47N high-power multi-channel bridgeable car audio power amplifier. Delivers 1000W max power with built-in adjustable high-pass and low-pass crossover filters and heavy aluminum heat sink.",
+    "specifications": {
+      "Max Output": "1000 Watts Max",
+      "Configuration": "Multi-Channel Bridgeable",
+      "Crossover": "Adjustable High-Pass & Low-Pass Electronic Filters",
+      "Chassis": "Heavy-Gauge Extruded Aluminium Heatsink"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/audiobank-tango-ab-47n-amp.jpg",
+      "alt_text": "Audiobank Tango Series AB-47N 1000W Car Amplifier",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/audiobank-tango-ab-47n-amp.jpg",
+        "alt_text": "Audiobank Tango Series AB-47N 1000W Car Amplifier",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "name": "Maxeeder MX-CP5003 5.0 Farad Digital Car Audio Power Capacitor",
+    "slug": "maxeeder-5farad-power-capacitor",
+    "brand": "Maxeeder",
+    "model_number": "MX-CP5003",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "Maxeeder 5.0 Farad digital car audio power stiffening capacitor. Provides instant reserve current to power amplifiers during heavy subwoofer bass transients, preventing vehicle headlight dimming and voltage drops.",
+    "specifications": {
+      "Capacitance": "5.0 Farad",
+      "Display": "3-Digit 8.8.8 Digital Red LED Voltmeter",
+      "Voltage Rating": "12V - 16V DC (20V Surge)",
+      "Terminals": "Heavy-Duty Brass Allen Set-Screw Connection Blocks",
+      "Protection": "Audible Warning Buzzer & Reverse Polarity Circuitry"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/maxeeder-5farad-power-capacitor.jpg",
+      "alt_text": "Maxeeder MX-CP5003 5.0 Farad Digital Car Audio Power Capacitor",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/maxeeder-5farad-power-capacitor.jpg",
+        "alt_text": "Maxeeder MX-CP5003 5.0 Farad Digital Car Audio Power Capacitor",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "name": "4.0 Farad Digital Car Audio Power Stiffening Capacitor with LED Voltmeter",
+    "slug": "digital-power-capacitor-4farad",
+    "brand": "Pro Audio",
+    "model_number": "CAP-4000D",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "High-capacity 4.0 Farad digital car audio power capacitor with integrated electronic digital voltage display. Stabilizes 12V battery power during high-wattage bass hits.",
+    "specifications": {
+      "Capacitance": "4.0 Farad",
+      "Monitor": "Integrated Digital Voltage Display",
+      "Terminals": "Chrome Plated Heavy-Gauge Power & Ground Terminals",
+      "Mounting": "Clear Acrylic Mounting Brackets Included"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/digital-power-capacitor-4farad.jpg",
+      "alt_text": "4.0 Farad Digital Car Audio Power Stiffening Capacitor",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/digital-power-capacitor-4farad.jpg",
+        "alt_text": "4.0 Farad Digital Car Audio Power Stiffening Capacitor",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "name": "AudioBank TAB-3DXi 3-Way Mobile Electronic Crossover with Remote Subwoofer Control",
+    "slug": "audiobank-tab-3dxi-crossover",
+    "brand": "Audiobank",
+    "model_number": "TAB-3DXi",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "Pro AudioBank TAB-3DXi 3-way active mobile electronic crossover. Splits full-range car audio signals into dedicated Front, Rear, and Subwoofer outputs with independent gain, crossover points, and dash-mount remote subwoofer volume level knob.",
+    "specifications": {
+      "Type": "3-Way Active Electronic Crossover (Front / Rear / Sub)",
+      "Remote": "Dash-Mounted Remote Subwoofer Level Controller Included",
+      "Filter Slope": "12 dB / Octave High-Pass & Low-Pass",
+      "Power": "12V DC Negative Ground Operation"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/audiobank-tab-3dxi-crossover.jpg",
+      "alt_text": "AudioBank TAB-3DXi 3-Way Mobile Electronic Crossover",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/audiobank-tab-3dxi-crossover.jpg",
+        "alt_text": "AudioBank TAB-3DXi 3-Way Mobile Electronic Crossover",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "name": "DIC DC24-12 50A Heavy-Duty Step-Down Voltage Converter (24V to 12V)",
+    "slug": "dic-dc24-12-stepdown-converter",
+    "brand": "DIC",
+    "model_number": "DC24-12 (50A)",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "High-current 50 Amp step-down voltage converter engineered for installing 12V car audio head units, amplifiers, and accessories in 24V commercial vehicles, buses, trucks, and matatus.",
+    "specifications": {
+      "Input Voltage": "24V DC Nominal (20V - 30V Range)",
+      "Output Voltage": "12V DC Regulated (+/- 5%)",
+      "Output Current": "50 Amperes Continuous",
+      "Enclosure": "Heavy Aluminum Heat-Sinking Housing"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/dic-dc24-12-stepdown-converter.jpg",
+      "alt_text": "DIC DC24-12 50A Heavy-Duty Step-Down Voltage Converter",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/dic-dc24-12-stepdown-converter.jpg",
+        "alt_text": "DIC DC24-12 50A Heavy-Duty Step-Down Voltage Converter",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "name": "WZ288A 2.1-Channel Subwoofer & Stereo Audio Amplifier Board",
+    "slug": "wz288a-subwoofer-stereo-amp-board",
+    "brand": "Universal",
+    "model_number": "WZ288A",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "Versatile 2.1-channel audio amplifier board featuring dedicated left, right, and subwoofer power amplification with front rotary controls for master volume, treble, and subwoofer bass cutoff.",
+    "specifications": {
+      "Configuration": "2.1 Channels (Stereo Left/Right + Subwoofer)",
+      "Controls": "Treble, Bass, and Master Volume Potentiometers",
+      "Supply Voltage": "12V - 24V DC",
+      "Application": "Custom Boomboxes, Workshop Test Benches & DIY Builds"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/wz288a-subwoofer-stereo-amp-board.jpg",
+      "alt_text": "WZ288A 2.1-Channel Subwoofer & Stereo Audio Amplifier Board",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/wz288a-subwoofer-stereo-amp-board.jpg",
+        "alt_text": "WZ288A 2.1-Channel Subwoofer & Stereo Audio Amplifier Board",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "name": "Compact 12V Dual-Knob Stereo Power Amplifier Module with Heatsink",
+    "slug": "compact-12v-amplifier-module",
+    "brand": "Universal",
+    "model_number": "MOD-12V-STEREO",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "Compact 12V stereo power amplifier module with aluminum heatsink and dual B50K rotary potentiometers for smooth volume and tone adjustments.",
+    "specifications": {
+      "Input Voltage": "12V DC",
+      "Outputs": "Stereo Speaker Terminals",
+      "Controls": "Dual Rotary Volume and Tone Knobs"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/compact-12v-amplifier-module.jpg",
+      "alt_text": "Compact 12V Dual-Knob Stereo Power Amplifier Module",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/compact-12v-amplifier-module.jpg",
+        "alt_text": "Compact 12V Dual-Knob Stereo Power Amplifier Module",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "name": "Bassaddict Custom Carpeted Sound Demo Tower Rig",
+    "slug": "custom-car-audio-demo-tower",
+    "brand": "Bassaddict Custom",
+    "model_number": "Custom Tower System Rig",
+    "category": {
+      "name": "Electronics & Power Supplies",
+      "slug": "electronics-power"
+    },
+    "description": "Complete custom carpeted acoustic demonstration tower featuring Sony Extra Bass single-DIN receiver, Boschmann EQX-75 PRO 7-band parametric equalizer, and digital voltmeter. Custom fabricated in our Luthuli workshop.",
+    "specifications": {
+      "Components": "Sony Extra Bass Receiver + Boschmann EQX-75 PRO + Voltmeter",
+      "Cabinet": "Custom Acoustic MDF Tower with Charcoal Automotive Carpet",
+      "Wiring": "Internal Heavy-Duty DC Power Distribution & Shielded Signal Leads",
+      "Service": "Available as Custom Build or Display Demonstration"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": true,
+    "primary_image": {
+      "image_url": "/images/products/custom-car-audio-demo-tower.jpg",
+      "alt_text": "Bassaddict Custom Carpeted Sound Demo Tower Rig",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/custom-car-audio-demo-tower.jpg",
+        "alt_text": "Bassaddict Custom Carpeted Sound Demo Tower Rig",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "name": "Universal Single-DIN In-Dash Storage Pocket / Radio Fascia Spacer",
+    "slug": "single-din-dash-pocket-spacer",
+    "brand": "Universal",
+    "model_number": "DIN-PKT01",
+    "category": {
+      "name": "Car Radios & Receivers",
+      "slug": "car-radios"
+    },
+    "description": "Universal ISO single-DIN in-dash storage pocket. Fills the lower half of a 2-DIN dashboard slot when installing a 1-DIN aftermarket car stereo, providing convenient dashboard storage for smartphones and accessories.",
+    "specifications": {
+      "Size": "Standard Single-DIN (178mm x 50mm)",
+      "Material": "Automotive Grade Matte Black ABS Plastic",
+      "Compatibility": "Universal Fit for 2-DIN Car Radio Dash Openings"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/single-din-dash-pocket-spacer.jpg",
+      "alt_text": "Universal Single-DIN In-Dash Storage Pocket",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/single-din-dash-pocket-spacer.jpg",
+        "alt_text": "Universal Single-DIN In-Dash Storage Pocket",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "name": "Heavy-Duty Transparent Inline ANL Power Fuse Holder (0/4 Gauge)",
+    "slug": "transparent-inline-anl-fuse-holder",
+    "brand": "Bassaddict Install",
+    "model_number": "ANL-FH100",
+    "category": {
+      "name": "Cables & Connectors",
+      "slug": "cables-connectors"
+    },
+    "description": "High-current transparent inline ANL fuse holder engineered for primary battery power wire protection in car amplifier and subwoofer builds. Features gold-plated Allen set screws and heavy heat-resistant acrylic casing.",
+    "specifications": {
+      "Cable Compatibility": "0 Gauge (1/0 AWG), 2 Gauge, or 4 Gauge Wire",
+      "Terminals": "Hex Allen Key Set-Screw Compression Blocks",
+      "Fuse": "Includes High-Amp ANL Wafer Fuse",
+      "Casing": "Impact & Heat Resistant Clear Acrylic"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/transparent-inline-anl-fuse-holder.jpg",
+      "alt_text": "Heavy-Duty Transparent Inline ANL Power Fuse Holder",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/transparent-inline-anl-fuse-holder.jpg",
+        "alt_text": "Heavy-Duty Transparent Inline ANL Power Fuse Holder",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "name": "Heavy-Duty 50A Quick-Disconnect Battery & Subwoofer Power Harness",
+    "slug": "anderson-style-power-quick-disconnect",
+    "brand": "Bassaddict Install",
+    "model_number": "QD-50A",
+    "category": {
+      "name": "Cables & Connectors",
+      "slug": "cables-connectors"
+    },
+    "description": "High-current 50A quick-disconnect polarized power connector with heavy-gauge red/black copper leads and ring terminals. Allows rapid and safe removal of subwoofers and boot amplifiers without risking power shorts.",
+    "specifications": {
+      "Current Rating": "50 Amperes Continuous",
+      "Plug Type": "Polarized Genderless Interlocking Connector",
+      "Leads": "Heavy-Gauge High-Flex Silicone Insulated Copper Wire",
+      "Terminals": "Crimp Ring Terminals for Battery / Ground Connection"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/anderson-style-power-quick-disconnect.jpg",
+      "alt_text": "Heavy-Duty 50A Quick-Disconnect Battery & Subwoofer Power Harness",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/anderson-style-power-quick-disconnect.jpg",
+        "alt_text": "Heavy-Duty 50A Quick-Disconnect Battery & Subwoofer Power Harness",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "name": "Heavy-Duty Knurled Gold-Plated Male RCA Solder Plugs (Set of 4)",
+    "slug": "gold-plated-rca-male-plugs",
+    "brand": "STV Audio",
+    "model_number": "RCA-PRO-M4",
+    "category": {
+      "name": "Cables & Connectors",
+      "slug": "cables-connectors"
+    },
+    "description": "Set of 4 heavy-duty gold-plated male RCA solder connectors with knurled metal grip barrels and spring strain relief collars. Ideal for fabricating custom low-noise car audio interconnect cables.",
+    "specifications": {
+      "Quantity": "Set of 4 Plugs (2 Red / 2 Black Color-Coded)",
+      "Plating": "24K Gold Plated Contacts",
+      "Body": "Non-Slip Knurled Metal Barrel with Spring Cable Relief",
+      "Connection": "Solder Cup Positive and Ground Crimp Tab"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/gold-plated-rca-male-plugs.jpg",
+      "alt_text": "Heavy-Duty Knurled Gold-Plated Male RCA Solder Plugs Set of 4",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/gold-plated-rca-male-plugs.jpg",
+        "alt_text": "Heavy-Duty Knurled Gold-Plated Male RCA Solder Plugs Set of 4",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "name": "5-in-1 USB Interior Ambient EL Fiber-Optic Neon Light Kit (Ice Blue)",
+    "slug": "car-interior-ambient-el-neon-kit",
+    "brand": "Universal",
+    "model_number": "EL-NEON-5IN1",
+    "category": {
+      "name": "Lighting & Accessories",
+      "slug": "lighting-accessories"
+    },
+    "description": "5-in-1 USB-powered car interior ambient electroluminescent neon fiber-optic lighting kit. Features 5-way power splitter, continuous glow side-flange optical guides, and standard 5V USB power inverter for clean gap-fit installation.",
+    "specifications": {
+      "Illumination": "Ice Blue High-Brightness Uniform EL Glow",
+      "Power": "5V DC USB Powered Inverter",
+      "Outputs": "5 Separate Optical Emitters with Harnesses",
+      "Mounting": "Thin 0.5mm Flange Slides Seamlessly into Dashboard & Door Gaps"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/car-interior-ambient-el-neon-kit.jpg",
+      "alt_text": "5-in-1 USB Interior Ambient EL Neon Light Kit Ice Blue",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/car-interior-ambient-el-neon-kit.jpg",
+        "alt_text": "5-in-1 USB Interior Ambient EL Neon Light Kit Ice Blue",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "name": "DIY-USB 12-Channel Programmable LED Strip & Signage Controller",
+    "slug": "diy-usb-12ch-led-controller",
+    "brand": "Universal",
+    "model_number": "DIY-USB-12CH",
+    "category": {
+      "name": "Lighting & Accessories",
+      "slug": "lighting-accessories"
+    },
+    "description": "Programmable 12-channel high-current LED lighting controller supporting DC 5V to 24V at up to 5A per channel (60A total capacity). Built for dynamic car interior lighting, soundboard illumination, and shop display signs.",
+    "specifications": {
+      "Channels": "12 Independent High-Current Outputs",
+      "Voltage": "DC 5V - 24V Wide-Range Operation",
+      "Current Capacity": "5A per Channel (60A Total System Current)",
+      "Programming": "USB Interface with Pre-Loaded Dynamic Flash Patterns"
+    },
+    "public_price": null,
+    "price_type": "ON_REQUEST",
+    "stock_status": "CHECK",
+    "featured": false,
+    "primary_image": {
+      "image_url": "/images/products/diy-usb-12ch-led-controller.jpg",
+      "alt_text": "DIY-USB 12-Channel Programmable LED Strip Controller",
+      "is_primary": true,
+      "sort_order": 0
+    },
+    "images": [
+      {
+        "image_url": "/images/products/diy-usb-12ch-led-controller.jpg",
+        "alt_text": "DIY-USB 12-Channel Programmable LED Strip Controller",
+        "is_primary": true,
+        "sort_order": 0
+      }
+    ]
+  }
 ];
 
 export const FALLBACK_PRODUCT_LIST_ITEMS: ProductListItem[] = FALLBACK_PRODUCTS.map((p) => ({

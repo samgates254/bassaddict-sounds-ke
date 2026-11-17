@@ -27,8 +27,8 @@ test("Priority 1: cartEnquiryMessage produces zero KSh labels or monetary totals
   assert.match(msg, /Please provide pricing, workshop installation options, and availability/);
 });
 
-test("Priority 3: Authoritative catalogue contains exactly 82 products across 8 categories", () => {
-  assert.equal(FALLBACK_PRODUCTS.length, 82, "Catalogue must contain exactly 82 products");
+test("Priority 3: Authoritative catalogue contains exactly 111 products across 8 categories", () => {
+  assert.equal(FALLBACK_PRODUCTS.length, 111, "Catalogue must contain exactly 111 products");
   assert.equal(FALLBACK_CATEGORIES.length, 8, "Must contain exactly 8 canonical categories");
 
   const counts: Record<string, number> = {};
@@ -36,14 +36,14 @@ test("Priority 3: Authoritative catalogue contains exactly 82 products across 8 
     counts[p.category.slug] = (counts[p.category.slug] || 0) + 1;
   }
 
-  assert.equal(counts["speakers"], 22, "Speakers must count 22");
-  assert.equal(counts["subwoofers"], 6, "Subwoofers must count 6");
+  assert.equal(counts["speakers"], 31, "Speakers must count 31");
+  assert.equal(counts["subwoofers"], 11, "Subwoofers must count 11");
   assert.equal(counts["monitors"], 4, "Monitors must count 4");
-  assert.equal(counts["car-radios"], 10, "Car radios must count 10");
-  assert.equal(counts["amplifiers"], 6, "Amplifiers must count 6");
-  assert.equal(counts["cables-connectors"], 16, "Cables must count 16");
-  assert.equal(counts["lighting-accessories"], 4, "Lighting must count 4");
-  assert.equal(counts["electronics-power"], 14, "Electronics must count 14");
+  assert.equal(counts["car-radios"], 11, "Car radios must count 11");
+  assert.equal(counts["amplifiers"], 8, "Amplifiers must count 8");
+  assert.equal(counts["cables-connectors"], 19, "Cables must count 19");
+  assert.equal(counts["lighting-accessories"], 6, "Lighting must count 6");
+  assert.equal(counts["electronics-power"], 21, "Electronics must count 21");
 });
 
 test("Priority 3: All 15 newly integrated BASSADICT products exist with valid metadata", () => {
@@ -74,7 +74,7 @@ test("Priority 3: All 15 newly integrated BASSADICT products exist with valid me
   }
 });
 
-test("Priority 2: All 82 products have valid primary images that exist on disk", () => {
+test("Priority 2: All 111 products have valid primary images that exist on disk", () => {
   const publicDir = path.resolve(import.meta.dirname, "../public");
 
   for (const product of FALLBACK_PRODUCTS) {

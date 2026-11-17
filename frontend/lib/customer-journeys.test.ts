@@ -21,7 +21,7 @@ test("Customer Journey A: Category Navigation -> Product Detail -> WhatsApp Link
 
   // 2. Filter products in this category
   const subs = FALLBACK_PRODUCTS.filter((p) => p.category?.slug === "subwoofers");
-  assert.equal(subs.length, 6, "Must have 6 subwoofers in authoritative catalogue");
+  assert.equal(subs.length, 11, "Must have 11 subwoofers in authoritative catalogue");
 
   // 3. User selects Pioneer Champion TS-W32S4
   const specimen = subs.find((p) => p.slug === "pioneer-ts-w3254-sub");

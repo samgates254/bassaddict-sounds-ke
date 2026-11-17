@@ -16,7 +16,7 @@ type AssetImage = {
  * Add a random file such as 483721.jpg by appending a row here and placing
  * the file in public/images/products/. Do not encode the price in the name.
  */
-export const PRODUCT_ASSETS: readonly { file: string; slug: string }[] = [
+export const PRODUCT_ASSETS: readonly { file: string; slug: string; secondaryFiles?: string[] }[] = [
   { file: "pioneer-ts-6900pro.jpg", slug: "pioneer-ts-6900pro" },
   { file: "pioneer-ts-z65f.jpg", slug: "pioneer-ts-z65f" },
   { file: "kuerl-subwoofer.jpg", slug: "kuerl-subwoofer" },
@@ -99,27 +99,70 @@ export const PRODUCT_ASSETS: readonly { file: string; slug: string }[] = [
   { file: "nakamichi-n-t20.jpg", slug: "nakamichi-n-t20" },
   { file: "pioneer-gm-d-mono.jpg", slug: "pioneer-gm-d-mono-amplifier" },
   { file: "bassaddict-power-distribution-block.jpg", slug: "bassaddict-power-distribution-block" },
+  { file: "pioneer-champion-dual-12-ported-enclosure.jpg", slug: "pioneer-champion-dual-12-ported-enclosure" },
+  { file: "kenwood-kac-hqr1004.jpg", slug: "kenwood-kac-hqr1004", secondaryFiles: ["kenwood-kac-hqr1004-back.jpg"] },
+  { file: "pioneer-champion-pro-12-slot-ported-sub.jpg", slug: "pioneer-champion-pro-12-slot-ported-sub" },
+  { file: "pioneer-champion-12-sub-rgb-spectrum.jpg", slug: "pioneer-champion-12-sub-rgb-spectrum" },
+  { file: "b2-audio-competition-subwoofer.jpg", slug: "b2-audio-competition-subwoofer" },
+  { file: "fi-audio-competition-subwoofer.jpg", slug: "fi-audio-competition-subwoofer" },
+  { file: "pioneer-6x9-coaxial-carpeted-glow.jpg", slug: "pioneer-6x9-coaxial-carpeted-glow" },
+  { file: "pioneer-ts-t120.jpg", slug: "pioneer-ts-t120" },
+  { file: "elevation-audio-midbass-driver.jpg", slug: "elevation-audio-midbass-driver" },
+  { file: "pro-vented-magnet-midbass-driver.jpg", slug: "pro-vented-magnet-midbass-driver" },
+  { file: "subwoofer-voice-coil-75mm.jpg", slug: "subwoofer-voice-coil-75mm" },
+  { file: "subwoofer-voice-coil-65mm.jpg", slug: "subwoofer-voice-coil-65mm" },
+  { file: "subwoofer-voice-coil-99mm.jpg", slug: "subwoofer-voice-coil-99mm" },
+  { file: "titanium-bullet-tweeter-diaphragm.jpg", slug: "titanium-bullet-tweeter-diaphragm" },
+  { file: "dome-tweeter-voice-coil-pair.jpg", slug: "dome-tweeter-voice-coil-pair" },
+  { file: "audiobank-tango-ab-47n-amp.jpg", slug: "audiobank-tango-ab-47n-amp" },
+  { file: "maxeeder-5farad-power-capacitor.jpg", slug: "maxeeder-5farad-power-capacitor" },
+  { file: "digital-power-capacitor-4farad.jpg", slug: "digital-power-capacitor-4farad" },
+  { file: "audiobank-tab-3dxi-crossover.jpg", slug: "audiobank-tab-3dxi-crossover" },
+  { file: "dic-dc24-12-stepdown-converter.jpg", slug: "dic-dc24-12-stepdown-converter" },
+  { file: "wz288a-subwoofer-stereo-amp-board.jpg", slug: "wz288a-subwoofer-stereo-amp-board" },
+  { file: "compact-12v-amplifier-module.jpg", slug: "compact-12v-amplifier-module" },
+  { file: "custom-car-audio-demo-tower.jpg", slug: "custom-car-audio-demo-tower" },
+  { file: "single-din-dash-pocket-spacer.jpg", slug: "single-din-dash-pocket-spacer" },
+  { file: "transparent-inline-anl-fuse-holder.jpg", slug: "transparent-inline-anl-fuse-holder" },
+  { file: "anderson-style-power-quick-disconnect.jpg", slug: "anderson-style-power-quick-disconnect" },
+  { file: "gold-plated-rca-male-plugs.jpg", slug: "gold-plated-rca-male-plugs" },
+  { file: "car-interior-ambient-el-neon-kit.jpg", slug: "car-interior-ambient-el-neon-kit" },
+  { file: "diy-usb-12ch-led-controller.jpg", slug: "diy-usb-12ch-led-controller" },
 ];
 
-const bySlug = new Map(PRODUCT_ASSETS.map((asset) => [asset.slug, asset.file]));
+const bySlug = new Map(PRODUCT_ASSETS.map((asset) => [asset.slug, asset]));
 
 export function productAssetPath(slug: string) {
-  const file = bySlug.get(slug);
-  return file ? `/images/products/${file}` : null;
+  const asset = bySlug.get(slug);
+  return asset ? `/images/products/${asset.file}` : null;
 }
 
 export function catalogImages(slug: string, name: string, images: AssetImage[]) {
   if (images.length > 0) return images;
-  const src = productAssetPath(slug);
-  if (!src) return images;
-  return [
+  const asset = bySlug.get(slug);
+  if (!asset) return images;
+
+  const result: AssetImage[] = [
     {
-      image_url: src,
+      image_url: `/images/products/${asset.file}`,
       alt_text: name,
       is_primary: true,
       sort_order: 0,
     },
   ];
+
+  if (asset.secondaryFiles) {
+    asset.secondaryFiles.forEach((secFile, idx) => {
+      result.push({
+        image_url: `/images/products/${secFile}`,
+        alt_text: `${name} (Angle ${idx + 2})`,
+        is_primary: false,
+        sort_order: idx + 1,
+      });
+    });
+  }
+
+  return result;
 }
 
 export function displayImage(product: {

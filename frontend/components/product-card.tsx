@@ -4,11 +4,12 @@ import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 
 import Link from "next/link";
 import type { CSSProperties, MouseEvent } from "react";
-import { ArrowUpRight, MessageCircle, ShoppingBag, Check } from "lucide-react";
+import { ArrowUpRight, MessageCircle, ShoppingBag, Check, Play } from "lucide-react";
 import { useState } from "react";
 import type { ProductListItem } from "@/lib/api/types";
 import { publicPriceLabel, stockLabel } from "@/lib/format";
 import { displayImage } from "@/lib/product-assets";
+import { getProductVideo } from "@/lib/product-videos";
 import { TiltCard } from "@/components/tilt-card";
 import { useCart } from "@/context/cart-context";
 import { whatsappHref, productEnquiryMessage } from "@/lib/whatsapp";
@@ -26,6 +27,7 @@ export function ProductCard({
   const [added, setAdded] = useState(false);
   const image = displayImage(product);
   const title = product.name;
+  const hasVideo = Boolean(getProductVideo(product.slug));
 
   const handleAddToCart = (e: MouseEvent) => {
     e.preventDefault();
@@ -109,6 +111,14 @@ export function ProductCard({
             <span className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[0.6rem] font-medium tracking-wide text-stone-300 backdrop-blur-xl">
               {stockLabel(product.stock_status)}
             </span>
+
+            {/* Video Audition Available Badge */}
+            {hasVideo && (
+              <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-[#A8FF00]/40 bg-black/80 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wider text-[#A8FF00] backdrop-blur-xl">
+                <Play className="size-2.5 fill-current" />
+                Audition Video
+              </span>
+            )}
           </div>
         </Link>
 

@@ -14,6 +14,8 @@ import { getMe } from "@/lib/api/auth";
 import { getMyPrices, getProduct, getProducts } from "@/lib/api/products";
 import { formatKes, publicPriceLabel, stockLabel } from "@/lib/format";
 import { catalogImages } from "@/lib/product-assets";
+import { getProductVideo } from "@/lib/product-videos";
+import { ProductVideoSection } from "@/components/product-video-section";
 import { pageMetadata } from "@/lib/seo";
 import { SOCIAL_PLATFORMS } from "@/lib/social";
 import { SocialIcon } from "@/components/social-icons";
@@ -65,6 +67,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   const product = productResult.data;
   const images = catalogImages(product.slug, product.name, product.images);
+  const video = getProductVideo(product.slug);
   const prices = me.ok ? await getMyPrices() : null;
   const mine =
     prices && prices.ok ? prices.data.find((item) => item.product === product.slug) : undefined;
@@ -78,8 +81,64 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         .slice(0, 3)
     : [];
 
+  const siteUrl = "https://bassaddict.co.ke";
+  const primaryImg = images[0]?.image_url ? `${siteUrl}${images[0].image_url}` : undefined;
+
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    image: primaryImg,
+    brand: {
+      "@type": "Brand",
+      name: product.brand || "Bassaddict Sounds KE",
+    },
+    sku: product.slug,
+    mpn: product.model_number || product.slug,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "KES",
+      price: product.public_price ? product.public_price : undefined,
+      priceValidUntil: "2027-12-31",
+      availability:
+        product.stock_status === "IN_STOCK"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/LimitedAvailability",
+      url: `${siteUrl}/products/${product.slug}`,
+      seller: {
+        "@type": "Organization",
+        name: "Bassaddict Sounds KE",
+      },
+    },
+  };
+
+  const videoSchema = video
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.title,
+        description: video.description,
+        thumbnailUrl: `${siteUrl}${video.posterUrl}`,
+        contentUrl: `${siteUrl}${video.videoUrl}`,
+        uploadDate: "2026-11-17T00:00:00+03:00",
+      }
+    : null;
+
   return (
     <div className="site py-10 sm:py-16">
+      {/* Schema.org Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      {videoSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema) }}
+        />
+      )}
+
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs text-stone-400">
         <Link href="/" className="hover:text-white transition">Home</Link>
@@ -95,9 +154,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
       {/* Main Product Layout */}
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        {/* Left: Gallery */}
+        {/* Left: Gallery & Video */}
         <div className="lg:col-span-7">
           <ProductGallery images={images} name={product.name} />
+
+          {/* Genuine Demonstration Video */}
+          {video && <ProductVideoSection video={video} productName={product.name} />}
 
           {/* Value Badges */}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-white/10 pt-6">

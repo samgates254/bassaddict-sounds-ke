@@ -45,6 +45,7 @@ import {
   productEnquiryMessage,
   buildEnquiryMessage,
 } from "@/lib/whatsapp";
+import { getAllProductVideos, type ProductVideo } from "@/lib/product-videos";
 
 interface MasterStorefrontProps {
   business: BusinessSettings;
@@ -88,6 +89,7 @@ export function MasterStorefront({
   const [quickViewQuantity, setQuickViewQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<string | null>(null);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [activeVideo, setActiveVideo] = useState<ProductVideo | null>(null);
 
   // Interactive System Configurator State
   const [vehicleMake, setVehicleMake] = useState<string>("Toyota Fielder");
@@ -103,6 +105,7 @@ export function MasterStorefront({
       if (e.key === "Escape") {
         setSelectedProduct(null);
         setVideoModalOpen(false);
+        setActiveVideo(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -442,6 +445,100 @@ export function MasterStorefront({
             })}
           </div>
         )}
+      </section>
+
+      {/* 5. LIVE SOUND DEMONSTRATION STUDIO (#demonstrations) */}
+      <section id="demonstrations" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-[#A8FF00] animate-pulse" />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#A8FF00]">
+                Authentic Bench &amp; Vehicle Auditions
+              </span>
+            </div>
+            <h2 className="mt-2 text-3xl sm:text-5xl font-black uppercase text-white font-display">
+              Live Sound Demonstration Studio
+            </h2>
+            <p className="mt-3 text-sm text-[#CBD5C0] max-w-2xl leading-relaxed">
+              Real high-excursion cone stroke, active DSP filter tuning, and sound-reactive spectrum tests captured live in our Luthuli Avenue workshop bay and demo sound towers.
+            </p>
+          </div>
+          <div className="shrink-0 flex items-center gap-2 text-xs text-stone-400">
+            <ShieldCheck className="size-4 text-[#A8FF00]" aria-hidden="true" />
+            <span>100% Genuine Video Auditions · Zero Fabricated Playback</span>
+          </div>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {getAllProductVideos().map((v) => (
+            <div
+              key={v.slug}
+              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0C100C] transition hover:border-[#A8FF00]/40 hover:shadow-[0_0_24px_rgba(168,255,0,0.15)]"
+            >
+              <div className="relative aspect-video w-full overflow-hidden bg-black">
+                <img
+                  src={v.posterUrl}
+                  alt={v.title}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <button
+                  type="button"
+                  onClick={() => setActiveVideo(v)}
+                  className="absolute inset-0 flex items-center justify-center transition group-hover:scale-110"
+                  aria-label={`Audition ${v.title}`}
+                >
+                  <span className="flex size-14 items-center justify-center rounded-full bg-[#A8FF00] text-black shadow-lg transition hover:bg-[#b8ff26]">
+                    <Play className="size-6 fill-current pl-1" />
+                  </span>
+                </button>
+                <div className="absolute top-3 left-3 flex items-center gap-2">
+                  {v.genuineAudio ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider text-[#A8FF00] backdrop-blur-md border border-[#A8FF00]/30">
+                      <Volume2 className="size-3" />
+                      Live Audio
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[0.68rem] font-medium text-stone-300 backdrop-blur-md border border-white/10">
+                      Feature Review
+                    </span>
+                  )}
+                </div>
+                <div className="absolute bottom-3 right-3 rounded bg-black/80 px-2 py-0.5 text-[0.68rem] font-mono text-white backdrop-blur-md">
+                  {v.duration}
+                </div>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-5">
+                <div>
+                  <h3 className="font-display text-base font-bold text-white group-hover:text-[#A8FF00] transition">
+                    {v.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-stone-400 line-clamp-2">
+                    {v.description}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveVideo(v)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#A8FF00] hover:underline"
+                  >
+                    Audition Footage &rarr;
+                  </button>
+                  <Link
+                    href={`/products/${v.slug}`}
+                    className="text-xs text-stone-400 hover:text-white transition"
+                  >
+                    View Product Page &rarr;
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* 6. INTERACTIVE CUSTOM SYSTEM CONFIGURATOR (#build-section) */}
@@ -877,7 +974,7 @@ export function MasterStorefront({
 
       {/* 10. VIDEO AUDITION MODAL */}
       <AnimatePresence>
-        {videoModalOpen && (
+        {(activeVideo || videoModalOpen) && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -892,12 +989,15 @@ export function MasterStorefront({
                 <div className="flex items-center gap-2">
                   <span className="size-2 rounded-full bg-[#A8FF00] animate-pulse" />
                   <span className="text-xs font-bold uppercase tracking-wider text-white">
-                    Live Sound Demonstration · Luthuli Avenue Workshop
+                    {activeVideo ? activeVideo.title : "Live Sound Demonstration · Luthuli Avenue Workshop"}
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setVideoModalOpen(false)}
+                  onClick={() => {
+                    setActiveVideo(null);
+                    setVideoModalOpen(false);
+                  }}
                   className="rounded-lg p-1.5 text-stone-400 hover:bg-white/10 hover:text-white transition"
                   aria-label="Close video"
                 >
@@ -907,7 +1007,9 @@ export function MasterStorefront({
 
               <div className="aspect-video w-full bg-black">
                 <video
-                  src="/videos/bassaddict-tuning-preview.mp4"
+                  key={activeVideo?.videoUrl || "/videos/bassaddict-tuning-preview.mp4"}
+                  src={activeVideo?.videoUrl || "/videos/bassaddict-tuning-preview.mp4"}
+                  poster={activeVideo?.posterUrl}
                   controls
                   autoPlay
                   playsInline
@@ -916,12 +1018,20 @@ export function MasterStorefront({
               </div>
 
               <div className="border-t border-white/10 bg-[#0C100C] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-stone-400">
-                <p>
-                  Demonstrates hands-on tuning of in-dash Sony head unit and Boschmann 7-band parametric EQ in our
-                  Luthuli workshop bay.
+                <p className="max-w-xl">
+                  {activeVideo
+                    ? activeVideo.description
+                    : "Demonstrates hands-on tuning of in-dash Sony head unit and Boschmann 7-band parametric EQ in our Luthuli workshop bay."}
                 </p>
                 <a
-                  href={generalWhatsapp}
+                  href={
+                    activeVideo
+                      ? whatsappHref(
+                          whatsappNumber,
+                          `Hi Bassaddict Sounds KE, I saw your demonstration video: "${activeVideo.title}". I would like to enquire about this sound setup and fitting availability.`
+                        )
+                      : generalWhatsapp
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-lg bg-[#A8FF00] px-4 py-2 font-bold text-black hover:bg-[#b8ff26]"

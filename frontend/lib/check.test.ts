@@ -151,9 +151,9 @@ import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from "./fallback-catalog.ts";
 import fs from "node:fs";
 import path from "node:path";
 
-test("fallback catalog has 82 unique products with existing image assets and 8 categories", () => {
+test("fallback catalog has 111 unique products with existing image assets and 8 categories", () => {
   assert.equal(FALLBACK_CATEGORIES.length, 8);
-  assert.equal(FALLBACK_PRODUCTS.length, 82);
+  assert.equal(FALLBACK_PRODUCTS.length, 111);
 
   const slugs = new Set<string>();
   const publicDir = path.resolve(import.meta.dirname, "../public");
@@ -303,9 +303,9 @@ function validateSitemapXmlStructure(xml: string): string[] {
   return locs;
 }
 
-test("sitemap generates valid entries and XML for all public pages and 82 products", () => {
+test("sitemap generates valid entries and XML for all public pages and 111 products", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 89, "Expected 7 core public pages + 82 product detail pages = 89 URLs");
+  assert.equal(entries.length, 118, "Expected 7 core public pages + 111 product detail pages = 118 URLs");
 
   for (const entry of entries) {
     assert.ok(entry.url && typeof entry.url === "string" && entry.url.trim().length > 0);
@@ -314,7 +314,7 @@ test("sitemap generates valid entries and XML for all public pages and 82 produc
 
   const xml = serializeSitemapXml(entries);
   const locs = validateSitemapXmlStructure(xml);
-  assert.equal(locs.length, 89);
+  assert.equal(locs.length, 118);
 
   // Confirm required public pages are present
   const requiredUrls = [
@@ -341,7 +341,7 @@ test("sitemap generates valid entries and XML for all public pages and 82 produc
   if (fs.existsSync(builtSitemapPath)) {
     const builtXml = fs.readFileSync(builtSitemapPath, "utf8");
     const builtLocs = validateSitemapXmlStructure(builtXml);
-    assert.equal(builtLocs.length, 74);
+    assert.equal(builtLocs.length, requiredUrls.length + FALLBACK_PRODUCTS.length);
   }
 });
 
