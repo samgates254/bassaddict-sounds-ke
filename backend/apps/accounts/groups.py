@@ -38,7 +38,7 @@ def ensure_role_groups():
     developer_group, _created = Group.objects.get_or_create(name=DEVELOPER_GROUP_NAME)
 
     owner_filter = (
-        Q(content_type__app_label__in=["catalog", "enquiries", "services"])
+        Q(content_type__app_label__in=["catalog", "enquiries", "services", "workshop"])
         | Q(content_type__app_label="accounts", content_type__model="customerprofile")
         | Q(
             content_type__app_label="accounts",
