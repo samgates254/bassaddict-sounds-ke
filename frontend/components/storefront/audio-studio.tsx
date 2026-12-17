@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, AudioLines, Car, Check, ClipboardCopy, Gauge, MessageCircle, RotateCcw, SlidersHorizontal, Volume2 } from "lucide-react";
 import type { ProductListItem } from "@/lib/api/types";
 import { whatsappHref } from "@/lib/whatsapp";
-import { formatKes, stockLabel } from "@/lib/format";
+import { stockLabel } from "@/lib/format";
 
 export function StudioHero({ products }: { products: ProductListItem[] }) {
   const featured = products.find(p => p.featured && p.primary_image) || products.find(p => p.primary_image);
@@ -58,11 +58,35 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
   const [wiring, setWiring] = useState("single");
   const [coils, setCoils] = useState("1");
   const [subs, setSubs] = useState("1");
+  const [specs, setSpecs] = useState<Record<string, unknown>>({});
+  const [preferredDate, setPreferredDate] = useState("");
+  const [service, setService] = useState("Installation");
   const [restoreAvailable, setRestoreAvailable] = useState(false);
   useEffect(() => {
     try { setRestoreAvailable(Boolean(localStorage.getItem(storageKey))); } catch { /* Storage may be unavailable. */ }
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    compare.forEach(async slug => {
+      try {
+        const response = await fetch(`/api/studio-products/${encodeURIComponent(slug)}`, { signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        setSpecs(previous => ({ ...previous, [slug]: data.specifications }));
+      } catch { /* Leave unavailable specifications unverified. */ }
+    });
+    return () => controller.abort();
+  }, [compare]);
   const visible = useMemo(() => products.filter(p => [p.name, p.brand, p.category?.name, p.model_number].join(" ").toLowerCase().includes(search.toLowerCase().trim())), [products, search]);
+  const suggestions = useMemo(() => {
+    const patterns: Record<string, RegExp> = {
+      "Daily driving": /speaker|coaxial|head unit/i,
+      "Deep bass": /subwoofer|bass/i,
+      "Sound quality": /component|speaker|processor|dsp/i,
+      "High output": /amplifier|midrange|tweeter/i,
+    };
+    return products.filter(p => patterns[brief.goal]?.test(p.category?.name || "")).slice(0, 4);
+  }, [products, brief.goal]);
   const selected = brief.items.map(slug => products.find(p => p.slug === slug)).filter((p): p is ProductListItem => Boolean(p));
   const compared = compare.map(slug => products.find(p => p.slug === slug)).filter((p): p is ProductListItem => Boolean(p));
   const change = <K extends keyof Brief>(key: K, value: Brief[K]) => setBrief(b => ({ ...b, [key]: value }));
@@ -103,6 +127,11 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
           <label className="studio-field">Budget
             <select value={brief.budget} onChange={e => change("budget", e.target.value)}>{budgets.map(b => <option key={b}>{b}</option>)}</select>
           </label>
+          {suggestions.length > 0 && <div className="studio-suggestions">
+            <h4>Explore for your goal</h4>
+            <p className="studio-muted">Category suggestions. The workshop confirms fitment and budget.</p>
+            {suggestions.map(p => <button type="button" key={p.slug} onClick={() => toggleItem(p.slug)}>{brief.items.includes(p.slug) ? "✓ " : "+ "}{p.name}</button>)}
+          </div>}
           <label className="studio-check"><input type="checkbox" checked={brief.install} onChange={e => change("install", e.target.checked)} /> Include installation in my quote</label>
         </div>
         <div className="studio-panel">
@@ -124,7 +153,8 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
                 <tr><th>Brand</th>{compared.map(p => <td key={p.slug}>{p.brand || "Unknown"}</td>)}</tr>
                 <tr><th>Category</th>{compared.map(p => <td key={p.slug}>{p.category?.name || "Unknown"}</td>)}</tr>
                 <tr><th>Model</th>{compared.map(p => <td key={p.slug}>{p.model_number || "Unknown"}</td>)}</tr>
-                <tr><th>Price</th>{compared.map(p => <td key={p.slug}>{p.price_type === "FIXED" && p.public_price ? formatKes(p.public_price) : "On request"}</td>)}</tr>
+                <tr><th>Availability</th>{compared.map(p => <td key={p.slug}>{stockLabel(p.stock_status)}</td>)}</tr>
+                <tr><th>Specifications</th>{compared.map(p => <td key={p.slug}>{renderSpecs(specs[p.slug])}</td>)}</tr>
               </tbody></table></div>
             <button type="button" className="studio-text-button" onClick={() => setCompare([])}>Clear comparison</button>
           </div>}
@@ -157,7 +187,46 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
           </div>
         </details>
       </div>
+      <section className="studio-gallery">
+        <div><p className="studio-eyebrow">Workshop gallery</p><h3>Installation and tuning</h3></div>
+        <div className="studio-gallery-grid">
+          {[
+            ["/images/hero/candidate-1-hero-bg.webp", "Boot installation"],
+            ["/images/hero/authentic-bassaddict-tuning.webp", "In-vehicle tuning"],
+            ["/images/gallery/workshop-audio-01.jpg", "Enclosure fabrication"],
+          ].map(([src, title]) => <figure key={src}><a href={src} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={title} /></a><figcaption>{title}</figcaption></figure>)}
+        </div>
+      </section>
+      <div className="studio-extra-grid">
+        <section className="studio-panel">
+          <p className="studio-eyebrow">Workshop visit</p>
+          <h3>Request an installation slot</h3>
+          <div className="studio-input-grid">
+            <label className="studio-field">Service<select value={service} onChange={e => setService(e.target.value)}>{["Installation", "System tuning", "Custom enclosure", "Fitment assessment"].map(v => <option key={v}>{v}</option>)}</select></label>
+            <label className="studio-field">Preferred date<input type="date" value={preferredDate} onChange={e => setPreferredDate(e.target.value)} /></label>
+          </div>
+          <p className="studio-muted">The workshop confirms availability on WhatsApp. Your preferred date is a request.</p>
+          <div className="studio-actions"><a className="studio-primary" href={whatsappHref(whatsappNumber, `Hello Bassaddict Sounds, I would like to request ${service}.\nVehicle: ${brief.vehicle || "To confirm"}\nPreferred date: ${preferredDate || "Flexible"}\nPlease confirm availability.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Request a slot</a></div>
+        </section>
+        <section className="studio-panel">
+          <p className="studio-eyebrow">Workshop</p>
+          <h3>Explore installation services</h3>
+          <p className="studio-muted">View the workshop services and discuss your vehicle with the installation team.</p>
+          <div className="studio-actions"><Link href="/services" className="studio-secondary">View services <ArrowRight size={16} /></Link></div>
+        </section>
+      </div>
       <div className="studio-fitment"><Volume2 size={22} /><div><h3>Vehicle fitment and installation</h3><p>Speaker mounting, enclosure space and factory integration vary by vehicle. Include your exact model and year in the quote for a workshop fitment review.</p></div><Check size={18} /></div>
     </section>
   );
+}
+
+function renderSpecs(value: unknown) {
+  if (!value || typeof value !== "object") return <span>Ask workshop</span>;
+  const entries: [string, unknown][] = Array.isArray(value)
+    ? value.filter(v => v && typeof v === "object" && "label" in v && "value" in v).map((v): [string, unknown] => [String(v.label), v.value])
+    : Object.entries(value);
+  if (!entries.length) return <span>Ask workshop</span>;
+  return <dl>{entries.map(([key, val], i) => <div key={i}><dt>{key}</dt><dd>{typeof val === "object" ? JSON.stringify(val) : String(val ?? "Unknown")}</dd></div>)}</dl>;
 }
