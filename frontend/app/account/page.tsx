@@ -36,6 +36,7 @@ export default async function AccountPage() {
         <Link className="btn btn-line" href="/account/enquiries">
           My enquiries
         </Link>
+        <Link className="btn btn-line" href="/account/warranties">My warranties</Link>
         <Link className="btn btn-line" href="/account/profile">
           Profile
         </Link>
