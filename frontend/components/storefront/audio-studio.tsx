@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, AudioLines, Car, Check, ClipboardCopy, Gauge, MessageCircle, RotateCcw, SlidersHorizontal, Volume2 } from "lucide-react";
 import type { ProductListItem } from "@/lib/api/types";
+import { estimatedLoad } from "@/lib/studio-load";
 import { whatsappHref } from "@/lib/whatsapp";
 import { stockLabel } from "@/lib/format";
 
@@ -110,7 +111,7 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
   };
   const message = ["Hello Bassaddict Sounds, please quote my audio setup.", `Vehicle: ${brief.vehicle || "To confirm"}`, `Sound goal: ${brief.goal}`, `Budget: ${brief.budget}`, `Installation: ${brief.install ? "Please include" : "Equipment only"}`, `Equipment: ${selected.map(p => p.name).join(", ") || "Please recommend"}`, "Please confirm compatibility, availability and final pricing."].join("\n");
   const validPower = Number(rms) > 0 && Number(ampRms) > 0;
-  const impedance = Number(load) * (wiring === "series" ? Number(coils) * Number(subs) : 1 / (Number(coils) * Number(subs)));
+  const impedance = estimatedLoad(Number(load), Number(coils), Number(subs), wiring === "series" ? "series" : "parallel") ?? 0;
   const compatibleLoad = impedance >= Number(minLoad);
   return (
     <section id="build-section" className="studio-section site">
