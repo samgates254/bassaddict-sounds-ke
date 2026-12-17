@@ -218,7 +218,7 @@ export function AudioStudio({ products, whatsappNumber }: { products: ProductLis
           <div className="studio-actions"><Link href="/services" className="studio-secondary">View services <ArrowRight size={16} /></Link></div>
         </section>
       </div>
-      <div className="studio-fitment"><Volume2 size={22} /><div><h3>Vehicle fitment and installation</h3><p>Speaker mounting, enclosure space and factory integration vary by vehicle. Include your exact model and year in the quote for a workshop fitment review.</p></div><Check size={18} /></div>
+      <div className="studio-fitment"><Volume2 size={22} /><div><h3>Vehicle fitment and installation</h3><p>Speaker mounting, enclosure space and factory integration vary by vehicle. Include your exact model and year in the quote for a workshop fitment review. <Link href="/fitment" className="text-[#A8FF00] underline">Search verified fitments</Link></p></div><Check size={18} /></div>
     </section>
   );
 }
