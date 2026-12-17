@@ -308,3 +308,14 @@ body:has([data-preview-isolated="true"]) > .fixed.bottom-6.right-6 {
 .studio-fitment h3{margin:0}
 @media(max-width:850px){.studio-hero-grid,.studio-workspace{grid-template-columns:1fr}.studio-hero-visual{aspect-ratio:1.6;min-height:230px}}
 @media(max-width:480px){.studio-product-row{align-items:flex-start;flex-direction:column}.studio-input-grid{grid-template-columns:1fr}.studio-hero-visual{aspect-ratio:1.2}}
+
+.studio-extra-grid,.studio-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.studio-gallery{margin-top:32px}.studio-gallery h3{font-size:1.6rem;font-weight:700;margin-top:6px}
+.studio-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.studio-gallery figure{overflow:hidden;border:1px solid #303b2d;border-radius:16px;background:#111711}
+.studio-gallery img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.studio-gallery figcaption{padding:12px;font-size:.9rem;font-weight:600}
+.studio-suggestions{margin-bottom:16px}.studio-suggestions h4{font-size:.9rem;font-weight:700}
+.studio-suggestions button{display:block;text-align:left;color:#c2ff52;font-size:.8rem;padding:5px 0}
+.studio-comparison dl div+div{margin-top:6px}.studio-comparison dt{color:#aebaaa}.studio-comparison dd{overflow-wrap:anywhere}
+@media(max-width:700px){.studio-extra-grid,.studio-gallery-grid{grid-template-columns:1fr}}
