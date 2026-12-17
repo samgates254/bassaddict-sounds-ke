@@ -33,7 +33,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 
 import { Marquee } from "@/components/ui/marquee";
-import { HeroBento } from "./hero-bento";
+import { StudioHero, AudioStudio } from "./audio-studio";
 import { CategoryShowcase } from "@/components/pick02/category-showcase";
 import { BrandShowreel } from "@/components/pick02/brand-showreel";
 import { useCart } from "@/context/cart-context";
@@ -88,12 +88,6 @@ export function MasterStorefront({
   const [quickViewQuantity, setQuickViewQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<string | null>(null);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
-
-  // Interactive System Configurator State
-  const [vehicleMake, setVehicleMake] = useState<string>("Toyota Fielder");
-  const [soundGoal, setSoundGoal] = useState<string>("Deep Ground-Shaking Bass (SPL)");
-  const [enclosureType, setEnclosureType] = useState<string>("Custom Ported MDF Box (Boot)");
-  const [budgetTier, setBudgetTier] = useState<string>("Stage 2: Balanced SQ & SPL");
 
   const generalWhatsapp = whatsappHref(whatsappNumber, generalEnquiryMessage());
 
@@ -159,15 +153,6 @@ export function MasterStorefront({
     setTimeout(() => setAddedToast(null), 3000);
   };
 
-  const submitBuildBrief = () => {
-    const msg = buildEnquiryMessage({
-      vehicle: vehicleMake,
-      budget: budgetTier,
-      requirements: `${soundGoal} with ${enclosureType}`,
-      location: "Nairobi / Luthuli Avenue Workshop",
-    });
-    window.open(whatsappHref(whatsappNumber, msg), "_blank", "noopener,noreferrer");
-  };
 
   return (
     <div className="relative w-full bg-[#080B08] text-[#F4F7EF] font-sans selection:bg-[#A8FF00] selection:text-black">
@@ -196,7 +181,7 @@ export function MasterStorefront({
       </AnimatePresence>
 
       {/* 1. HERO BENTO: NATURAL, HIGH-DENSITY, AUTHORITATIVE FIRST VIEW */}
-      <HeroBento />
+      <StudioHero products={products} />
 
       {/* 2. PICK 02: CURATED EQUIPMENT DEPARTMENTS (ASYMMETRIC BENTO GRID) */}
       <CategoryShowcase
@@ -444,113 +429,7 @@ export function MasterStorefront({
         )}
       </section>
 
-      {/* 6. INTERACTIVE CUSTOM SYSTEM CONFIGURATOR (#build-section) */}
-      <section id="build-section" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-white/10">
-        <div className="rounded-3xl border border-white/15 bg-gradient-to-br from-[#0C120C] to-[#060806] p-8 sm:p-14 shadow-2xl">
-          <div className="max-w-3xl mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#A8FF00]">
-              Interactive Custom Sound Builder
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-5xl font-black uppercase text-white font-display">
-              Tell Us What You Drive. We Design the Sound.
-            </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#CBD5C0]">
-              Configure your vehicle sound goals below. Submit directly to our Luthuli Avenue workshop team for a tailored
-              component quote, speaker sizing, and enclosure calculation.
-            </p>
-          </div>
-
-          {/* 4 Interactive Selector Blocks */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-            {/* Step 1: Vehicle Make & Model */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="vehicle-make" className="text-xs font-bold uppercase tracking-wider text-stone-300">
-                1. What Vehicle Do You Drive?
-              </label>
-              <input
-                id="vehicle-make"
-                type="text"
-                value={vehicleMake}
-                onChange={(e) => setVehicleMake(e.target.value)}
-                placeholder="e.g. Toyota Fielder, Subaru Forester, Mark X, Prado"
-                className="rounded-xl border border-white/20 bg-black/60 px-4 py-3 text-sm text-white placeholder-stone-500 focus:border-[#A8FF00] focus:outline-none"
-              />
-              <span className="text-[11px] text-stone-400">We verify cabin acoustics and boot dimensions for your exact model.</span>
-            </div>
-
-            {/* Step 2: Primary Sound Goal */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="sound-goal" className="text-xs font-bold uppercase tracking-wider text-stone-300">
-                2. Your Primary Audio Goal
-              </label>
-              <select
-                id="sound-goal"
-                value={soundGoal}
-                onChange={(e) => setSoundGoal(e.target.value)}
-                className="rounded-xl border border-white/20 bg-black/60 px-4 py-3 text-sm text-white focus:border-[#A8FF00] focus:outline-none"
-              >
-                <option value="Deep Ground-Shaking Bass (SPL)">Deep Ground-Shaking Bass (SPL Competition)</option>
-                <option value="High-Fidelity Audiophile Clarity (SQ)">High-Fidelity Audiophile Sound (Crystal Clear Vocals)</option>
-                <option value="Loud Street Sound & Public Address">Loud Street Sound &amp; Midrange Punch</option>
-                <option value="Clean Balanced OEM Upgrade">Clean Balanced OEM Daily Driver Upgrade</option>
-              </select>
-            </div>
-
-            {/* Step 3: Subwoofer / Enclosure Preference */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="enclosure-type" className="text-xs font-bold uppercase tracking-wider text-stone-300">
-                3. Subwoofer &amp; Enclosure Preference
-              </label>
-              <select
-                id="enclosure-type"
-                value={enclosureType}
-                onChange={(e) => setEnclosureType(e.target.value)}
-                className="rounded-xl border border-white/20 bg-black/60 px-4 py-3 text-sm text-white focus:border-[#A8FF00] focus:outline-none"
-              >
-                <option value="Custom Ported MDF Box (Boot)">Custom Ported 18mm MDF Enclosure (Boot)</option>
-                <option value="Compact Active Underseat Subwoofer">Compact Active Underseat Sub (Zero Boot Space Lost)</option>
-                <option value="Dual 12-Inch High Excursion Box">Dual 12-Inch Subwoofer Enclosure</option>
-                <option value="Fiberglass Custom Moulded Side Enclosure">Fiberglass Custom Moulded Side Box</option>
-              </select>
-            </div>
-
-            {/* Step 4: Budget Tier */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="budget-tier" className="text-xs font-bold uppercase tracking-wider text-stone-300">
-                4. System Build Level / Stage
-              </label>
-              <select
-                id="budget-tier"
-                value={budgetTier}
-                onChange={(e) => setBudgetTier(e.target.value)}
-                className="rounded-xl border border-white/20 bg-black/60 px-4 py-3 text-sm text-white focus:border-[#A8FF00] focus:outline-none"
-              >
-                <option value="Stage 1: Daily Driver Audio Upgrade">Stage 1: Daily Driver Audio Upgrade</option>
-                <option value="Stage 2: Balanced SQ & SPL">Stage 2: Balanced SQ &amp; SPL</option>
-                <option value="Stage 3: High-Output Pro Audio (SPL)">Stage 3: High-Output Pro Audio (SPL)</option>
-                <option value="Stage 4: Custom Competition Show Build">Stage 4: Custom Competition Show Build</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Submit Action */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
-            <div className="flex items-center gap-2 text-xs text-stone-400">
-              <CheckCircle2 className="size-4 text-[#A8FF00]" />
-              <span>Quotes prepared by certified audio technicians on Luthuli Avenue.</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={submitBuildBrief}
-              className="flex w-full sm:w-auto h-13 items-center justify-center gap-2 rounded-xl bg-[#A8FF00] px-8 text-xs font-black uppercase tracking-wider text-[#070A07] shadow-lg hover:bg-[#b8ff26] transition active:scale-95"
-            >
-              <MessageCircle className="size-4" />
-              <span>Submit Brief on WhatsApp ({whatsappNumber})</span>
-            </button>
-          </div>
-        </div>
-      </section>
+      <AudioStudio products={products} whatsappNumber={whatsappNumber} />
 
       {/* 7. CRAFTSMANSHIP & WORKSHOP FABRICATION (#services-section) */}
       <section id="services-section" className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-white/10">
