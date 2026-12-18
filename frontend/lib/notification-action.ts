@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { readAccessToken } from "@/lib/auth/session";
 import { getApiUrl } from "@/lib/config";
@@ -36,9 +35,4 @@ export async function updateNotificationRead(id: number, read: boolean) {
     revalidatePath("/account");
   }
   return ok;
-}
-
-export async function setNotificationRead(id: number, read: boolean) {
-  if (!await updateNotificationRead(id, read)) redirect("/account/notifications?error=1");
-  revalidatePath("/", "layout");
 }

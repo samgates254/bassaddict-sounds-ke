@@ -46,6 +46,16 @@ class WorkshopRecordsTests(TestCase):
         response = APIClient().get("/api/v1/installations/")
         self.assertEqual([row["title"] for row in response.json()], ["Approved"])
 
+    def test_gallery_video_sources_are_normalized_for_playback(self):
+        for title, url in (("YouTube", "https://youtu.be/abcdefghijk"),
+                           ("File", "https://example.com/install.mp4"),
+                           ("Unsupported", "https://example.com/page")):
+            InstallationProject.objects.create(title=title, published=True, image_permission_confirmed=True, video_url=url)
+        rows = {row["title"]: row for row in APIClient().get("/api/v1/installations/").json()}
+        self.assertEqual(rows["YouTube"]["video_source"]["url"], "https://www.youtube-nocookie.com/embed/abcdefghijk")
+        self.assertEqual(rows["File"]["video_source"]["kind"], "file")
+        self.assertIsNone(rows["Unsupported"]["video_source"])
+
     def test_before_after_requires_confirmed_distinct_authorized_pair(self):
         project = InstallationProject(title="Pair", category="SYSTEM", published=True,
             image_permission_confirmed=True, image_url="https://example.com/after.jpg",

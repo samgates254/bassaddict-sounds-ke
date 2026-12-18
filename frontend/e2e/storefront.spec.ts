@@ -314,12 +314,13 @@ test("signed-in comparisons can be saved, restored and deleted privately", async
 });
 
 test("confirmed installation pairs compare in the gallery and project detail", async ({ page }) => {
+  await page.route("https://www.youtube-nocookie.com/**", route => route.fulfill({contentType:"text/html",body:"<title>Workshop player</title>"}));
   await page.route("https://example.invalid/*.svg", route => route.fulfill({
     contentType: "image/svg+xml",
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#303830"/></svg>',
   }));
   await page.goto("/gallery");
-  await page.getByRole("button", { name: "Browser image pair fixture" }).click();
+  await page.getByRole("button", { name: "Open gallery for Browser image pair fixture" }).click();
   const dialog = page.getByRole("dialog", { name: "Installation image gallery" });
   const divider = dialog.getByRole("slider", { name: "Reveal before image" });
   await expect(divider).toHaveValue("50");
@@ -327,10 +328,14 @@ test("confirmed installation pairs compare in the gallery and project detail", a
   await page.keyboard.press("ArrowRight");
   await expect(divider).toHaveValue("51");
   await expect(dialog.getByAltText("Browser image pair fixture before installation")).toBeVisible();
+  await dialog.getByRole("button", { name: "Play video from YouTube" }).click();
+  await expect(dialog.locator('iframe[title="Browser image pair fixture"]')).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await page.getByRole("link", { name: "Project details" }).click();
+  await expect(page).toHaveURL(/\/gallery\/\d+$/);
   await expect(page.getByRole("slider", { name: "Reveal before image" })).toHaveValue("50");
+  await expect(page.getByRole("button", { name: "Play video from YouTube" })).toBeVisible();
 });
 
 test("builder equipment carries into an installation request", async ({ page }) => {

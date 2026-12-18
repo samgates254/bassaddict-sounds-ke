@@ -28,6 +28,11 @@ class InstallationProjectSerializer(serializers.ModelSerializer):
     category_label = serializers.CharField(source="get_category_display", read_only=True)
     equipment = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
     before_image_url = serializers.SerializerMethodField()
+    video_source = serializers.SerializerMethodField()
+
+    def get_video_source(self, obj):
+        from apps.catalog.models import product_video_source
+        return product_video_source(obj.video_url) if obj.video_url else None
 
     def get_before_image_url(self, obj):
         if obj.before_image_pair_confirmed and obj.before_image_url != obj.image_url:
@@ -37,7 +42,7 @@ class InstallationProjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = InstallationProject
         fields = ("id", "title", "category", "category_label", "description", "vehicle",
-                  "image_url", "before_image_url", "video_url", "services", "equipment")
+                  "image_url", "before_image_url", "video_url", "video_source", "services", "equipment")
 
 
 class WarrantySerializer(serializers.ModelSerializer):

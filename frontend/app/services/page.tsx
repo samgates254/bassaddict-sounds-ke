@@ -63,7 +63,7 @@ export default async function ServicesPage() {
               <TiltCard as="li" key={service.slug} className="glass-panel glass-panel-hover grid gap-5 p-6 md:grid-cols-12 md:items-start md:p-8">
                 <p className="font-display text-sm text-[#A8FF00] md:col-span-1">{String(index + 1).padStart(2, "0")}</p>
                 <div className="min-w-0 md:col-span-7">
-                  <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{service.name}</h2>
+                  <h2 id={service.slug} className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{service.name}</h2>
                   {service.featured ? <p className="mt-3 text-[0.68rem] uppercase tracking-[0.18em] text-[#A8FF00]">Featured</p> : null}
                   <p className="mt-4 max-w-xl leading-7 text-mute">{service.description || "Ask the workshop what this includes."}</p>
                 </div>

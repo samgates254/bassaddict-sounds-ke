@@ -18,7 +18,7 @@ InstallationProject.objects.update_or_create(
     title="Browser image pair fixture",
     defaults={"category": "SYSTEM", "published": True, "image_permission_confirmed": True,
               "before_image_pair_confirmed": True, "image_url": "https://example.invalid/after.svg",
-              "before_image_url": "https://example.invalid/before.svg"},
+              "before_image_url": "https://example.invalid/before.svg", "video_url": "https://youtu.be/abcdefghijk"},
 )
 
 from apps.accounts.models import GarageVehicle

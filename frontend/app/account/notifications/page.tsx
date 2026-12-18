@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, ArrowRight } from "lucide-react";
 import { getNotifications } from "@/lib/api/history";
-import { setNotificationRead } from "@/lib/notification-action";
+import { NotificationReadButton } from "@/components/notification-read-button";
 
 export const metadata = { title: "Notifications" };
 export default async function Notifications({ searchParams }: { searchParams: Promise<{ filter?: string; error?: string }> }) {
@@ -24,9 +24,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
           <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium" })}</time>
           <div className="audio-actions">
             {n.destination.startsWith("/account/") && <Link className="text-action" href={n.destination}>View record <ArrowRight size={16}/></Link>}
-            <form action={setNotificationRead.bind(null, n.id, !n.read)}>
-              <button className="audio-outline">Mark as {n.read ? "unread" : "read"}</button>
-            </form>
+            <NotificationReadButton id={n.id} read={n.read}/>
           </div>
         </div>
       </article>)}</div> :
