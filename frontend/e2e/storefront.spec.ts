@@ -470,3 +470,22 @@ test("technical estimates attach to a private saved system and can be removed", 
   await page.getByRole("button", { name: "Save to account" }).click();
   await expect(page.getByText("System saved to your account.")).toBeVisible();
 });
+
+test("audio guide search connects to a practical checklist and catalog equipment", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn");
+  await page.getByRole("link", { name: "Audio fundamentals" }).click();
+  await page.getByRole("textbox", { name: "Search guides" }).fill("impedance");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("topic")).toBe("Audio fundamentals");
+  await page.getByRole("link", { name: "Understanding impedance", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Understanding impedance" })).toBeVisible();
+  const checklist = page.getByRole("heading", { name: "Before you enquire" }).locator("..");
+  await checklist.getByRole("checkbox").first().check();
+  await expect(checklist.getByRole("status")).toContainText("1 of 3");
+  await checklist.getByRole("button", { name: "Reset checklist" }).click();
+  await expect(checklist.getByRole("status")).toContainText("0 of 3");
+  await expect(page.getByRole("link", { name: "Open RMS and impedance matcher" })).toHaveAttribute("href", /\/tools/);
+  await expect(page.getByRole("heading", { name: "Related equipment" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

@@ -13,3 +13,15 @@ test("guides have unique URL-safe slugs, content and working internal destinatio
  }
  assert.equal(findAudioGuide("missing"),undefined);
 });
+
+import { filterAudioGuides, guideChecklist, guideTopic, guideTopics, relatedAudioGuides } from "./audio-guides.ts";
+test("guide topics, search, related reading and checklists stay connected",()=>{
+ for(const guide of audioGuides){
+  assert.ok(guideTopics.includes(guideTopic(guide.slug)));
+  assert.equal(guideChecklist(guide.slug).length,3);
+  assert.ok(relatedAudioGuides(guide).every(g=>g.slug!==guide.slug));
+ }
+ assert.ok(filterAudioGuides("impedance","Audio fundamentals").some(g=>g.slug==="understanding-impedance"));
+ assert.deepEqual(filterAudioGuides("unfindable phrase",""),[]);
+ assert.ok(filterAudioGuides("","Installation & tuning").every(g=>guideTopic(g.slug)==="Installation & tuning"));
+});

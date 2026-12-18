@@ -46,3 +46,42 @@ export const audioGuides:AudioGuide[]=[
 ];
 
 export function findAudioGuide(slug:string){return audioGuides.find(guide=>guide.slug===slug);}
+
+export const guideTopics = ["Audio fundamentals", "System planning", "Installation & tuning"] as const;
+export type GuideTopic = typeof guideTopics[number];
+const topics: Record<string, GuideTopic> = {
+  "rms-versus-peak":"Audio fundamentals", "understanding-impedance":"Audio fundamentals",
+  "voice-coils":"Audio fundamentals", "component-and-coaxial":"Audio fundamentals",
+  "sound-quality-and-output":"System planning", "choosing-an-amplifier":"System planning",
+  "planning-a-system":"System planning", "subwoofer-enclosures":"System planning",
+  "dsp-tuning":"Installation & tuning", "sound-deadening":"Installation & tuning",
+  "before-installation":"Installation & tuning",
+};
+export function guideTopic(slug:string):GuideTopic {
+  return topics[slug]||"System planning";
+}
+export function filterAudioGuides(query:string,topic:string):AudioGuide[] {
+  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return audioGuides.filter(g=>(!topic||guideTopic(g.slug)===topic)&&
+    words.every(word=>[g.title,g.summary,guideTopic(g.slug),...g.sections.flatMap(s=>[s.title,s.body])].join(" ").toLowerCase().includes(word)));
+}
+export function relatedAudioGuides(guide:AudioGuide):AudioGuide[] {
+  return audioGuides.filter(g=>g.slug!==guide.slug).sort((a,b)=>
+    Number(guideTopic(b.slug)===guideTopic(guide.slug))-Number(guideTopic(a.slug)===guideTopic(guide.slug))||
+    Number(b.equipment===guide.equipment&&!!b.equipment)-Number(a.equipment===guide.equipment&&!!a.equipment)).slice(0,3);
+}
+
+const checklists:Record<string,string[]> = {
+  "rms-versus-peak":["Find the continuous rating on the speaker specification sheet.","Record the amplifier rating at the intended load and channel configuration.","Ask the installer to confirm gain setting and protection."],
+  "understanding-impedance":["Record the nominal impedance for each driver.","Check whether the amplifier rating applies per channel or bridged.","Ask the workshop to confirm the final wiring and minimum stable load."],
+  "voice-coils":["Confirm whether each driver has one or two voice coils.","Record the impedance per coil from the manufacturer’s documentation.","Discuss the intended coil and driver connections with the installer."],
+  "choosing-an-amplifier":["List the speakers and channels to be driven.","Check the continuous output rating at the intended load.","Discuss power supply, cable protection and ventilation with the workshop."],
+  "subwoofer-enclosures":["Measure the space available without blocking vehicle access.","Check the driver manufacturer’s enclosure recommendations.","Allow for driver, port and bracing displacement where applicable."],
+  "component-and-coaxial":["Check the available mounting locations and depth.","Identify any factory amplifier or integration requirements.","Ask the workshop about adapters and safe tweeter placement."],
+  "dsp-tuning":["Describe the listening positions you want to prioritize.","List the factory signal sources and any existing processors.","Ask what measurements and final settings the workshop will provide."],
+  "sound-quality-and-output":["Describe your listening priorities and typical volume.","Identify seats or listening positions that matter most.","Discuss electrical capacity and installation constraints."],
+  "sound-deadening":["Note where and when the unwanted vibration occurs.","Ask the workshop to identify the source of the noise.","Confirm drainage, wiring and safety clearances before treatment."],
+  "planning-a-system":["Record the vehicle make, model, year and variant.","List existing equipment and features you want to retain.","Set a budget range and request a complete equipment and labour quote."],
+  "before-installation":["Write down the services and equipment you want reviewed.","Share existing modifications and factory features to retain.","Confirm the quote, requested date and applicable warranty terms with the workshop."],
+};
+export function guideChecklist(slug:string):string[] { return checklists[slug]||[]; }

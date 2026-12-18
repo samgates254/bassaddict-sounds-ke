@@ -795,3 +795,31 @@ body:has(.compare-tray) main{padding-bottom:64px}
 
 .saved-calculation-control{display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #393d3e}
 .saved-calculation-control>button{justify-self:start}
+
+.guide-library-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
+.guide-search{max-width:620px;margin:20px 0}
+.guide-search label{display:block;font-weight:700;margin-bottom:6px}
+.guide-search>div{display:flex;gap:8px}
+.guide-search input{min-width:0;flex:1;background:#1c1f20;border:1px solid #454b47;border-radius:9px;padding:10px 12px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.guide-card{border:1px solid #383d3b;border-radius:15px;overflow:hidden;background:#191c1c;transition:border-color .2s}
+.guide-card:hover,.guide-card:focus-within{border-color:#7e9951}
+.guide-card>div:last-child{padding:19px;display:grid;align-content:start;gap:9px}
+.guide-card h2,.guide-reading h2,.guide-equipment h2{font-size:1.35rem;font-weight:700;line-height:1.2}
+.guide-card p:not(.audio-kicker),.guide-reading section>p:not(.audio-kicker){color:#c2c9c0;line-height:1.65}
+.guide-illustration{background:radial-gradient(ellipse at center,#303831,#191e1b 75%);border-bottom:1px solid #383d3b;overflow:hidden}
+.guide-illustration svg{display:block;width:100%;height:auto}
+.guide-hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:28px;margin:24px 0 36px;background:#1b1f1d;border:1px solid #3d443d;border-radius:18px;overflow:hidden}
+.guide-hero>div:first-child{padding:clamp(20px,4vw,48px);display:grid;justify-items:start;gap:12px}
+.guide-hero .guide-illustration{border:0;height:100%;display:grid;align-items:center}
+.guide-reading-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:28px}
+.guide-reading,.guide-related,.guide-related .audio-panel,.guide-reading aside{display:grid;gap:16px;align-content:start}
+.guide-reading section{border-top:1px solid #3a403c;padding:22px 0;display:grid;gap:10px}
+.guide-equipment{margin-top:36px;border-top:1px solid #3a403c;padding-top:24px;display:grid;gap:12px}
+@media(max-width:850px){.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-reading-layout{grid-template-columns:1fr}}
+@media(max-width:580px){.guide-grid,.guide-hero{grid-template-columns:1fr}.guide-library-heading{align-items:start;flex-direction:column}.guide-hero{gap:0}.guide-hero .guide-illustration{max-height:180px}}
+@media(prefers-reduced-motion:reduce){.guide-card{transition:none}}
+.guide-checklist{display:grid;gap:12px}
+.guide-checklist label{display:flex;align-items:start;gap:10px;color:#d3d9d0}
+.guide-checklist input{accent-color:#b4f731;width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.guide-checklist button{justify-self:start}
