@@ -1,87 +1,63 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { RecentProducts } from "@/components/recent-products";
-import { getProducts } from "@/lib/api/products";
+import { ArrowRight, Bell, CarFront, ClipboardList, Heart, Layers3, ShieldCheck, Wrench } from "lucide-react";
 import { getMe } from "@/lib/api/auth";
 import { getMyEnquiries } from "@/lib/api/enquiries";
-import { getMyPrices } from "@/lib/api/products";
-import { displayName, enquiryTypeLabel, formatWhen, statusLabel } from "@/lib/format";
+import { getGarage, getFavorites } from "@/lib/api/garage";
+import { getMySystems } from "@/lib/api/systems";
+import { getMyWarranties } from "@/lib/api/workshop";
+import { getNotifications } from "@/lib/api/history";
+import { enquiryTypeLabel, formatWhen, statusLabel } from "@/lib/format";
+import { RecentProducts } from "@/components/recent-products";
+import { getProducts } from "@/lib/api/products";
 
-export const metadata: Metadata = { title: "Account" };
+export const metadata: Metadata = { title: "My Bassaddict" };
 
 export default async function AccountPage() {
   const me = await getMe();
   if (!me.ok) return null;
-  const [prices, enquiries, products] = await Promise.all([getMyPrices(), getMyEnquiries(), getProducts()]);
-  const recent = enquiries.ok ? enquiries.data.slice(0, 3) : [];
-  const latest = recent[0];
-
-  return (
-    <div>
-      <h1 className="break-words font-display text-5xl font-medium tracking-tight">{displayName(me.data)}</h1>
-      <p className="mt-2 text-mute">My Bassaddict · Your automotive audio dashboard.</p>
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
-        <Summary label="Special prices" value={prices.ok ? String(prices.data.length) : "—"} />
-        <Summary label="Enquiries" value={enquiries.ok ? String(enquiries.data.length) : "—"} />
-        <Summary label="Installations" value={enquiries.ok?String(enquiries.data.filter(e=>e.enquiry_type==="INSTALLATION").length):"—"} />
+  const [garage, systems, favorites, enquiries, warranties, notifications, products] = await Promise.all([
+    getGarage(), getMySystems(), getFavorites(), getMyEnquiries(), getMyWarranties(), getNotifications(), getProducts(),
+  ]);
+  const requests = enquiries.ok ? enquiries.data.filter(e => e.enquiry_type === "INSTALLATION") : null;
+  const unread = notifications.ok ? notifications.data.filter(n => !n.read) : null;
+  const cards = [
+    { label: "My Garage", count: garage.ok ? garage.data.length : null, href: "/account/garage", icon: CarFront, detail: "Registered vehicles" },
+    { label: "Saved systems", count: systems.ok ? systems.data.length : null, href: "/account/systems", icon: Layers3, detail: "Audio plans" },
+    { label: "Favorites", count: favorites.ok ? favorites.data.length : null, href: "/account/favorites", icon: Heart, detail: "Saved equipment" },
+    { label: "Installations", count: requests?.length ?? null, href: "/account/installations", icon: Wrench, detail: "Workshop requests" },
+    { label: "Warranties", count: warranties.ok ? warranties.data.length : null, href: "/account/warranties", icon: ShieldCheck, detail: "Private records" },
+    { label: "Notifications", count: unread?.length ?? null, href: "/account/notifications", icon: Bell, detail: "Unread updates" },
+  ];
+  const latest = enquiries.ok ? enquiries.data[0] : undefined;
+  return <div className="account-overview">
+    <section className="account-welcome">
+      <p className="audio-kicker">Your audio workspace</p>
+      <h1>{me.data.first_name.trim() ? `Welcome, ${me.data.first_name.trim()}` : "Welcome back"}</h1>
+      <p>Manage your vehicles, sound system plans and workshop records in one place.</p>
+      <div className="audio-actions">
+        <Link className="audio-primary" href="/build">Build a sound system <ArrowRight size={17}/></Link>
+        <Link className="audio-outline" href="/account/garage">Open My Garage</Link>
       </div>
-      {!prices.ok || !enquiries.ok ? (
-        <p className="mt-4 text-sm text-ember">
-          Some account details could not be loaded. Please check your connection and try again.
-        </p>
-      ) : null}
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link className="btn btn-ember" href="/account/prices">
-          My prices
+    </section>
+    <section aria-labelledby="workspace-heading">
+      <div className="account-section-heading"><p className="audio-kicker">At a glance</p><h2 id="workspace-heading">Your workspace</h2></div>
+      <div className="account-stat-grid">{cards.map(({ label, count, href, icon: Icon, detail }) =>
+        <Link href={href} className="account-stat" key={href}>
+          <div className="account-stat-top"><Icon size={21} aria-hidden="true"/><ArrowRight size={16} aria-hidden="true"/></div>
+          <strong>{count === null ? "—" : count}</strong><span>{label}</span><small>{count === null ? "Unavailable" : detail}</small>
         </Link>
-        <Link className="btn btn-line" href="/account/enquiries">
-          My enquiries
-        </Link>
-        <Link className="btn btn-line" href="/account/garage">My Garage</Link>
-        <Link className="btn btn-line" href="/account/favorites">Favorites</Link>
-        <Link className="btn btn-line" href="/account/warranties">Warranties</Link>
-        <Link className="btn btn-line" href="/account/systems">Saved system</Link>
-        <Link className="btn btn-line" href="/account/installations">Installation requests</Link>
-        <Link className="btn btn-line" href="/account/profile">
-          Profile
-        </Link>
-      </div>
-      <RecentProducts products={products.ok?products.data:[]}/>
-      <h2 className="mt-12 font-display text-3xl font-semibold tracking-tight">Latest enquiry</h2>
-      {!latest ? (
-        <p className="mt-3 text-mute">You have not sent an enquiry yet.</p>
-      ) : (
-        <article className="glass-panel mt-4 p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-2xl tracking-wide">
-              {enquiryTypeLabel(latest.enquiry_type)}
-            </h3>
-            <p className="text-sm text-steel">{statusLabel(latest.status)}</p>
-          </div>
-          <p className="mt-1 text-sm text-mute">{formatWhen(latest.created_at)}</p>
-          <p className="mt-3 line-clamp-4 whitespace-pre-wrap">{latest.message}</p>
-        </article>
-      )}
-      {recent.length > 1 ? (
-        <ul className="mt-3 grid gap-2">
-          {recent.slice(1).map((enquiry) => (
-            <li key={enquiry.id} className="glass-panel flex items-baseline justify-between gap-4 px-5 py-4">
-              <span>{enquiryTypeLabel(enquiry.enquiry_type)}</span>
-              <span className="text-sm text-steel">{statusLabel(enquiry.status)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
-function Summary({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="glass-panel p-5 sm:p-6">
-      <p className="label">{label}</p>
-      <p className="mt-3 break-words font-display text-3xl font-semibold tracking-tight">{value}</p>
-    </div>
-  );
+      )}</div>
+    </section>
+    <section className="account-activity">
+      <div className="account-section-heading"><p className="audio-kicker">Workshop</p><h2>Latest enquiry</h2></div>
+      {!enquiries.ok ? <p role="alert">Enquiries could not be loaded.</p> : latest ?
+        <div className="account-activity-card"><ClipboardList size={22} aria-hidden="true"/><div>
+          <h3>{enquiryTypeLabel(latest.enquiry_type)}</h3><p>{formatWhen(latest.created_at)} · {statusLabel(latest.status)}</p>
+          <p className="line-clamp-3 whitespace-pre-wrap">{latest.message}</p>
+        </div></div> : <p>No enquiries yet. Prepare a system brief to discuss with the workshop.</p>}
+      <Link className="text-action" href="/account/enquiries">View all enquiries <ArrowRight size={16}/></Link>
+    </section>
+    <RecentProducts products={products.ok ? products.data : []}/>
+  </div>;
 }

@@ -44,7 +44,7 @@ test("verified fitment carries vehicle into installation", async ({ page }) => {
 test("customer sign-in, refresh and sign-out", async ({ page, context }) => {
   await page.goto("/login?next=%2Faccount%2Fgarage");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
-  await page.locator('input[name="password"]').fill("Browser-Test-Password-82");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/account\/garage/);
   await context.clearCookies({ name: "bass_access" });
@@ -92,4 +92,19 @@ test("product image viewer supports zoom and dismissal", async ({ page }) => {
   await expect(viewer.locator(".is-zoomed")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
+});
+
+test("customer workspace exposes private summaries and mobile account navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/login?next=%2Faccount");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Welcome back|Welcome,/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+  await page.getByText("Account navigation").click();
+  await page.getByRole("navigation", { name: "Mobile account" }).getByRole("link", { name: "My Garage" }).click();
+  await expect(page).toHaveURL(/\/account\/garage/);
+  await expect(page.getByText("Account navigation")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
