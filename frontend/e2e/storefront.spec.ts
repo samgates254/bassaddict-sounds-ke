@@ -156,6 +156,14 @@ test("documented manufacturer specifications appear without claiming stock", asy
   await expect(page.getByText("Check availability").first()).toBeVisible();
 });
 
+test("dual coil subwoofer shows sourced RMS and per-coil impedance", async ({ page }) => {
+  await page.goto("/products/pioneer-ts-w312d4");
+  await expect(page.getByRole("heading", { name: "Technical Specifications" })).toBeVisible();
+  await expect(page.getByText("500 W", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Dual 4 Ohm (4 Ω per coil)", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Check availability").first()).toBeVisible();
+});
+
 test("workshop-only quote previews and preserves details", async ({ page }) => {
   await page.goto("/cart");
   await page.getByLabel("Vehicle", { exact: true }).fill("Toyota Axio");

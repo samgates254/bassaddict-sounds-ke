@@ -156,6 +156,27 @@ class CatalogApiTests(APITestCase):
         with self.assertRaises(ValidationError):
             self.product.full_clean()
 
+    def test_documented_pioneer_models_require_exact_identity(self):
+        from apps.catalog.manufacturer_specs import apply_manufacturer_specs
+
+        cases = [
+            ("pioneer-ts-a6986s", "TS-A6968S", "90 W", "4 Ω"),
+            ("pioneer-ts-w312d4", "TS-W312D4", "500 W", "Dual 4 Ohm (4 Ω per coil)"),
+        ]
+        for slug, model, rms, impedance in cases:
+            with self.subTest(model=model):
+                product = Product(slug=slug, brand="Pioneer", model_number=model)
+                self.assertTrue(apply_manufacturer_specs(product))
+                self.assertEqual(product.specifications["RMS power"], rms)
+                self.assertEqual(product.specifications["Impedance"], impedance)
+                self.assertIn("pioneercarentertainment.com/products/", product.specification_source)
+                self.assertTrue(product.specifications_verified)
+                product.model_number = "Different model"
+                self.assertFalse(apply_manufacturer_specs(product))
+                product.model_number = model
+                product.brand = "Different brand"
+                self.assertFalse(apply_manufacturer_specs(product))
+
     def test_manufacturer_verification_preview_and_apply_preserve_owner_data(self):
         from io import StringIO
         from django.core.management import call_command

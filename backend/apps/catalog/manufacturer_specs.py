@@ -4,6 +4,25 @@ These records establish specifications for the named model only. They do not
 establish stock, price, authenticity of a particular unit or vehicle fitment.
 """
 PIONEER_SPECS = {
+    "pioneer-ts-a6986s": {
+        "model": "TS-A6968S",
+        "source": "https://pioneercarentertainment.com/products/ts-a6968s/",
+        "specs": {"Speaker size": "6 x 9 inch", "Type": "4-way speaker",
+                  "Maximum input power": "450 W", "RMS power": "90 W",
+                  "Impedance": "4 Ω", "Sensitivity": "92 dB (1 W / 1 m)",
+                  "Frequency response": "29 Hz - 28 kHz", "Mounting depth": "72 mm",
+                  "Cut-out dimensions": "153 x 222 mm"},
+    },
+    "pioneer-ts-w312d4": {
+        "model": "TS-W312D4",
+        "source": "https://pioneercarentertainment.com/products/ts-w312d4/",
+        "specs": {"Subwoofer size": "30 cm (12 inch)", "RMS power": "500 W",
+                  "Maximum input power": "1600 W", "Impedance": "Dual 4 Ohm (4 Ω per coil)",
+                  "Sensitivity": "92 dB (1 W / 1 m)", "Frequency response": "20 Hz - 1.6 kHz",
+                  "Mounting depth": "157 mm", "Cut-out diameter": "283 mm",
+                  "Resonance frequency": "37 Hz", "Xmax": "11.3 mm",
+                  "Recommended enclosure volume": "35.4 liters"},
+    },
     "pioneer-ts-6900pro": {
         "model": "TS-6900PRO",
         "source": "https://pioneer-car.eu/ts-6900pro/ts-6900pro",
