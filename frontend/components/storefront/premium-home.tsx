@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight, AudioLines, CarFront, ChevronRight, Gauge, MessageCircle, Radio, SlidersHorizontal, Wrench } from "lucide-react";
 import type { InstallationProject } from "@/lib/api/workshop";
 import type { BusinessSettings, Category, ProductListItem, Service } from "@/lib/api/types";
+import { FeaturedPreview } from "@/components/featured-preview";
 import { CinematicBackdrop } from "@/components/cinematic-backdrop";
 import { ProductCard } from "@/components/product-card";
 import { generalEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
@@ -42,10 +43,7 @@ export function PremiumHome({business,categories,products,services,catalogFallba
           <Link className="hero-consult" href="/gallery">View installations <ChevronRight size={17}/></Link>
           <a className="hero-consult" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> WhatsApp consultation</a>
         </div>
-        {preview && <div className="hero-preview">
-          <Link href={`/products/${preview.slug}`}><img src={preview.primary_image?.image_url} alt="" loading="eager"/><span><small>Featured equipment</small><strong>{preview.name}</strong></span></Link>
-          {previews.length>1&&<button aria-label="Next featured product" onClick={()=>setPreviewIndex(i=>(i+1)%previews.length)}><ChevronRight size={18}/></button>}
-        </div>}
+        {preview && <FeaturedPreview product={preview} hasNext={previews.length>1} next={()=>setPreviewIndex(i=>(i+1)%previews.length)}/>}
         <div className="hero-index"><span>01 / SOUND SHOWROOM</span><div className="wave-bars" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{height:`${5+(i*17%24)}px`,animationDelay:`${i*35}ms`}}/>)}</div></div>
       </div>
     </section>

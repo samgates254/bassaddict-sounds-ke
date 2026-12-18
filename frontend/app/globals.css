@@ -569,3 +569,13 @@ body:has(.compare-tray) main{padding-bottom:64px}
 }
 .choice-grid button small{display:block;font-size:.78rem;font-weight:400;color:#b9c0b5;margin-top:5px}
 .comparison-difference td{background:#b7f52b0a}.comparison-difference th{color:#c7f17d}
+
+.wiring-diagrams .wiring-figure svg{max-height:360px;width:100%;display:block}
+.hero-preview .hero-preview-open{display:flex;align-items:center;gap:9px;text-align:left;color:inherit;min-width:0}
+.hero-preview .hero-preview-open span{min-width:0}
+.featured-dialog{width:min(540px,94vw);padding:24px;max-height:90vh;overflow:auto}
+.featured-dialog>img{width:100%;height:clamp(180px,35vh,340px);object-fit:contain;background:#222624;border-radius:10px}
+@media(max-width:700px){
+ .hero-preview{display:flex;position:relative;right:auto;bottom:auto;margin-top:12px;max-width:100%;width:fit-content}
+ .hero-preview img{width:42px;height:36px}
+}

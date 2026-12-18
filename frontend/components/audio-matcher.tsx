@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Gauge, MessageCircle } from "lucide-react";
+import { WiringDiagram } from "@/components/wiring-diagram";
 import { calculateMatch } from "@/lib/audio-engineering";
 import { useCart } from "@/context/cart-context";
 
@@ -35,15 +36,10 @@ export function AudioMatcher() {
     </div>
     <details className="wiring-guide">
       <summary>Understand series and parallel wiring</summary>
+      <p className="audio-muted">These are equivalent-load schematics. Each Z represents one coil or one complete subwoofer, as labelled. Confirm terminal polarity and wiring with the installer.</p>
       <div className="wiring-diagrams">
-        <figure><svg viewBox="0 0 240 90" role="img" aria-label="Series circuit with two loads connected in a single path">
-          <g fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 45V15H55 M95 15H145 M185 15H225V75H15V45"/><rect x="55" y="5" width="40" height="20" rx="3"/><rect x="145" y="5" width="40" height="20" rx="3"/></g>
-          <g fill="currentColor" fontSize="11" textAnchor="middle"><text x="75" y="19">Z1</text><text x="165" y="19">Z2</text><text x="120" y="69">Return</text></g>
-        </svg><figcaption>Series adds impedances.</figcaption></figure>
-        <figure><svg viewBox="0 0 240 90" role="img" aria-label="Parallel circuit with two loads on separate paths">
-          <g fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 45H45V15H95 M145 15H195V75H145 M95 75H45V45 M195 45H225"/><rect x="95" y="5" width="50" height="20" rx="3"/><rect x="95" y="65" width="50" height="20" rx="3"/></g>
-          <g fill="currentColor" fontSize="11" textAnchor="middle"><text x="120" y="19">Z1</text><text x="120" y="79">Z2</text></g>
-        </svg><figcaption>Equal parallel loads divide impedance by their count.</figcaption></figure>
+        <WiringDiagram count={Number(coils)} connection={coilWire} label="Voice coils per subwoofer"/>
+        <WiringDiagram count={Number(subs)} connection={subWire} label="Complete subwoofers"/>
       </div>
     </details>
     <div className="audio-result" aria-live="polite">
