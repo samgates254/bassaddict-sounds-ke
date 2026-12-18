@@ -63,6 +63,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     first_name = models.CharField("first name", max_length=150, blank=True)
     last_name = models.CharField("last name", max_length=150, blank=True)
     phone = models.CharField(max_length=20, blank=True)
+    email_verification_pending = models.BooleanField(default=False, editable=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
     role = models.CharField(
         max_length=20,
         choices=UserRole.choices,

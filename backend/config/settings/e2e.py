@@ -13,3 +13,9 @@ DATABASES = {
 }
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 STOREFRONT_URL = "http://127.0.0.1:28768"
+
+# Browser tests can opt into an isolated file mailbox.
+if os.getenv("E2E_EMAIL_DIR"):
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = os.environ["E2E_EMAIL_DIR"]
+    EMAIL_VERIFICATION_REQUIRED = True

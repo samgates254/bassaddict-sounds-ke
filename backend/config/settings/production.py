@@ -45,3 +45,14 @@ SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
+
+if EMAIL_VERIFICATION_REQUIRED:
+    if not STOREFRONT_URL.startswith("https://"):
+        raise ImproperlyConfigured("Email verification requires an HTTPS STOREFRONT_URL.")
+    if EMAIL_BACKEND in {
+        "django.core.mail.backends.console.EmailBackend",
+        "django.core.mail.backends.dummy.EmailBackend",
+        "django.core.mail.backends.filebased.EmailBackend",
+        "django.core.mail.backends.locmem.EmailBackend",
+    }:
+        raise ImproperlyConfigured("Email verification requires a delivery email backend.")

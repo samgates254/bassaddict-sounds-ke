@@ -22,7 +22,14 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+        from django.conf import settings
+        from django.db import transaction
+        from .email_verification import send_verification_email
+        if user.email_verification_pending:
+            next_path = serializer.validated_data.get("next_path", "/account")
+            transaction.on_commit(lambda: send_verification_email(user, next_path))
+        return Response({**UserSerializer(user).data, "verification_required": settings.EMAIL_VERIFICATION_REQUIRED},
+                        status=status.HTTP_201_CREATED)
 
 
 class LoginView(TokenObtainPairView):
@@ -210,3 +217,52 @@ class GaragePhotoView(APIView):
         vehicle.photo_present = False
         vehicle.save(update_fields=["photo_data", "photo_present"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class EmailVerificationConfirmView(APIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
+
+    def post(self, request):
+        from django.contrib.auth import get_user_model
+        from django.db import transaction
+        from django.utils import timezone
+        from django.utils.encoding import force_str
+        from django.utils.http import urlsafe_base64_decode
+        from .email_verification import verification_tokens
+        uid = request.data.get("uid", "")
+        token = request.data.get("token", "")
+        invalid = Response({"detail": "This verification link is invalid or expired."}, status=status.HTTP_400_BAD_REQUEST)
+        if not isinstance(uid, str) or not isinstance(token, str) or len(uid) > 100 or len(token) > 200:
+            return invalid
+        try:
+            pk = force_str(urlsafe_base64_decode(uid))
+            with transaction.atomic():
+                user = get_user_model().objects.select_for_update().filter(pk=pk).first()
+                if not user or not user.email_verification_pending or user.is_active or not verification_tokens.check_token(user, token):
+                    return invalid
+                user.email_verification_pending = False
+                user.email_verified_at = timezone.now()
+                user.is_active = True
+                user.save(update_fields=["email_verification_pending", "email_verified_at", "is_active"])
+        except (ValueError, TypeError, OverflowError, UnicodeError):
+            return invalid
+        return Response({"detail": "Email verified. You can now sign in."})
+
+
+class EmailVerificationResendView(APIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
+
+    def post(self, request):
+        from django.contrib.auth import get_user_model
+        from django.conf import settings
+        from .email_verification import send_verification_email
+        email = serializers.EmailField().run_validation(request.data.get("email", "")).strip().lower()
+        if settings.EMAIL_VERIFICATION_REQUIRED:
+            user = get_user_model().objects.filter(email__iexact=email, email_verification_pending=True, is_active=False).first()
+            if user:
+                send_verification_email(user, request.data.get("next_path", "/account"))
+        return Response({"detail": "If verification is pending for this address, a new link will be sent."})

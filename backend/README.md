@@ -128,3 +128,16 @@ This API still does not call WhatsApp, and it still does not take payment.
 WhatsApp Business API calls, payment, cart, checkout, owner write APIs,
 seeded products or prices, and a custom admin dashboard. Click-to-chat
 links are built by the storefront, not by this API.
+
+## Customer email verification
+
+New customer verification is optional. Set `EMAIL_VERIFICATION_REQUIRED=true`
+after configuring a working Django email backend, `DEFAULT_FROM_EMAIL` and
+the public HTTPS `STOREFRONT_URL`. For SMTP, configure `EMAIL_HOST`,
+`EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `EMAIL_USE_TLS`.
+Production rejects console, file, memory and dummy backends when verification
+is required. Test actual delivery before enabling it.
+
+Existing active accounts remain active. New registrations require confirmation
+through an expiring, single-use link. Customers can request another link from
+the sign-in page. Verification links use Django's password-reset timeout.

@@ -22,3 +22,9 @@ urlpatterns += [
 
 from .views import ProfileUpdateView
 urlpatterns += [path("profile/", ProfileUpdateView.as_view())]
+
+from .views import EmailVerificationConfirmView, EmailVerificationResendView
+urlpatterns += [
+    path("verify-email/", EmailVerificationConfirmView.as_view()),
+    path("verify-email/resend/", EmailVerificationResendView.as_view()),
+]

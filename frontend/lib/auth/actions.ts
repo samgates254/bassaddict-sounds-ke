@@ -57,6 +57,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const fieldErrors = validateRegister(input);
   if (Object.keys(fieldErrors).length) return { error: "", fieldErrors };
 
+  const next=safeNextPath(String(formData.get("next")||"/account"));
   const result = await apiPost("/auth/register/", {
     email: input.email,
     password: input.password,
@@ -64,7 +65,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     first_name: input.firstName,
     last_name: input.lastName,
     phone: input.phone,
-  });
+    next_path: next,
+  }, undefined, 15000);
   if (!result.ok) {
     return {
       error:
@@ -75,7 +77,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     };
   }
 
-  const next=safeNextPath(String(formData.get("next")||"/account"));
+  if (result.data?.verification_required) redirect("/verify-email?sent=1&next="+encodeURIComponent(next));
   redirect("/login?registered=1&next="+encodeURIComponent(next));
 }
 

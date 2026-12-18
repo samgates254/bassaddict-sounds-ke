@@ -28,11 +28,11 @@ test("system planning and technical tool handoff", async ({ page }) => {
 
 test("verified fitment carries vehicle into installation", async ({ page }) => {
   await page.goto("/fitment");
-  await page.getByLabel("Make", { exact: true }).fill("Test Make");
-  await page.getByLabel("Model", { exact: true }).fill("Test Model");
-  await page.getByLabel("Year", { exact: true }).fill("2016");
+  await page.getByRole("combobox", { name: "Make", exact: true }).fill("Test Make");
+  await page.getByRole("combobox", { name: "Model", exact: true }).fill("Test Model");
+  await page.getByRole("combobox", { name: "Year", exact: true }).fill("2016");
   await expect(page.getByText("Trim coverage needs workshop confirmation.")).toBeVisible();
-  await page.getByLabel("Variant", { exact: true }).fill("X");
+  await page.getByRole("combobox", { name: "Variant", exact: true }).fill("X");
   await expect(page.getByText("Test fixture only")).toBeVisible();
   await page.getByRole("link", { name: "Plan system for this vehicle" }).click();
   await expect(page.getByLabel("Make", { exact: true })).toHaveValue("Test Make");
@@ -237,4 +237,42 @@ test("quick view supports comparison, favorites and quotation", async ({ page })
     .getByRole("button", { name: "Remove favorite" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: "View comparison" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("registration verifies email before sign-in and preserves destination", async ({ page }) => {
+  const { readdir, readFile, unlink } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const email = `verify-${randomUUID()}@example.com`;
+  const password = "Browser-Verification-Pass-82!";
+  await page.goto("/register?next=%2Faccount%2Fgarage");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('input[name="password_confirm"]').fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/verify-email\?sent=1/);
+  const directory = process.env.E2E_EMAIL_DIR!;
+  let link = "";
+  let file = "";
+  await expect.poll(async () => {
+    for (const name of await readdir(directory)) {
+      const content = await readFile(join(directory, name), "utf8");
+      if (content.includes(email)) {
+        file = name;
+        const decoded = content.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+        link = decoded.match(/http:\/\/127\.0\.0\.1:28768\/verify-email\?[^\s]+/)?.[0] || "";
+        if (link) break;
+      }
+    }
+    return Boolean(link);
+  }).toBe(true);
+  await page.goto(link);
+  await expect(page.getByRole("button", { name: "Confirm email" })).toBeVisible();
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await expect(page.getByRole("status")).toContainText("Email verified");
+  await page.getByRole("link", { name: "Return to sign in" }).click();
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/account\/garage$/);
+  await unlink(join(directory, file));
 });

@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+
+process.env.E2E_EMAIL_DIR ||= mkdtempSync(path.join(tmpdir(), "bassaddict-test-mail-"));
 
 export default defineConfig({
   testDir: "./e2e",

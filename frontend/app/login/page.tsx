@@ -30,7 +30,8 @@ export default async function LoginPage({
       </div>
       <div className="md:col-span-6 md:col-start-7">
         <LoginForm nextPath={nextPath} registered={registeredValue === "1"} />
-        <Link className="text-action" href="/forgot-password">Forgot password?</Link>
+        <div className="audio-actions"><Link className="text-action" href="/forgot-password">Forgot password?</Link>
+        <Link className="text-action" href="/verify-email">Request verification link</Link></div>
         <p className="mt-8 text-sm text-mute">
           No account yet?{" "}
           <Link className="text-paper underline decoration-white/30 underline-offset-4" href={`/register?next=${encodeURIComponent(nextPath)}`}>

@@ -42,7 +42,7 @@ export async function apiGet<T>(path: string, auth = false): Promise<ApiResult<T
   }
 }
 
-export async function apiPost(path: string, body: unknown, token?: string | null) {
+export async function apiPost(path: string, body: unknown, token?: string | null, timeoutMs = API_REQUEST_TIMEOUT_MS) {
   const headers: Record<string, string> = {
     Accept: "application/json",
     "Content-Type": "application/json",
@@ -54,7 +54,7 @@ export async function apiPost(path: string, body: unknown, token?: string | null
       headers,
       body: JSON.stringify(body),
       cache: "no-store",
-      signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const data = await response.json().catch(() => null);
     return { ok: response.ok, status: response.status, data };

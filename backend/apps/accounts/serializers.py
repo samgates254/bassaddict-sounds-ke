@@ -51,6 +51,7 @@ class RegisterSerializer(serializers.Serializer):
     first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    next_path = serializers.CharField(required=False, max_length=1000, write_only=True)
 
     def validate_email(self, value):
         email = User.objects.normalize_email(value).strip().lower()
@@ -67,17 +68,21 @@ class RegisterSerializer(serializers.Serializer):
         return attrs
 
     def create(self, validated_data):
+        validated_data.pop("next_path", None)
         validated_data.pop("password_confirm")
         password = validated_data.pop("password")
         email = validated_data.pop("email")
 
+        from django.conf import settings
+        pending = settings.EMAIL_VERIFICATION_REQUIRED
         return User.objects.create_user(
             email=email,
             password=password,
             role=UserRole.CUSTOMER,
             is_staff=False,
             is_superuser=False,
-            is_active=True,
+            is_active=not pending,
+            email_verification_pending=pending,
             **validated_data,
         )
 
