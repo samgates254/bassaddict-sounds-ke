@@ -307,3 +307,23 @@ test("signed-in comparisons can be saved, restored and deleted privately", async
   await record.getByRole("button", { name: "Delete comparison" }).click();
   await expect(record).toHaveCount(0);
 });
+
+test("confirmed installation pairs compare in the gallery and project detail", async ({ page }) => {
+  await page.route("https://example.invalid/*.svg", route => route.fulfill({
+    contentType: "image/svg+xml",
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#303830"/></svg>',
+  }));
+  await page.goto("/gallery");
+  await page.getByRole("button", { name: "Browser image pair fixture" }).click();
+  const dialog = page.getByRole("dialog", { name: "Installation image gallery" });
+  const divider = dialog.getByRole("slider", { name: "Reveal before image" });
+  await expect(divider).toHaveValue("50");
+  await divider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(divider).toHaveValue("51");
+  await expect(dialog.getByAltText("Browser image pair fixture before installation")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.getByRole("link", { name: "Project details" }).click();
+  await expect(page.getByRole("slider", { name: "Reveal before image" })).toHaveValue("50");
+});

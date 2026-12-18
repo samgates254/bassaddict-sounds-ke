@@ -149,3 +149,8 @@ from the comparison page and restore or delete them under My Bassaddict.
 Apply Django migrations before deploying the updated storefront. Comparisons
 store product identifiers and resolve current catalog data on restoration.
 Guest comparisons remain on the current device.
+
+For installation comparisons, the owner must confirm that the two images
+show the same installation and that both may be published. Unconfirmed before
+images remain hidden. Review the pair again when replacing either image in
+Django Admin.

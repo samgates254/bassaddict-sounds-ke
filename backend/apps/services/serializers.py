@@ -27,6 +27,12 @@ class InstallationProjectSerializer(serializers.ModelSerializer):
     services = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
     category_label = serializers.CharField(source="get_category_display", read_only=True)
     equipment = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
+    before_image_url = serializers.SerializerMethodField()
+
+    def get_before_image_url(self, obj):
+        if obj.before_image_pair_confirmed and obj.before_image_url != obj.image_url:
+            return obj.before_image_url
+        return ""
 
     class Meta:
         model = InstallationProject

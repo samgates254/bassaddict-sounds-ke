@@ -41,6 +41,9 @@ class InstallationProject(models.Model):
     video_url = models.URLField(max_length=500, blank=True, help_text="Authorized workshop video URL.")
     services = models.ManyToManyField("Service", blank=True)
     before_image_url = models.URLField(max_length=500, blank=True)
+    before_image_pair_confirmed = models.BooleanField(
+        default=False, help_text="Confirm the before and after images show the same installation and both may be published."
+    )
     image_permission_confirmed = models.BooleanField(default=False, help_text="Confirm permission to publish and remove plates and personal details.")
     published = models.BooleanField(default=False)
     sort_order = models.PositiveIntegerField(default=0)
@@ -55,6 +58,10 @@ class InstallationProject(models.Model):
         from django.core.exceptions import ValidationError
         if self.published and not self.image_permission_confirmed:
             raise ValidationError({"published": "Confirm image publication permission first."})
+        if self.before_image_pair_confirmed and (not self.before_image_url or self.before_image_url == self.image_url):
+            raise ValidationError({"before_image_url": "Provide a distinct before image for the confirmed pair."})
+        if self.published and self.before_image_url and not self.before_image_pair_confirmed:
+            raise ValidationError({"before_image_pair_confirmed": "Confirm the image pair and publication permission first."})
 
 
 class FitmentRecord(models.Model):

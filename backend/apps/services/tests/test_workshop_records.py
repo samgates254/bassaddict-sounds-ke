@@ -46,6 +46,40 @@ class WorkshopRecordsTests(TestCase):
         response = APIClient().get("/api/v1/installations/")
         self.assertEqual([row["title"] for row in response.json()], ["Approved"])
 
+    def test_before_after_requires_confirmed_distinct_authorized_pair(self):
+        project = InstallationProject(title="Pair", category="SYSTEM", published=True,
+            image_permission_confirmed=True, image_url="https://example.com/after.jpg",
+            before_image_url="https://example.com/before.jpg")
+        with self.assertRaises(ValidationError):
+            project.full_clean()
+        project.save()
+        response = APIClient().get("/api/v1/installations/")
+        self.assertEqual(response.json()[0]["before_image_url"], "")
+        project.before_image_pair_confirmed = True
+        project.full_clean()
+        project.save()
+        self.assertEqual(APIClient().get("/api/v1/installations/").json()[0]["before_image_url"],
+                         "https://example.com/before.jpg")
+        project.before_image_url = project.image_url
+        with self.assertRaises(ValidationError):
+            project.full_clean()
+        project.save()
+        self.assertEqual(APIClient().get("/api/v1/installations/").json()[0]["before_image_url"], "")
+
+    def test_admin_reconfirms_replaced_pair(self):
+        from apps.services.admin import InstallationProjectForm
+        project = InstallationProject.objects.create(title="Pair", category="SYSTEM", published=True,
+            image_permission_confirmed=True, before_image_pair_confirmed=True,
+            image_url="https://example.com/after.jpg", before_image_url="https://example.com/before.jpg")
+        data = {"title": "Pair", "category": "SYSTEM", "image_url": "https://example.com/new.jpg",
+                "before_image_url": project.before_image_url, "image_permission_confirmed": True,
+                "before_image_pair_confirmed": True, "published": True, "sort_order": 0}
+        form = InstallationProjectForm(data=data, instance=project)
+        self.assertFalse(form.is_valid())
+        self.assertIn("confirm_changed_pair", form.errors)
+        form = InstallationProjectForm(data={**data, "confirm_changed_pair": True}, instance=project)
+        self.assertTrue(form.is_valid(), form.errors)
+
     def test_warranty_document_and_vehicle_history_are_owner_scoped(self):
         from apps.accounts.models import GarageVehicle
         from apps.catalog.models import Category, Product, PriceType

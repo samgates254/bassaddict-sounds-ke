@@ -1,6 +1,7 @@
 """Django Admin for workshop services."""
 
 from django.contrib import admin
+from django import forms
 
 from .models import Service
 
@@ -40,9 +41,30 @@ class FitmentRecordAdmin(admin.ModelAdmin):
     filter_horizontal = ("equipment",)
 
 
+class InstallationProjectForm(forms.ModelForm):
+    confirm_changed_pair = forms.BooleanField(
+        required=False, label="I reviewed the changed image pair",
+        help_text="Required when replacing images in an already confirmed pair."
+    )
+
+    class Meta:
+        model = InstallationProject
+        fields = "__all__"
+
+    def clean(self):
+        data = super().clean()
+        if (self.instance.pk and self.initial.get("before_image_pair_confirmed")
+                and data.get("before_image_pair_confirmed")
+                and {"image_url", "before_image_url"}.intersection(self.changed_data)
+                and not data.get("confirm_changed_pair")):
+            self.add_error("confirm_changed_pair", "Review the changed image pair before publishing it.")
+        return data
+
+
 @admin.register(InstallationProject)
 class InstallationProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "published", "image_permission_confirmed", "sort_order")
+    form = InstallationProjectForm
+    list_display = ("title", "category", "published", "image_permission_confirmed", "before_image_pair_confirmed", "sort_order")
     list_filter = ("category", "published")
     search_fields = ("title", "vehicle")
     filter_horizontal = ("equipment",)
