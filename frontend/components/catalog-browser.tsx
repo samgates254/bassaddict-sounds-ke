@@ -5,6 +5,7 @@ import { useSearchParams, usePathname } from "next/navigation";
 import { Search, SlidersHorizontal, X, ArrowUpDown, ChevronDown } from "lucide-react";
 import type { Category, ProductListItem } from "@/lib/api/types";
 import { findSpec } from "@/lib/specifications";
+import { matchesRmsRange, rmsRange } from "@/lib/catalog-spec-filters";
 import { ProductCard } from "@/components/product-card";
 
 const PAGE_SIZE = 12;
@@ -26,6 +27,9 @@ export function CatalogBrowser({
   const selectedBrand = searchParams.get("brand") || "";
   const stockStatus = searchParams.get("stock_status") || "";
   const specFilter = searchParams.get("spec") || "";
+  const rmsMin = searchParams.get("rms_min") || "";
+  const rmsMax = searchParams.get("rms_max") || "";
+  const range = useMemo(() => rmsRange(rmsMin, rmsMax), [rmsMin, rmsMax]);
   const sortBy = searchParams.get("sort") || "featured";
 
   // Next integrates native history updates with useSearchParams, including back/forward.
@@ -46,7 +50,7 @@ export function CatalogBrowser({
   const setSortBy = (value: string) => updateFilters({sort: value});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilterCount = [selectedCategory, selectedBrand, stockStatus, specFilter,
+  const activeFilterCount = [selectedCategory, selectedBrand, stockStatus, specFilter, rmsMin || rmsMax,
     sortBy !== "featured" ? sortBy : ""].filter(Boolean).length;
   const [recent,setRecent]=useState<string[]>([]);
   useEffect(()=>{try{const values=JSON.parse(localStorage.getItem("bassaddict_recent_search")||"[]");if(Array.isArray(values))setRecent(values.filter(v=>typeof v==="string").slice(0,5));}catch{}},[]);
@@ -66,7 +70,7 @@ export function CatalogBrowser({
   // Reset pagination when any filter changes
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [search, selectedCategory, selectedBrand, stockStatus, specFilter, sortBy]);
+  }, [search, selectedCategory, selectedBrand, stockStatus, specFilter, rmsMin, rmsMax, sortBy]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -85,7 +89,8 @@ export function CatalogBrowser({
         return false;
       }
 
-      if(specFilter){const [key,value]=specFilter.split("|");if((key!=="rms"&&key!=="impedance")||findSpec(product.specifications,key)!==value)return false;}
+      if(specFilter){const [key,value]=specFilter.split("|");if(product.specifications_verified!==true||(key!=="rms"&&key!=="impedance")||findSpec(product.specifications,key)!==value)return false;}
+      if(!matchesRmsRange(product,range))return false;
 
       // Text search
       if (search.trim()) {
@@ -102,7 +107,7 @@ export function CatalogBrowser({
 
       return true;
     });
-  }, [products, selectedCategory, selectedBrand, stockStatus, specFilter, search]);
+  }, [products, selectedCategory, selectedBrand, stockStatus, specFilter, range, search]);
 
   const sortedProducts = useMemo(() => {
     const copy = [...filteredProducts];
@@ -127,11 +132,11 @@ export function CatalogBrowser({
   }, [sortedProducts, visibleCount]);
 
   const hasActiveFilters = Boolean(
-    search.trim() || selectedCategory || selectedBrand || stockStatus || specFilter || sortBy !== "featured"
+    search.trim() || selectedCategory || selectedBrand || stockStatus || specFilter || rmsMin || rmsMax || sortBy !== "featured"
   );
 
   const clearAllFilters = () => {
-    updateFilters({search:"",category:"",brand:"",stock_status:"",spec:"",sort:""});
+    updateFilters({search:"",category:"",brand:"",stock_status:"",spec:"",rms_min:"",rms_max:"",sort:""});
     setVisibleCount(PAGE_SIZE);
   };
 
@@ -229,8 +234,16 @@ export function CatalogBrowser({
           <div className="md:col-span-4 lg:col-span-3">
             <select aria-label="Filter by verified specification" value={specFilter} onChange={e=>setSpecFilter(e.target.value)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-3 text-sm text-white">
               <option value="">All specifications</option>
-              {(["rms","impedance"] as const).flatMap(key=>[...new Set(products.map(p=>findSpec(p.specifications,key)).filter(v=>v!=="Unknown"))].sort().map(value=><option key={key+"|"+value} value={key+"|"+value}>{key==="rms"?"RMS":"Impedance"} · {value}</option>))}
+              {(["rms","impedance"] as const).flatMap(key=>[...new Set(products.filter(p=>p.specifications_verified===true).map(p=>findSpec(p.specifications,key)).filter(v=>v!=="Unknown"))].sort().map(value=><option key={key+"|"+value} value={key+"|"+value}>{key==="rms"?"RMS":"Impedance"} · {value}</option>))}
             </select>
+          </div>
+          <div className="catalog-rms-range">
+            <div><strong>Verified RMS range</strong><small id="rms-range-help">Single watt ratings only. Multi-channel ratings need review.</small></div>
+            <label>Minimum (W)<input type="number" min="0" max="1000000" step="any" value={rmsMin}
+              aria-describedby="rms-range-help" onChange={e=>updateFilters({rms_min:e.target.value})} placeholder="Any"/></label>
+            <label>Maximum (W)<input type="number" min="0" max="1000000" step="any" value={rmsMax}
+              aria-describedby="rms-range-help" onChange={e=>updateFilters({rms_max:e.target.value})} placeholder="Any"/></label>
+            {!range.valid&&<p role="alert">Enter a valid range with the minimum at or below the maximum.</p>}
           </div>
           {/* Sort By Dropdown & Reset */}
           <div className="md:col-span-4 lg:col-span-3 flex items-center gap-2">
@@ -371,6 +384,10 @@ export function CatalogBrowser({
               <button type="button" onClick={()=>setSpecFilter("")} aria-label="Remove specification filter"><X className="size-3" aria-hidden="true"/></button>
             </span>
           )}
+          {(rmsMin||rmsMax) && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-stone-200">
+            RMS: {rmsMin||"Any"}–{rmsMax||"Any"} W
+            <button type="button" onClick={()=>updateFilters({rms_min:"",rms_max:""})} aria-label="Remove RMS range"><X className="size-3" aria-hidden="true"/></button>
+          </span>}
           {hasActiveFilters && (
             <button
               type="button"
