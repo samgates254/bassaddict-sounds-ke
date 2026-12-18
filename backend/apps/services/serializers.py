@@ -40,7 +40,7 @@ class WarrantySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = WarrantyRecord
-        fields = ("reference", "product_name", "serial_number", "installation_date",
+        fields = ("id", "reference", "product_name", "serial_number", "installation_date",
                   "expiry_date", "terms", "status", "service_history", "vehicle_name")
 
 
@@ -143,3 +143,22 @@ class EquipmentPackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = EquipmentPackage
         fields = ("id", "title", "sound_goal", "description", "equipment")
+
+
+class WarrantyDetailSerializer(WarrantySerializer):
+    vehicle_services = serializers.SerializerMethodField()
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta(WarrantySerializer.Meta):
+        fields = WarrantySerializer.Meta.fields + ("status_label", "vehicle_services")
+        read_only_fields = fields
+
+    def get_vehicle_services(self, record):
+        if not record.vehicle_id:
+            return []
+        records = ServiceRecord.objects.filter(
+            customer_id=record.customer_id,
+            vehicle_id=record.vehicle_id,
+            performed_on__gte=record.installation_date,
+        )
+        return ServiceRecordSerializer(records, many=True).data

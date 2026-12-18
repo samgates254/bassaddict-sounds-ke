@@ -108,3 +108,21 @@ test("customer workspace exposes private summaries and mobile account navigation
   await expect(page.getByText("Account navigation")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test("individual warranty document shows owner records and prints separately", async ({ page }) => {
+  await page.goto("/login?next=%2Faccount%2Fwarranties");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "View warranty document" }).click();
+  await expect(page.getByRole("heading", { name: "Warranty document" })).toBeVisible();
+  await expect(page.getByText("BROWSER-TEST-ONLY")).toBeVisible();
+  await expect(page.getByText("Browser inspection fixture")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Request warranty assistance" })).toHaveAttribute("href", /wa\.me\/254794069405/);
+  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = "yes"; }; });
+  await page.getByRole("button", { name: "Print warranty record" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-print-requested", "yes");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: "Warranty document" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Account", exact: true })).toBeHidden();
+});

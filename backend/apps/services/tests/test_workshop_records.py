@@ -45,3 +45,29 @@ class WorkshopRecordsTests(TestCase):
         InstallationProject.objects.create(title="Approved", published=True, image_permission_confirmed=True)
         response = APIClient().get("/api/v1/installations/")
         self.assertEqual([row["title"] for row in response.json()], ["Approved"])
+
+    def test_warranty_document_and_vehicle_history_are_owner_scoped(self):
+        from apps.accounts.models import GarageVehicle
+        from apps.catalog.models import Category, Product, PriceType
+        from apps.services.models import ServiceRecord
+
+        owner = get_user_model().objects.create_user(email="owner@example.com", password="StrongPass123!")
+        other = get_user_model().objects.create_user(email="other@example.com", password="StrongPass123!")
+        vehicle = GarageVehicle.objects.create(customer=owner, make="Test", model="Vehicle", year=2020)
+        category = Category.objects.create(name="Audio", slug="audio")
+        product = Product.objects.create(name="Test unit", slug="test-unit", category=category, price_type=PriceType.CONTACT)
+        warranty = WarrantyRecord.objects.create(customer=owner, vehicle=vehicle, product=product,
+            reference="TEST-DOC", installation_date="2025-01-01", expiry_date="2027-01-01")
+        ServiceRecord.objects.create(customer=owner, vehicle=vehicle, performed_on="2025-06-01", services="Inspection")
+        ServiceRecord.objects.create(customer=owner, vehicle=vehicle, performed_on="2024-06-01", services="Earlier service")
+        ServiceRecord.objects.create(customer=other, performed_on="2025-06-01", services="Private service")
+        client = APIClient()
+        url = f"/api/v1/me/warranties/{warranty.pk}/"
+        self.assertEqual(client.get(url).status_code, 401)
+        client.force_authenticate(other)
+        self.assertEqual(client.get(url).status_code, 404)
+        client.force_authenticate(owner)
+        response = client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["reference"], "TEST-DOC")
+        self.assertEqual([s["services"] for s in response.json()["vehicle_services"]], ["Inspection"])

@@ -42,3 +42,8 @@ urlpatterns += [
 
 from .views import EquipmentPackageListView
 urlpatterns += [path("equipment-packages/", EquipmentPackageListView.as_view())]
+
+
+from .views import MyWarrantyDetailView
+
+urlpatterns += [path("me/warranties/<int:pk>/", MyWarrantyDetailView.as_view(), name="my-warranty-detail")]

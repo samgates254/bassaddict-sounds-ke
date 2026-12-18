@@ -136,3 +136,14 @@ class EquipmentPackageListView(generics.ListAPIView):
     throttle_classes = []
     serializer_class = EquipmentPackageSerializer
     queryset = EquipmentPackage.objects.filter(published=True).prefetch_related("equipment")
+
+
+from .serializers import WarrantyDetailSerializer
+
+
+class MyWarrantyDetailView(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = WarrantyDetailSerializer
+
+    def get_queryset(self):
+        return WarrantyRecord.objects.filter(customer=self.request.user).select_related("product", "vehicle")

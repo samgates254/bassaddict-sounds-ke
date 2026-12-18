@@ -14,3 +14,18 @@ FitmentRecord.objects.update_or_create(
     make="Test Make", model="Test Model", year=2016, variant="X",
     defaults={"verified": True, "published": True, "speaker_sizes": "Test fixture only"},
 )
+
+from apps.accounts.models import GarageVehicle
+from apps.catalog.models import Product
+from apps.services.models import WarrantyRecord, ServiceRecord
+
+vehicle, _ = GarageVehicle.objects.get_or_create(customer=user, make="Test Make", model="Test Model", year=2016)
+product = Product.objects.filter(active=True).first()
+if product:
+    WarrantyRecord.objects.get_or_create(reference="BROWSER-TEST-ONLY", defaults={
+        "customer": user, "vehicle": vehicle, "product": product,
+        "installation_date": "2025-01-01", "expiry_date": "2030-01-01",
+        "terms": "Browser fixture only",
+    })
+    ServiceRecord.objects.get_or_create(customer=user, vehicle=vehicle, performed_on="2025-06-01",
+        services="Browser inspection fixture")

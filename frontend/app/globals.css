@@ -677,3 +677,26 @@ body:has(.compare-tray) main{padding-bottom:64px}
  .account-stat{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.account-stat{transition:none}.account-stat:hover{transform:none}}
+
+.warranty-card .audio-kicker,.warranty-document-actions{display:flex;align-items:center;gap:10px}
+.warranty-card dl{display:grid;gap:10px;margin:16px 0}
+.warranty-card .audio-outline{margin-top:12px}
+.warranty-document-actions{justify-content:space-between;flex-wrap:wrap;margin:16px 0}
+.warranty-paper{border:1px solid var(--audio-line);border-radius:16px;padding:clamp(20px,3vw,40px);background:linear-gradient(145deg,#222527,#191b1d)}
+.warranty-paper h2{font-size:1.45rem;font-weight:700;letter-spacing:-.03em;margin:16px 0 8px}
+.warranty-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.warranty-details>div,.warranty-service{border-top:1px solid var(--audio-line);padding-top:10px}
+.warranty-details dt{font-size:.8rem;color:var(--audio-muted)}
+.warranty-details dd,.warranty-paper p{overflow-wrap:anywhere;white-space:pre-wrap}
+.warranty-paper section{margin-top:20px}
+.warranty-service{margin-top:10px}
+@media(max-width:600px){.warranty-details{grid-template-columns:1fr}}
+@media print{
+ body:has(.warranty-document) header,body:has(.warranty-document) footer,
+ body:has(.warranty-document) .account-topline,body:has(.warranty-document) .account-sidebar,
+ body:has(.warranty-document) .account-mobile-nav,.warranty-document-actions{display:none!important}
+ .account-workspace,.account-layout{display:block!important;width:100%!important;padding:0!important}
+ .warranty-paper{background:white!important;color:black!important;border:0;padding:0}
+ .warranty-paper .audio-kicker,.warranty-details dt{color:#333!important}
+ .warranty-details>div,.warranty-service{border-color:#aaa}
+}
