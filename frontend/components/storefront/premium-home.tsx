@@ -5,6 +5,9 @@ import { useState } from "react";
 import { ArrowRight, AudioLines, CarFront, ChevronRight, Gauge, MessageCircle, Radio, SlidersHorizontal, Wrench } from "lucide-react";
 import type { InstallationProject } from "@/lib/api/workshop";
 import type { BusinessSettings, Category, ProductListItem, Service } from "@/lib/api/types";
+import { audioGuides } from "@/lib/audio-guides";
+import { BrandShowcase } from "@/components/brand-showcase";
+import { WorkshopSpotlight } from "@/components/workshop-spotlight";
 import { FeaturedPreview } from "@/components/featured-preview";
 import { CinematicBackdrop } from "@/components/cinematic-backdrop";
 import { ProductCard } from "@/components/product-card";
@@ -24,7 +27,6 @@ export function PremiumHome({business,categories,products,services,catalogFallba
   const previews=preferred.length ? preferred : products.filter(p=>p.primary_image);
   const preview=previews[previewIndex % Math.max(1,previews.length)];
   const featured = [...products].sort((a,b)=>Number(b.featured)-Number(a.featured)).slice(0,4);
-  const brands = [...new Set(products.map(p=>p.brand).filter(Boolean))].sort();
   const wa = whatsappHref(business.whatsapp_number,generalEnquiryMessage());
   return <div className="premium-home">
     <section className="showroom-hero">
@@ -73,8 +75,9 @@ export function PremiumHome({business,categories,products,services,catalogFallba
     </section>
     <section className="audio-section section-tinted"><div className="audio-container">
       <div className="section-heading"><div><p className="audio-kicker">Catalog brands</p><h2>Explore by brand</h2></div></div>
-      <div className="brand-cards">{brands.map(b=><Link href={`/products?brand=${encodeURIComponent(b)}`} key={b}><strong>{b}</strong><span>Explore brand <ChevronRight size={15}/></span></Link>)}</div>
+      <BrandShowcase products={products}/>
     </div></section>
+    <WorkshopSpotlight/>
     <section className="audio-container audio-section">
       <div className="section-heading"><div><p className="audio-kicker">Workshop</p><h2>Installation &amp; fitment</h2></div></div>
       <div className="workshop-links">
@@ -83,10 +86,14 @@ export function PremiumHome({business,categories,products,services,catalogFallba
         <Link href="/tools"><Gauge/><strong>Audio compatibility tools</strong><span>Estimate impedance and RMS load</span><ArrowRight/></Link>
         <Link href="/installation"><SlidersHorizontal/><strong>Request installation</strong><span>Share your preferred dates</span><ArrowRight/></Link>
       </div>
-      {installations.length>0&&<div className="gallery-cards">{installations.slice(0,3).map(p=><Link className="audio-panel home-install-card" href="/gallery" key={p.id}>
+      {installations.length>0&&<div className="gallery-cards">{installations.slice(0,3).map(p=><Link className="audio-panel home-install-card" href={`/gallery/${p.id}`} key={p.id}>
         <img src={p.image_url} alt={p.title} loading="lazy"/><p className="audio-kicker">{p.category_label}</p><h3>{p.title}</h3><p className="audio-muted">{p.vehicle}</p>
       </Link>)}</div>}
       {services.length > 0 && <div className="service-chips">{services.filter(s=>s.featured).map(s=><Link key={s.slug} href="/services">{s.name}</Link>)}</div>}
+      <div className="showroom-guides">
+        <div className="section-heading"><div><p className="audio-kicker">Knowledge center</p><h2>Audio guides</h2></div><Link className="text-action" href="/learn">All guides <ArrowRight size={17}/></Link></div>
+        <div className="showroom-guide-grid">{[audioGuides[0],audioGuides[2],audioGuides[4]].map(guide=><Link key={guide.slug} href={`/learn/${guide.slug}`}><strong>{guide.title}</strong><span>{guide.summary}</span><ArrowRight size={17}/></Link>)}</div>
+      </div>
       <div className="showroom-contact"><div><p className="audio-kicker">Visit the showroom</p><h2>Talk to the workshop</h2><p>{business.address}</p></div><a className="audio-primary" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/> WhatsApp {business.whatsapp_number}</a></div>
     </section>
   </div>;

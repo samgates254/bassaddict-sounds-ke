@@ -39,7 +39,8 @@ search entry, URL history, specification filtering and differences-only comparis
 quote updates, video loading, photo zoom and keyboard gallery navigation.
 Session checks covered login return navigation, refresh and logout revocation.
 Django tests also cover password-reset invalidation. Guide navigation,
-canonical metadata, calculator deep links and sitemap entries were checked. Fitment navigation was
+canonical metadata, calculator deep links and sitemap entries were checked.
+Homepage brand browsing and workshop preview playback were checked in Chromium. Fitment navigation was
 checked with an isolated test record, including trim review and vehicle handoff.
 Earlier responsive checks covered 360, 390, 768, 1024 and 1440 pixel widths.
 

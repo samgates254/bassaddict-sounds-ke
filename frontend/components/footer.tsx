@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container } from "@/components/container";
 import { DeveloperCredit } from "@/components/developer-credit";
 import { Mark } from "@/components/mark";
@@ -28,6 +29,12 @@ export function Footer({ business }: { business: BusinessSettings }) {
             linkClassName="hover:text-paper"
             activeClassName="text-paper"
           />
+          <div className="mt-5 grid gap-2 text-sm text-mute">
+            <Link className="hover:text-paper" href="/learn">Audio guides</Link>
+            <Link className="hover:text-paper" href="/tools">Technical tools</Link>
+            <Link className="hover:text-paper" href="/fitment">Fitment guide</Link>
+            <Link className="hover:text-paper" href="/installation">Installation requests</Link>
+          </div>
         </div>
         <div className="md:col-span-2 lg:col-span-3">
           <p className="label">Talk</p>

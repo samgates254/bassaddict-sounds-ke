@@ -20,7 +20,7 @@ export function WorkshopVideoLibrary(){
     shouldPlay.current=true;setActive(i);
   }
   const current=videos[active];
-  return <section className="audio-container audio-section video-library">
+  return <section id="workshop-videos" className="audio-container audio-section video-library">
     <p className="audio-kicker">Workshop media</p><h2>Video library</h2>
     <h3>{current.title}</h3>
     <video key={current.id} ref={player} className="gallery-video" controls playsInline preload="none"
