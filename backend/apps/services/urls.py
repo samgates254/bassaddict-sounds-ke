@@ -16,10 +16,11 @@ urlpatterns += [
     path("me/warranties/", MyWarrantyListView.as_view(), name="my-warranties"),
 ]
 
-from .views import MySystemListView, MySystemDetailView, MyComparisonListView, MyComparisonDetailView
+from .views import MySystemListView, MySystemDetailView, MySystemCalculationView, MyComparisonListView, MyComparisonDetailView
 
 urlpatterns += [
     path("me/systems/", MySystemListView.as_view(), name="my-systems"),
+    path("me/systems/<int:pk>/calculations/", MySystemCalculationView.as_view(), name="my-system-calculations"),
     path("me/systems/<int:pk>/", MySystemDetailView.as_view(), name="my-system-detail"),
     path("me/comparisons/", MyComparisonListView.as_view(), name="my-comparisons"),
     path("me/comparisons/<int:pk>/", MyComparisonDetailView.as_view(), name="my-comparison-detail"),

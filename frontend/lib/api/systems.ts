@@ -1,6 +1,12 @@
 import { apiGet } from "@/lib/api/client";
 
+export type SavedCalculation = {
+  kind: "RMS and impedance" | "Impedance network" | "Speaker size conversion" | "Enclosure volume" | "Electrical current estimate";
+  summary: string;
+};
+
 export type SystemDraft = {
+  calculations?: SavedCalculation[];
   name: string;
   garage_vehicle?: number | null;
   existing_equipment?: Partial<Record<"head_unit"|"speakers"|"amplifier"|"subwoofer"|"dsp",string>>;

@@ -127,6 +127,7 @@ class WarrantyRecord(models.Model):
 
 
 class SavedSystem(models.Model):
+    calculations = models.JSONField(default=list, blank=True)
     existing_equipment = models.JSONField(default=dict, blank=True)
     installation_space = models.TextField(blank=True, max_length=1000)
     garage_vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)

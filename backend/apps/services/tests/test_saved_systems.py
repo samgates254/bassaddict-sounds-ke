@@ -32,3 +32,27 @@ class SavedSystemTests(TestCase):
         self.assertEqual(client.patch(detail, {"name": "Updated"}, format="json").status_code, 200)
         self.assertEqual(client.post(url, {**draft, "items": [{"slug": "missing", "quantity": -1}]}, format="json").status_code, 400)
         self.assertEqual(client.delete(detail).status_code, 204)
+
+    def test_calculations_are_private_validated_and_deduplicated(self):
+        from apps.services.models import SavedSystem
+        users = get_user_model()
+        owner = users.objects.create_user(email="calc-owner@example.com", password="testpass123")
+        other = users.objects.create_user(email="calc-other@example.com", password="testpass123")
+        system = SavedSystem.objects.create(customer=owner, name="Calculation test",
+            vehicle={"make": "", "model": "", "year": "", "variant": ""}, goal="Daily Driver", budget="Need Expert Advice")
+        url = f"/api/v1/me/systems/{system.pk}/calculations/"
+        entry = {"kind": "Impedance network", "summary": "4 Ω and 4 Ω in parallel = 2 Ω"}
+        client = APIClient()
+        self.assertEqual(client.post(url, entry, format="json").status_code, 401)
+        client.force_authenticate(other)
+        self.assertEqual(client.post(url, entry, format="json").status_code, 404)
+        client.force_authenticate(owner)
+        self.assertEqual(client.post(url, {**entry, "kind": "Invalid"}, format="json").status_code, 400)
+        self.assertEqual(client.post(url, {**entry, "summary": "x" * 1501}, format="json").status_code, 400)
+        self.assertEqual(client.post(url, entry, format="json").status_code, 200)
+        self.assertEqual(client.post(url, entry, format="json").data["calculations"], [entry])
+        detail = client.get(f"/api/v1/me/systems/{system.pk}/")
+        self.assertEqual(detail.data["calculations"], [entry])
+        system.calculations = [{"kind": "Impedance network", "summary": str(i)} for i in range(20)]
+        system.save()
+        self.assertEqual(client.post(url, entry, format="json").status_code, 400)

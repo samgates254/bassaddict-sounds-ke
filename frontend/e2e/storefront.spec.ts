@@ -445,3 +445,28 @@ test("comparison replacement stays in the studio and preserves the other items",
   await expect(page.locator(".compare-table thead").getByRole("link", { name: /TS-A30S4/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Replace Pioneer.*TS-W32S4/ })).toBeFocused();
 });
+
+test("technical estimates attach to a private saved system and can be removed", async ({ page }) => {
+  const name = "Calculation system " + randomUUID();
+  await page.goto("/login?next=%2Fbuild");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("System name").fill(name);
+  await page.getByRole("button", { name: "Save to account" }).click();
+  await expect(page.getByText("System saved to your account.")).toBeVisible();
+  await page.goto("/tools");
+  const tools = page.locator("#calculators");
+  await tools.getByRole("textbox", { name: /Impedances/ }).fill("4, 4");
+  await tools.getByRole("combobox", { name: "Connection", exact: true }).selectOption("parallel");
+  const systemOption = tools.getByRole("combobox", { name: "Saved system" });
+  await systemOption.selectOption({ label: name });
+  await tools.getByRole("button", { name: "Attach to saved system" }).click();
+  await expect(tools.getByRole("status").last()).toContainText("Calculation saved");
+  await tools.getByRole("link", { name: "Review system" }).click();
+  await page.getByRole("button", { name: "05 Review" }).click();
+  await expect(page.getByRole("heading", { name: "Saved calculations" }).locator("..").getByText(/Impedances \(Ω\), comma separated: 4, 4/)).toBeVisible();
+  await page.getByRole("button", { name: "Remove calculation" }).click();
+  await page.getByRole("button", { name: "Save to account" }).click();
+  await expect(page.getByText("System saved to your account.")).toBeVisible();
+});

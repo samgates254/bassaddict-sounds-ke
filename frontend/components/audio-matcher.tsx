@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Gauge, MessageCircle } from "lucide-react";
 import { WiringDiagram } from "@/components/wiring-diagram";
 import { calculateMatch } from "@/lib/audio-engineering";
+import { AttachSavedCalculation, type SystemChoiceProps } from "@/components/attach-saved-calculation";
 import { useCart } from "@/context/cart-context";
 
-export function AudioMatcher() {
+export function AudioMatcher(props:SystemChoiceProps) {
   const [coil, setCoil] = useState("4");
   const [coils, setCoils] = useState("2");
   const [subs, setSubs] = useState("1");
@@ -49,5 +50,6 @@ export function AudioMatcher() {
       <p>Installer review required for wiring, gain and actual amplifier ratings.</p>
     </div>
     <button className="studio-secondary mt-4" type="button" onClick={()=>{attachNote(summary);openCart();}}><MessageCircle size={17}/> Attach to quote brief</button>
+    <AttachSavedCalculation {...props} entry={{kind:"RMS and impedance",summary}} disabled={result.load===null}/>
   </section>;
 }

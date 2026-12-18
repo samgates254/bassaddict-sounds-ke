@@ -96,7 +96,15 @@ class SystemItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=99)
 
 
+class SavedCalculationSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["RMS and impedance", "Impedance network", "Speaker size conversion",
+                                           "Enclosure volume", "Electrical current estimate"])
+    summary = serializers.CharField(max_length=1500, trim_whitespace=True)
+
+
 class SavedSystemSerializer(serializers.ModelSerializer):
+    calculations = SavedCalculationSerializer(many=True, required=False, max_length=20)
+
     vehicle = SystemVehicleSerializer()
     existing_equipment = serializers.DictField(child=serializers.CharField(max_length=200, allow_blank=True), required=False)
 
@@ -122,7 +130,7 @@ class SavedSystemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SavedSystem
-        fields = ("id", "name", "vehicle", "garage_vehicle", "existing_equipment", "installation_space", "goal", "budget", "installation", "items", "notes", "updated_at")
+        fields = ("id", "name", "vehicle", "garage_vehicle", "existing_equipment", "installation_space", "goal", "budget", "installation", "items", "notes", "calculations", "updated_at")
         read_only_fields = ("id", "updated_at")
 
     def validate_garage_vehicle(self, value):

@@ -7,7 +7,7 @@ import { quoteSpecs } from "@/lib/quote-specs";
 import { useEffect, useState } from "react";
 import { saveSystemAction } from "@/lib/systems/actions";
 import type { GarageVehicle } from "@/lib/api/garage";
-import type { SavedSystemRecord } from "@/lib/api/systems";
+import type { SavedSystemRecord, SavedCalculation } from "@/lib/api/systems";
 import { findSpec } from "@/lib/specifications";
 import { equipmentKind, recommendSystem, systemBudgetStatus } from "@/lib/recommendations";
 import Link from "next/link";
@@ -53,6 +53,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
   const [budget,setBudget]=useState(budgets[4]);
   const [installation,setInstallation]=useState<string[]>([installs[1]]);
   const [notes,setNotes]=useState("");
+  const [calculations,setCalculations]=useState<SavedCalculation[]>([]);
   const [search,setSearch]=useState("");
   const [category,setCategory]=useState("");
   const [notice,setNotice]=useState(systemUnavailable?"This saved system could not be opened.":"");
@@ -78,7 +79,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
       setGarageId(initialSystem.garage_vehicle||undefined);
       setExisting({...emptyEquipment,...initialSystem.existing_equipment});setSpace(initialSystem.installation_space||"");
       setManualBudget(/^KSh [0-9]+$/.test(initialSystem.budget)?initialSystem.budget.slice(4):"");setVehicle(initialSystem.vehicle);setGoal(initialSystem.goal);setBudget(initialSystem.budget);
-      setInstallation(initialSystem.installation);setNotes(initialSystem.notes);
+      setInstallation(initialSystem.installation);setNotes(initialSystem.notes);setCalculations(initialSystem.calculations||[]);
       const restored=initialSystem.items.flatMap(i=>{
         const p=products.find(p=>p.slug===i.slug);
         return p?[{slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number,specs:quoteSpecs(p.specifications),quantity:i.quantity}]:[];
@@ -91,7 +92,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
   async function saveAccount(asCopy=false){
     setSaving(true);
     const result=await saveSystemAction({name:(asCopy?(systemName.trim().slice(0,95)+" copy"):(systemName.trim()||"My audio system")),garage_vehicle:garageId||null,existing_equipment:existing,installation_space:space,vehicle,goal,budget,installation,
-      items:cart.items.map(i=>({slug:i.slug,quantity:i.quantity})),notes:[notes,cart.notes].filter(Boolean).join("\n").slice(0,5000)},asCopy?undefined:systemId);
+      calculations,items:cart.items.map(i=>({slug:i.slug,quantity:i.quantity})),notes:[notes,cart.notes].filter(Boolean).join("\n").slice(0,5000)},asCopy?undefined:systemId);
     if(result.ok&&result.record){setSystemId(result.record.id);setSystemName(result.record.name);setNotice(asCopy?"System duplicated.":"System saved to your account.");}
     else setNotice(result.error||"Unable to save.");
     setSaving(false);
@@ -103,7 +104,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
     setReplace(null);setNotice("Equipment replaced.");
   }
   function add(p:ProductListItem) {cart.addItem({slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number,specs:quoteSpecs(p.specifications)},1,false);setNotice(`${p.name} added to your system.`);}
-  function save() {try {localStorage.setItem(key,JSON.stringify({vehicle,existing_equipment:existing,installation_space:space,goal,budget,installation,notes,items:cart.items,quoteNotes:cart.notes}));setNotice("System saved on this device.");}catch{setNotice("Unable to save on this device.");}}
+  function save() {try {localStorage.setItem(key,JSON.stringify({vehicle,existing_equipment:existing,installation_space:space,goal,budget,installation,notes,calculations,items:cart.items,quoteNotes:cart.notes}));setNotice("System saved on this device.");}catch{setNotice("Unable to save on this device.");}}
   function restore() {try {
     const data=JSON.parse(localStorage.getItem(key)||"null");
     if(!data || !data.vehicle || !goals.includes(data.goal)||!validBudget(data.budget)||!Array.isArray(data.items)||!Array.isArray(data.installation)) throw new Error();
@@ -112,10 +113,11 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
     setExisting(Object.fromEntries(equipmentFields.map(k=>[k,typeof data.existing_equipment?.[k]==="string"?data.existing_equipment[k].slice(0,200):""])) as ExistingEquipment);
     setSpace(typeof data.installation_space==="string"?data.installation_space.slice(0,1000):"");
     setManualBudget(/^KSh [0-9]+$/.test(data.budget)?data.budget.slice(4):"");
+    setCalculations(Array.isArray(data.calculations)?data.calculations.filter((c:SavedCalculation)=>c&&typeof c.kind==="string"&&typeof c.summary==="string").slice(0,20):[]);
     setGoal(data.goal);setBudget(data.budget);setInstallation(data.installation.filter((x:string)=>installs.includes(x)));setNotes(String(data.notes||"").slice(0,1500));
     cart.replaceItems(data.items as CartItem[]);cart.setNotes(String(data.quoteNotes||"").slice(0,5000));setNotice("System restored. Confirm current availability with the workshop.");setStep(0);
   }catch{setNotice("No valid saved system found on this device.");}}
-  function clear(){setExisting({...emptyEquipment});setSpace("");setManualBudget("");setGarageId(undefined);setSystemId(undefined);setSystemName("My audio system");setReplace(null);setVehicle({make:"",model:"",year:"",variant:""});setGoal(goals[0]);setBudget(budgets[4]);setInstallation([installs[1]]);setNotes("");cart.clearCart();setStep(0);setNotice("System cleared.");}
+  function clear(){setCalculations([]);setExisting({...emptyEquipment});setSpace("");setManualBudget("");setGarageId(undefined);setSystemId(undefined);setSystemName("My audio system");setReplace(null);setVehicle({make:"",model:"",year:"",variant:""});setGoal(goals[0]);setBudget(budgets[4]);setInstallation([installs[1]]);setNotes("");cart.clearCart();setStep(0);setNotice("System cleared.");}
   const priced=cart.items.map(i=>({quantity:i.quantity,product:products.find(p=>p.slug===i.slug)}));
   const budgetStatus=systemBudgetStatus(products,cart.items,budget);
   const knownTotal=budgetStatus.knownCost;
@@ -139,7 +141,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
       const specs=quoteSpecs(p?.specifications);
       return `${i.quantity} × ${[i.brand,i.name].filter(Boolean).join(" ")}${i.model_number ? ` [${i.model_number}]`:""}${specs.rms?" · RMS "+specs.rms:""}${specs.impedance?" · "+specs.impedance:""}`;
     }),
-    cart.items.length?"":"Please recommend equipment.", notes ? `Notes: ${notes}`:"", cart.notes,
+    cart.items.length?"":"Please recommend equipment.", ...calculations.map(c=>c.kind+": "+c.summary+" (estimate)"), notes ? `Notes: ${notes}`:"", cart.notes,
     "Please confirm fitment, availability and final pricing."].filter(Boolean).join("\n");
   function openQuote(){
     cart.setQuote({vehicle:Object.values(vehicle).filter(Boolean).join(" "),goal,budget,installation:installation.join(", ")});
@@ -187,6 +189,10 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
         </article>):<p>No matches. Clear your search or ask the workshop.</p>}</div></>}
       {step===3 && <><div className="choice-grid">{installs.map(s=><button key={s} aria-pressed={installation.includes(s)} onClick={()=>toggleInstall(s)}>{s}</button>)}</div><label className="audio-label">Additional notes<textarea value={notes} onChange={e=>setNotes(e.target.value)} maxLength={1500} placeholder="Space constraints, existing equipment or other requests"/></label></>}
       {step===4 && <><p className="audio-muted">Review and edit your brief before opening WhatsApp.</p><label className="audio-label">Quotation notes<textarea value={notes} maxLength={1500} onChange={e=>setNotes(e.target.value)} placeholder="Add or edit notes for the workshop"/></label>
+        {calculations.length>0&&<section className="audio-panel"><h3>Saved calculations</h3>
+          {calculations.map((c,i)=><article key={i}><strong>{c.kind}</strong><p>{c.summary}</p>
+            <button className="audio-outline" onClick={()=>setCalculations(old=>old.filter((_,index)=>index!==i))}>Remove calculation</button></article>)}
+          <p className="audio-muted">These estimates require installer review.</p></section>}
         <SystemCompatibilityPanel key={cart.items.map(i=>i.slug+":"+i.quantity).join("|")} products={products} items={cart.items} onAttach={note=>{cart.setNotes(replaceCompatibilityNote(cart.notes,note));setNotice("Compatibility estimate attached to the quote brief.");}}/>
         <textarea className="brief-preview" aria-label="Quotation brief preview" readOnly value={brief}/>
         <div className="audio-actions"><button className="audio-outline" onClick={copy}><ClipboardCopy size={17}/> Copy brief</button><button className="audio-outline" onClick={openQuote}>Edit in quote workspace</button><a className="audio-primary" href={whatsappHref(whatsappNumber,brief)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> Request WhatsApp quote</a></div></>}

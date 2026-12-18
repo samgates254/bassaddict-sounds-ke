@@ -171,3 +171,29 @@ class MyWarrantyDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return WarrantyRecord.objects.filter(customer=self.request.user).select_related("product", "vehicle")
+
+
+class MySystemCalculationView(generics.GenericAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SavedSystemSerializer
+
+    def post(self, request, pk):
+        from django.db import transaction
+        from django.shortcuts import get_object_or_404
+        from rest_framework.response import Response
+        from rest_framework.exceptions import ValidationError
+        from .serializers import SavedCalculationSerializer
+
+        serializer = SavedCalculationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            system = get_object_or_404(SavedSystem.objects.select_for_update(), pk=pk, customer=request.user)
+            calculations = list(system.calculations or [])
+            entry = dict(serializer.validated_data)
+            if entry not in calculations:
+                if len(calculations) >= 20:
+                    raise ValidationError("This system already has 20 saved calculations.")
+                calculations.append(entry)
+                system.calculations = calculations
+                system.save(update_fields=["calculations", "updated_at"])
+        return Response({"calculations": calculations})
