@@ -7,7 +7,7 @@ import { QuoteContextFields } from "@/components/quote-context-fields";
 import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
-import { cartEnquiryMessage, whatsappHref, quoteContextMessage } from "@/lib/whatsapp";
+import { quoteBriefMessage, hasQuoteBrief, whatsappHref } from "@/lib/whatsapp";
 import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, MessageCircle, ShieldCheck, Wrench, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -33,8 +33,8 @@ export default function CartPage() {
   }, []);
 
   const whatsappNumber = CANONICAL_WHATSAPP_NUMBER;
-  const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, quoteContextMessage(quote), notes].filter(Boolean).join("\n\n"));
+  const briefMessage = quoteBriefMessage(items, quote, notes, origin);
+  const checkoutHref = whatsappHref(whatsappNumber, briefMessage);
 
   return (
     <div className="site py-12 sm:py-20">
@@ -52,13 +52,13 @@ export default function CartPage() {
           <p className="label">Workshop quotation</p>
           <h1 className="poster mt-2 font-display text-5xl sm:text-7xl">Equipment Quotation List</h1>
         </div>
-        {items.length > 0 && (
+        {hasQuoteBrief(items, quote, notes) && (
           <button
             type="button"
-            onClick={clearCart}
+            onClick={() => { if (window.confirm("Clear all equipment and quote details?")) clearCart(); }}
             className="text-xs text-stone-400 hover:text-red-400 transition"
           >
-            Clear all items
+            Clear brief
           </button>
         )}
       </div>
@@ -66,7 +66,7 @@ export default function CartPage() {
       <QuoteTools/>
       <QuoteContextFields/>
       <label className="audio-label">Vehicle, goals and quote notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)}/></label>
-      {items.length === 0 && !notes ? (
+      {!hasQuoteBrief(items, quote, notes) ? (
         <div className="glass-panel mt-12 flex flex-col items-center justify-center p-12 text-center sm:p-20">
           <span className="grid size-20 place-items-center rounded-full border border-[#A8FF00]/25 bg-black/40 text-[#A8FF00] shadow-[0_0_30px_rgba(168,255,0,0.15)]">
             <ShoppingBag className="size-9" aria-hidden="true" />
@@ -86,7 +86,8 @@ export default function CartPage() {
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           {/* Items Table */}
           <div className="lg:col-span-8">
-            <div className="glass-panel overflow-hidden">
+            {items.length === 0 && <div className="glass-panel p-6"><h2 className="font-display text-xl text-white">Workshop assessment</h2><p className="mt-2 text-sm text-stone-400">Your request can be sent without selecting equipment. Explore the showroom if you would like to include products.</p></div>}
+            {items.length > 0 && <div className="glass-panel overflow-hidden">
               <div className="border-b border-[#A8FF00]/15 px-6 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-stone-400">
                 Selected Equipment ({itemCount})
               </div>
@@ -118,7 +119,7 @@ export default function CartPage() {
                           <p className="text-xs text-stone-400">{item.model_number}</p>
                         )}
                         <p className="mt-1 text-xs text-[#A8FF00] font-medium">
-                          Quotation Specimen
+                          Quote item
                         </p>
                       </div>
                     </div>
@@ -164,7 +165,7 @@ export default function CartPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
 
             <div className="mt-6 flex items-center justify-between">
               <Link href="/products" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-stone-400 hover:text-white">
@@ -216,6 +217,10 @@ export default function CartPage() {
                 </p>
               </div>
 
+              <details className="mt-6 rounded-xl border border-white/10 p-4 text-sm">
+                <summary className="cursor-pointer text-white">Preview WhatsApp message</summary>
+                <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-stone-300">{briefMessage}</pre>
+              </details>
               <div className="mt-6">
                 <a
                   href={checkoutHref}
@@ -224,14 +229,14 @@ export default function CartPage() {
                   className="btn btn-wa w-full gap-2 text-center text-sm"
                 >
                   <MessageCircle className="size-5" aria-hidden="true" />
-                  Request Equipment Quote via WhatsApp
+                  Request Quote via WhatsApp
                 </a>
               </div>
 
               <div className="mt-8 space-y-3 text-xs text-stone-400">
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="size-4 text-[#A8FF00]" aria-hidden="true" />
-                  <span>100% Genuine brand equipment guaranteed</span>
+                  <span>Confirm equipment details with the workshop</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Wrench className="size-4 text-[#A8FF00]" aria-hidden="true" />

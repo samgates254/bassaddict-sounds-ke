@@ -154,3 +154,18 @@ test("documented manufacturer specifications appear without claiming stock", asy
   await expect(page.getByText("Single 4 Ohm (4 Ω SVC)", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Check availability").first()).toBeVisible();
 });
+
+test("workshop-only quote previews and preserves details", async ({ page }) => {
+  await page.goto("/cart");
+  await page.getByLabel("Vehicle", { exact: true }).fill("Toyota Axio");
+  await page.getByLabel("Sound goal").fill("Daily Driver");
+  await page.getByLabel("Installation preferences").fill("DSP tuning");
+  await page.getByText("Preview WhatsApp message").click();
+  await expect(page.locator("pre")).toContainText("Vehicle: Toyota Axio");
+  const link = page.getByRole("link", { name: "Request Quote via WhatsApp" });
+  await expect(link).toHaveAttribute("href", /wa\.me\/254794069405/);
+  expect(decodeURIComponent((await link.getAttribute("href")) || "")).toContain("Installation: DSP tuning");
+  await page.getByRole("button", { name: "Save brief" }).first().click();
+  await page.reload();
+  await expect(page.getByLabel("Vehicle", { exact: true })).toHaveValue("Toyota Axio");
+});

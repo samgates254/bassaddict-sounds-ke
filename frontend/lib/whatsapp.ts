@@ -177,3 +177,33 @@ export function quoteContextMessage(quote:{vehicle:string;goal:string;budget:str
   return [["Vehicle",quote.vehicle],["Sound goal",quote.goal],["Budget",quote.budget],["Installation",quote.installation]]
     .filter(([,value])=>value.trim()).map(([label,value])=>label+": "+value.trim()).join("\n");
 }
+
+export type BriefContext = { vehicle: string; goal: string; budget: string; installation: string };
+
+export function quoteBriefMessage(
+  items: Parameters<typeof cartEnquiryMessage>[0],
+  quote: BriefContext,
+  notes: string,
+  origin = ""
+) {
+  const context = quoteContextMessage(quote);
+  const details = notes.trim();
+  if (!items.length) {
+    return [
+      "Hello Bassaddict Sounds KE,",
+      "I'd like to discuss an automotive audio system and request a workshop quotation.",
+      context,
+      details ? `Additional notes: ${details}` : "",
+      "Thank you.",
+    ].filter(Boolean).join("\n");
+  }
+  return [
+    cartEnquiryMessage(items, origin),
+    context,
+    details ? `Additional notes: ${details}` : "",
+  ].filter(Boolean).join("\n\n");
+}
+
+export function hasQuoteBrief(items: readonly unknown[], quote: BriefContext, notes: string) {
+  return items.length > 0 || Boolean(quoteContextMessage(quote) || notes.trim());
+}

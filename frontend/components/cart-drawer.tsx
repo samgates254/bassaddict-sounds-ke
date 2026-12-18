@@ -8,7 +8,7 @@ import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, MessageCircle } from "
 import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
-import { whatsappHref, cartEnquiryMessage, quoteContextMessage } from "@/lib/whatsapp";
+import { whatsappHref, quoteBriefMessage, hasQuoteBrief } from "@/lib/whatsapp";
 
 export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { whatsappNumber?: string }) {
   const {
@@ -65,8 +65,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
   if (!isCartOpen) return null;
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, quoteContextMessage(quote), notes].filter(Boolean).join("\n\n"));
+  const checkoutHref = whatsappHref(whatsappNumber, quoteBriefMessage(items, quote, notes, origin));
 
   return (
     <div
@@ -114,7 +113,9 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
 
         {/* Item List */}
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          {items.length === 0 ? (
+          {items.length === 0 && hasQuoteBrief(items, quote, notes) ? (
+            <div className="space-y-3 py-5"><h3 className="font-display text-xl text-white">Workshop brief</h3><p className="text-sm text-stone-300">Your request includes workshop details without equipment selections.</p><Link href="/cart" onClick={closeCart} className="text-sm text-[#A8FF00]">Edit quote details</Link></div>
+          ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <span className="grid size-16 place-items-center rounded-full border border-[#A8FF00]/20 bg-black/40 text-[#A8FF00]">
                 <ShoppingBag className="size-7 opacity-75" aria-hidden="true" />
@@ -125,13 +126,8 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
               <p className="mt-2 max-w-xs text-sm text-stone-400">
                 Explore our showroom collection of professional car audio, subwoofers, and amplifiers.
               </p>
-              <button
-                type="button"
-                onClick={closeCart}
-                className="btn btn-ember mt-6"
-              >
-                Explore Showroom
-              </button>
+              <Link href="/products" onClick={closeCart} className="btn btn-ember mt-6">Explore Showroom</Link>
+              <Link href="/cart" onClick={closeCart} className="mt-4 text-sm text-[#A8FF00]">Edit quote brief</Link>
             </div>
           ) : (
             <ul className="divide-y divide-white/10" role="list">
@@ -212,7 +208,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
         </div>
 
         {/* Footer with WhatsApp Checkout Handoff */}
-        {(items.length > 0 || notes) && (
+        {hasQuoteBrief(items, quote, notes) && (
           <div className="border-t border-[#A8FF00]/15 bg-black/60 p-6 backdrop-blur-xl">
             <div className="flex items-baseline justify-between">
               <span className="text-xs uppercase tracking-[0.16em] text-stone-400">
@@ -229,7 +225,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
             </div>
 
             <div className="mt-4 rounded-xl border border-white/10 bg-[#0f140f] p-3 text-[0.72rem] leading-relaxed text-stone-300">
-              <strong className="text-white">Shop Order Workflow:</strong> Click below to send your itemized equipment list directly to our Luthuli Avenue team on WhatsApp for availability confirmation, fitting options, and reservation.
+              <strong className="text-white">Workshop enquiry:</strong> Click below to send your itemized equipment list directly to our Luthuli Avenue team on WhatsApp for availability confirmation, fitting options, and reservation.
             </div>
 
             <label className="audio-label">Vehicle, goals and notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)} placeholder="Add details for the workshop"/></label>
@@ -242,13 +238,13 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
                 className="btn btn-wa w-full gap-2 text-center"
               >
                 <MessageCircle className="size-4" aria-hidden="true" />
-                Request Equipment Quote via WhatsApp
+                Request Quote via WhatsApp
               </a>
 
               <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"
-                  onClick={clearCart}
+                  onClick={() => { if (window.confirm("Clear all equipment and quote details?")) clearCart(); }}
                   className="text-xs text-stone-400 hover:text-red-400 transition"
                 >
                   Clear brief
