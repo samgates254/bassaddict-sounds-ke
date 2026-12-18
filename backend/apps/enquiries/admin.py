@@ -36,7 +36,7 @@ class EnquiryAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
     autocomplete_fields = ("customer", "product")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "requested_products")
     fieldsets = (
         (
             None,
@@ -52,7 +52,7 @@ class EnquiryAdmin(admin.ModelAdmin):
         ),
         ("Request", {"fields": ("garage_vehicle", "vehicle", "location", "message")}),
         ("Installation planning", {"fields": ("requested_service", "preferred_date", "alternative_date",
-            "preferred_time", "existing_equipment", "new_equipment"),
+            "preferred_time", "existing_equipment", "new_equipment", "requested_products"),
             "description": "Requested dates are subject to workshop confirmation."}),
         (
             "Quote",

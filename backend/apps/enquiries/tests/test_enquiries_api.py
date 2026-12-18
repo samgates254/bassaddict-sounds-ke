@@ -126,3 +126,25 @@ class EnquiryApiTests(APITestCase):
             with self.subTest(changes=changes):
                 response = self.client.post(reverse("enquiry-create"), {**base, **changes}, format="json")
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_installation_catalog_products_are_validated_and_snapshotted(self):
+        self.client.force_authenticate(self.customer)
+        payload = {"enquiry_type": "INSTALLATION", "message": "Install these",
+                   "requested_products": [{"slug": self.product.slug, "quantity": 2, "name": "Forged"}]}
+        response = self.client.post(reverse("enquiry-create"), payload, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["requested_products"], [{
+            "slug": self.product.slug, "quantity": 2, "name": self.product.name,
+            "model_number": self.product.model_number,
+        }])
+        self.product.name = "Renamed"
+        self.product.save()
+        self.assertEqual(Enquiry.objects.get(pk=response.data["id"]).requested_products[0]["name"], "Test amplifier")
+        for products in ([{"slug": "missing", "quantity": 1}],
+                         [{"slug": self.product.slug, "quantity": 0}],
+                         [{"slug": self.product.slug, "quantity": 1}] * 2):
+            with self.subTest(products=products):
+                result = self.client.post(reverse("enquiry-create"), {**payload, "requested_products": products}, format="json")
+                self.assertEqual(result.status_code, 400)
+        result = self.client.post(reverse("enquiry-create"), {**payload, "enquiry_type": "GENERAL"}, format="json")
+        self.assertEqual(result.status_code, 400)

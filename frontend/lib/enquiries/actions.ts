@@ -162,7 +162,7 @@ export async function createBuildEnquiryAction(
   };
 }
 
-export async function saveInstallationRequest(input:{garageVehicle?:number;vehicle:string;service:string;date:string;alternative:string;time:string;existingEquipment:string;newEquipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
+export async function saveInstallationRequest(input:{garageVehicle?:number;vehicle:string;service:string;date:string;alternative:string;time:string;existingEquipment:string;newEquipment:string;notes:string;requestedProducts:{slug:string;quantity:number}[]}):Promise<{ok:boolean;error?:string}> {
   const token=await readAccessToken();
   if(!token)return {ok:false,error:"Sign in to save an installation request."};
   const validDate=(value:string)=>{
@@ -174,14 +174,20 @@ export async function saveInstallationRequest(input:{garageVehicle?:number;vehic
   if(!input.vehicle.trim()||!input.service.trim()||!validDate(input.date)||input.date<today||
     (input.alternative&&(!validDate(input.alternative)||input.alternative<today||input.alternative===input.date)))
     return {ok:false,error:"Check your vehicle, service and requested dates."};
+  if(!Array.isArray(input.requestedProducts)||input.requestedProducts.length>30||
+    input.requestedProducts.some(p=>!p||typeof p.slug!=="string"||!/^[a-zA-Z0-9_-]{1,220}$/.test(p.slug)||
+      !Number.isInteger(p.quantity)||p.quantity<1||p.quantity>99))
+    return {ok:false,error:"Check the selected equipment."};
   const message=[`Service: ${input.service.slice(0,150)}`,`Preferred date: ${input.date}`,
     `Alternative date: ${input.alternative||"Flexible"}`,`Preferred time: ${input.time||"Flexible"}`,
     `Existing equipment: ${input.existingEquipment.slice(0,1000)||"To discuss"}`,
+    `Catalog equipment: ${input.requestedProducts.map(p=>p.quantity+" × "+p.slug).join(", ")||"None selected"}`,
     `New equipment: ${input.newEquipment.slice(0,1000)||"To discuss"}`,
     `Notes: ${input.notes.slice(0,1500)||"None"}`,"Workshop confirmation requested."].join("\n");
   const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,garage_vehicle:input.garageVehicle||null,vehicle:input.vehicle.slice(0,200),location:"",message,
     requested_service:input.service.slice(0,150),preferred_date:input.date,
     alternative_date:input.alternative||null,preferred_time:input.time||null,
-    existing_equipment:input.existingEquipment.slice(0,1000),new_equipment:input.newEquipment.slice(0,1000)},token);
+    existing_equipment:input.existingEquipment.slice(0,1000),new_equipment:input.newEquipment.slice(0,1000),
+    requested_products:input.requestedProducts},token);
   return result.ok?{ok:true}:{ok:false,error:"Unable to save the request. Please try again."};
 }

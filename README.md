@@ -154,3 +154,8 @@ For installation comparisons, the owner must confirm that the two images
 show the same installation and that both may be published. Unconfirmed before
 images remain hidden. Review the pair again when replacing either image in
 Django Admin.
+
+Installation requests can include catalog products and quantities from the
+system builder. Signed-in submissions retain a server-verified product name
+and model snapshot for workshop review. Guests can send the reviewed brief
+through WhatsApp.

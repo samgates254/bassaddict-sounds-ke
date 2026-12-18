@@ -193,11 +193,16 @@ test("installation requests retain structured workshop details", async ({ page }
   await page.getByLabel("Preferred date").fill(date!);
   await page.getByLabel("Existing equipment").fill("Factory head unit");
   await page.getByLabel("New equipment").fill("DSP");
+  await page.getByLabel("Choose equipment").selectOption("pioneer-ts-w312d4");
+  await page.getByRole("button", { name: "Add equipment" }).click();
+  await page.getByLabel("Quantity").fill("2");
   await page.getByRole("button", { name: "Review request" }).click();
-  await page.getByRole("button", { name: "Save request to account" }).click();
+  await expect(page.getByLabel("Installation request preview")).toHaveValue(/2 × .*TS-W312D4/);
+  await page.getByRole("button", { name: "Submit request to workshop" }).click();
   await page.getByRole("link", { name: "View requests" }).click();
   await expect(page.getByText("Factory head unit").first()).toBeVisible();
   await expect(page.getByText("Workshop assessment").first()).toBeVisible();
+  await expect(page.getByText(/2 × .*TS-W312D4/).first()).toBeVisible();
 });
 
 test("private garage photo upload and removal", async ({ page, request }) => {
@@ -326,4 +331,20 @@ test("confirmed installation pairs compare in the gallery and project detail", a
   await expect(dialog).toBeHidden();
   await page.getByRole("link", { name: "Project details" }).click();
   await expect(page.getByRole("slider", { name: "Reveal before image" })).toHaveValue("50");
+});
+
+test("builder equipment carries into an installation request", async ({ page }) => {
+  await page.goto("/build");
+  const visibleLabel = (name: string) => page.getByLabel(name, { exact: true }).and(page.locator(":visible"));
+  await visibleLabel("Make").fill("Toyota");
+  await visibleLabel("Model").fill("Axio");
+  await visibleLabel("Year").fill("2018");
+  await page.getByRole("button", { name: "03 Equipment" }).click();
+  await page.getByRole("textbox", { name: "Search equipment" }).fill("TS-W312D4");
+  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByRole("button", { name: "Increase Pioneer Champion Series TS-W312D4 12-Inch DVC Subwoofer" }).click();
+  await page.getByRole("link", { name: "Request installation" }).click();
+  await expect(visibleLabel("Make")).toHaveValue("Toyota");
+  await expect(visibleLabel("Quantity")).toHaveValue("2");
+  await expect(page.getByText("Pioneer Champion Series TS-W312D4 12-Inch DVC Subwoofer", { exact: true })).toBeVisible();
 });

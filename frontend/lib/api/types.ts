@@ -96,6 +96,7 @@ export type Enquiry = {
   preferred_time?: string | null;
   existing_equipment?: string;
   new_equipment?: string;
+  requested_products?: { slug: string; quantity: number; name: string; model_number: string }[];
   location: string;
   message: string;
   status: "NEW" | "CONTACTED" | "AWAITING" | "CONFIRMED" | "IN_PROGRESS" | "QUOTED" | "COMPLETED" | "CANCELLED";

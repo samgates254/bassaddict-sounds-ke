@@ -62,6 +62,7 @@ class Enquiry(models.Model):
     preferred_time = models.TimeField(null=True, blank=True)
     existing_equipment = models.TextField(blank=True)
     new_equipment = models.TextField(blank=True)
+    requested_products = models.JSONField(default=list, blank=True, editable=False)
     owner_response = models.TextField(blank=True)
     offered_price = models.DecimalField(
         "offered price (KES)",

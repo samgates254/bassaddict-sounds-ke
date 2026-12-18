@@ -16,6 +16,8 @@ export default async function MyInstallations({searchParams}:{searchParams:Promi
         {[["Service",r.requested_service],["Preferred date",r.preferred_date],["Alternative date",r.alternative_date],
           ["Preferred time",r.preferred_time],["Existing equipment",r.existing_equipment],["New equipment",r.new_equipment]]
           .filter(([,value])=>value).map(([label,value])=><div key={label}><dt className="text-stone-400">{label}</dt><dd className="whitespace-pre-wrap text-white">{value}</dd></div>)}
+        {!!r.requested_products?.length&&<div><dt className="text-stone-400">Catalog equipment</dt><dd>{r.requested_products.map(p=>
+          <div key={p.slug}>{p.quantity} × {p.name}{p.model_number?" ["+p.model_number+"]":""}</div>)}</dd></div>}
       </dl> : <p className="whitespace-pre-wrap">{r.message}</p>}
       {r.requested_service&&r.message&&<details className="mt-3 text-sm"><summary>Full request and notes</summary><p className="whitespace-pre-wrap">{r.message}</p></details>}
       {r.owner_response&&<p className="whitespace-pre-wrap">{r.owner_response}</p>}

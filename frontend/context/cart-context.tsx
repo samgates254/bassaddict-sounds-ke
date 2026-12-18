@@ -16,6 +16,7 @@ export type CartItem = {
 export type QuoteContext = { vehicle:string; goal:string; budget:string; installation:string };
 const emptyQuote:QuoteContext={vehicle:"",goal:"",budget:"",installation:""};
 type CartContextType = {
+  ready: boolean;
   quote:QuoteContext;
   setQuote:(value:QuoteContext)=>void;
   items: CartItem[];
@@ -199,6 +200,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   return (
     <CartContext.Provider
       value={{
+        ready: mounted,
         items,
         quote,setQuote,
         addItem,
