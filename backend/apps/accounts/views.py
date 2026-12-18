@@ -114,20 +114,31 @@ class ResetConfirmView(APIView):
         from django.core.exceptions import ValidationError
         from django.utils.http import urlsafe_base64_decode
         from rest_framework.response import Response
+        class ResetInputSerializer(serializers.Serializer):
+            uid = serializers.CharField(max_length=256)
+            token = serializers.CharField(max_length=256)
+            password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+        data = ResetInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
         try:
-            uid = urlsafe_base64_decode(request.data.get("uid", "")).decode()
+            uid = urlsafe_base64_decode(values["uid"]).decode()
             user = get_user_model().objects.get(pk=uid, is_active=True)
         except (ValueError, TypeError, OverflowError, UnicodeError, get_user_model().DoesNotExist):
             return Response({"detail": "Invalid or expired reset link."}, status=400)
-        if not default_token_generator.check_token(user, request.data.get("token", "")):
+        if not default_token_generator.check_token(user, values["token"]):
             return Response({"detail": "Invalid or expired reset link."}, status=400)
-        password = request.data.get("password", "")
+        password = values["password"]
         try:
             validate_password(password, user)
         except ValidationError as exc:
             return Response({"detail": " ".join(exc.messages)}, status=400)
         user.set_password(password)
         user.save(update_fields=["password"])
+        from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+        for outstanding in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=outstanding)
         return Response({"detail": "Password updated."})
 
 
@@ -141,3 +152,11 @@ class ProfileUpdateView(generics.UpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+from rest_framework_simplejwt.views import TokenRefreshView
+from .serializers import SessionRefreshSerializer
+
+
+class SessionRefreshView(TokenRefreshView):
+    serializer_class = SessionRefreshSerializer

@@ -137,3 +137,20 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
         model = User
         fields = ("first_name", "last_name", "phone")
         extra_kwargs = {name: {"required": False, "allow_blank": True} for name in fields}
+
+
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.utils import get_md5_hash_password
+
+
+class SessionRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        token = RefreshToken(attrs["refresh"])
+        user_id = token.get(api_settings.USER_ID_CLAIM)
+        user = User.objects.filter(**{api_settings.USER_ID_FIELD: user_id}, is_active=True).first() if user_id else None
+        if not user or token.get(api_settings.REVOKE_TOKEN_CLAIM) != get_md5_hash_password(user.password):
+            raise AuthenticationFailed("This session has expired. Sign in again.")
+        return super().validate(attrs)

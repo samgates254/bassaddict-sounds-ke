@@ -1,14 +1,16 @@
 """Customer authentication routes. Mounted at /api/v1/auth/."""
 
 from django.urls import path
-from rest_framework_simplejwt.views import TokenRefreshView
+from rest_framework_simplejwt.views import TokenBlacklistView
+from .views import SessionRefreshView
 
 from .views import LoginView, MeView, RegisterView
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="auth-register"),
     path("login/", LoginView.as_view(), name="auth-login"),
-    path("refresh/", TokenRefreshView.as_view(), name="auth-refresh"),
+    path("refresh/", SessionRefreshView.as_view(), name="auth-refresh"),
+    path("logout/", TokenBlacklistView.as_view(), name="auth-logout"),
     path("me/", MeView.as_view(), name="auth-me"),
 ]
 

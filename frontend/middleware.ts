@@ -1,62 +1,55 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-
 import { getApiUrl } from "@/lib/config";
 import { ACCESS_COOKIE, REFRESH_COOKIE, accessCookieOptions } from "@/lib/auth/cookies";
 
-function tokenExpired(token: string) {
-  const part = token.split(".")[1];
-  if (!part) return true;
-  try {
-    const padded = part.replace(/-/g, "+").replace(/_/g, "/");
-    const pad = padded.length % 4 === 0 ? "" : "=".repeat(4 - (padded.length % 4));
-    const json = JSON.parse(atob(padded + pad)) as { exp?: number };
-    if (typeof json.exp !== "number") return false;
-    return json.exp * 1000 < Date.now() + 15_000;
-  } catch {
-    return true;
-  }
+function tokenExpired(token:string) {
+  const part=token.split(".")[1];
+  if(!part)return true;
+  try{
+    const padded=part.replace(/-/g,"+").replace(/_/g,"/");
+    const json=JSON.parse(atob(padded+"=".repeat((4-padded.length%4)%4))) as {exp?:number;hash_password?:string};
+    return typeof json.exp!=="number"||!json.hash_password||json.exp*1000<Date.now()+15_000;
+  }catch{return true;}
 }
 
-export async function middleware(request: NextRequest) {
-  const access = request.cookies.get(ACCESS_COOKIE)?.value;
-  const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
-
-  // Security Hardening: Enforce edge-level auth protection on private account routes
-  if (request.nextUrl.pathname.startsWith("/account")) {
-    if (!access && !refresh) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("next", request.nextUrl.pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+export async function middleware(request:NextRequest) {
+  const access=request.cookies.get(ACCESS_COOKIE)?.value;
+  const refresh=request.cookies.get(REFRESH_COOKIE)?.value;
+  const headers=new Headers(request.headers);
+  // Only the middleware may supply the refreshed access token to server code.
+  headers.delete("x-bass-access");
+  const privatePage=request.nextUrl.pathname==="/account"||request.nextUrl.pathname.startsWith("/account/");
+  function signIn(){
+    const url=new URL("/login",request.url);
+    url.searchParams.set("next",request.nextUrl.pathname+request.nextUrl.search);
+    return NextResponse.redirect(url);
   }
-
-  if (!refresh || (access && !tokenExpired(access))) return NextResponse.next();
-
-  try {
-    const refreshed = await fetch(`${getApiUrl()}/auth/refresh/`, {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh }),
-    });
-    if (!refreshed.ok) {
-      const cleared = NextResponse.next();
-      cleared.cookies.delete(ACCESS_COOKIE);
-      cleared.cookies.delete(REFRESH_COOKIE);
-      return cleared;
-    }
-    const data = (await refreshed.json()) as { access?: string };
-    if (!data.access) return NextResponse.next();
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-bass-access", data.access);
-    const response = NextResponse.next({ request: { headers: requestHeaders } });
-    response.cookies.set(ACCESS_COOKIE, data.access, accessCookieOptions);
+  function next(){return NextResponse.next({request:{headers}});}
+  function clearSession(){
+    const response=privatePage?signIn():next();
+    response.cookies.delete(ACCESS_COOKIE);
+    response.cookies.delete(REFRESH_COOKIE);
     return response;
-  } catch {
-    return NextResponse.next();
   }
+  if(access&&!tokenExpired(access))return next();
+  if(!refresh)return access?clearSession():privatePage?signIn():next();
+  try{
+    const response=await fetch(`${getApiUrl()}/auth/refresh/`,{
+      method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},
+      body:JSON.stringify({refresh}),cache:"no-store",signal:AbortSignal.timeout(5000),
+    });
+    if(response.status===400||response.status===401||response.status===403)return clearSession();
+    if(!response.ok)return next();
+    const data=await response.json() as {access?:string};
+    if(!data.access)return next();
+    headers.set("x-bass-access",data.access);
+    const result=next();
+    result.cookies.set(ACCESS_COOKIE,data.access,accessCookieOptions);
+    return result;
+  }catch{return next();}
 }
 
-export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|icon.png).*)"],
+export const config={
+  matcher:["/((?!_next/static|_next/image|favicon.ico|icon.svg|icon.png|images/|videos/|fonts/).*)"],
 };

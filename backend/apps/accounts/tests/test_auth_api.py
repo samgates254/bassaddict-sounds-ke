@@ -94,3 +94,32 @@ class AuthApiTests(APITestCase):
         self.assertIn("profile", me.data)
         self.assertNotIn("is_superuser", me.data)
         self.assertNotIn("password", me.data)
+
+    def test_logout_revokes_refresh_token(self):
+        User.objects.create_user(email="amina@example.com", password=self.password)
+        login = self.client.post(reverse("auth-login"), {"email": "amina@example.com", "password": self.password}, format="json")
+        refresh = login.data["refresh"]
+        self.assertEqual(self.client.post(reverse("auth-logout"), {"refresh": refresh}, format="json").status_code, 200)
+        self.assertEqual(self.client.post(reverse("auth-refresh"), {"refresh": refresh}, format="json").status_code, 401)
+
+    def test_password_reset_revokes_existing_sessions(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        user = User.objects.create_user(email="amina@example.com", password=self.password)
+        login = self.client.post(reverse("auth-login"), {"email": user.email, "password": self.password}, format="json")
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        reset = self.client.post("/api/v1/auth/password-reset/confirm/", {
+            "uid": uid, "token": token, "password": "Another-Strong-Password-82"
+        }, format="json")
+        self.assertEqual(reset.status_code, 200)
+        self.assertEqual(self.client.post(reverse("auth-refresh"), {"refresh": login.data["refresh"]}, format="json").status_code, 401)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
+        self.assertEqual(self.client.get(reverse("auth-me")).status_code, 401)
+
+    def test_reset_rejects_malformed_inputs(self):
+        response = self.client.post("/api/v1/auth/password-reset/confirm/", {
+            "uid": [], "token": {"unexpected": True}, "password": None
+        }, format="json")
+        self.assertEqual(response.status_code, 400)

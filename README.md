@@ -83,12 +83,17 @@ npm run dev
 `NEXT_PUBLIC_SITE_URL` is optional and only for canonical links, Open Graph URLs, and the sitemap. Leave it unset until the public domain exists.
 
 Tokens are httpOnly cookies (`bass_access`, `bass_refresh`). They are not in `localStorage`.
+Access tokens last 15 minutes and refresh tokens last seven days. Logout revokes
+the refresh token when the API is reachable. Password resets invalidate existing
+sessions. Deploy the API migrations before the frontend. Sessions issued before
+the revocation change require a fresh sign-in. Schedule Django's
+`flushexpiredtokens` management command to clean up expired token records.
 
 ## Deployment direction
 
 Not deployed from this repository automatically.
 
-- Backend: `DJANGO_SETTINGS_MODULE=config.settings.production`, PostgreSQL, `migrate`, then the WSGI app. Set `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to the real storefront origin.
+- Backend: `DJANGO_SETTINGS_MODULE=config.settings.production`, PostgreSQL, `migrate`, then the WSGI app. Configure SMTP, `DEFAULT_FROM_EMAIL` and `STOREFRONT_URL` for account recovery. Set `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` to the real storefront origin.
 - Frontend: `npm run build`, then `npm run start` (or the host's Node adapter). Set `NEXT_PUBLIC_API_URL` to the public API and, when the domain is known, `NEXT_PUBLIC_SITE_URL`.
 
 ## Checks

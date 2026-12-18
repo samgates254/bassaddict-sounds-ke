@@ -81,6 +81,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
 
 export async function logoutAction() {
   const jar = await cookies();
+  const refresh = jar.get(REFRESH_COOKIE)?.value;
+  if (refresh) await apiPost("/auth/logout/", { refresh });
   jar.delete(ACCESS_COOKIE);
   jar.delete(REFRESH_COOKIE);
   redirect("/");
