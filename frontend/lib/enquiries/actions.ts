@@ -162,7 +162,7 @@ export async function createBuildEnquiryAction(
   };
 }
 
-export async function saveInstallationRequest(input:{garageVehicle?:number;vehicle:string;service:string;date:string;alternative:string;equipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
+export async function saveInstallationRequest(input:{garageVehicle?:number;vehicle:string;service:string;date:string;alternative:string;time:string;existingEquipment:string;newEquipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
   const token=await readAccessToken();
   if(!token)return {ok:false,error:"Sign in to save an installation request."};
   const validDate=(value:string)=>{
@@ -175,8 +175,13 @@ export async function saveInstallationRequest(input:{garageVehicle?:number;vehic
     (input.alternative&&(!validDate(input.alternative)||input.alternative<today||input.alternative===input.date)))
     return {ok:false,error:"Check your vehicle, service and requested dates."};
   const message=[`Service: ${input.service.slice(0,150)}`,`Preferred date: ${input.date}`,
-    `Alternative date: ${input.alternative||"Flexible"}`,`Equipment: ${input.equipment.slice(0,1000)||"To discuss"}`,
+    `Alternative date: ${input.alternative||"Flexible"}`,`Preferred time: ${input.time||"Flexible"}`,
+    `Existing equipment: ${input.existingEquipment.slice(0,1000)||"To discuss"}`,
+    `New equipment: ${input.newEquipment.slice(0,1000)||"To discuss"}`,
     `Notes: ${input.notes.slice(0,1500)||"None"}`,"Workshop confirmation requested."].join("\n");
-  const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,garage_vehicle:input.garageVehicle||null,vehicle:input.vehicle.slice(0,200),location:"",message},token);
+  const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,garage_vehicle:input.garageVehicle||null,vehicle:input.vehicle.slice(0,200),location:"",message,
+    requested_service:input.service.slice(0,150),preferred_date:input.date,
+    alternative_date:input.alternative||null,preferred_time:input.time||null,
+    existing_equipment:input.existingEquipment.slice(0,1000),new_equipment:input.newEquipment.slice(0,1000)},token);
   return result.ok?{ok:true}:{ok:false,error:"Unable to save the request. Please try again."};
 }

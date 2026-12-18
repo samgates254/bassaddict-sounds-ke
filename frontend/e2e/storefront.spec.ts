@@ -169,3 +169,24 @@ test("workshop-only quote previews and preserves details", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Vehicle", { exact: true })).toHaveValue("Toyota Axio");
 });
+
+test("installation requests retain structured workshop details", async ({ page }) => {
+  await page.goto("/login?next=%2Finstallation");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/installation$/);
+  await page.getByLabel("Make", { exact: true }).fill("Toyota");
+  await page.getByLabel("Model", { exact: true }).fill("Axio");
+  await page.getByLabel("Year", { exact: true }).fill("2018");
+  await page.getByLabel("Requested service").selectOption({ label: "Workshop assessment" });
+  const date = await page.getByLabel("Preferred date").getAttribute("min");
+  await page.getByLabel("Preferred date").fill(date!);
+  await page.getByLabel("Existing equipment").fill("Factory head unit");
+  await page.getByLabel("New equipment").fill("DSP");
+  await page.getByRole("button", { name: "Review request" }).click();
+  await page.getByRole("button", { name: "Save request to account" }).click();
+  await page.getByRole("link", { name: "View requests" }).click();
+  await expect(page.getByText("Factory head unit").first()).toBeVisible();
+  await expect(page.getByText("Workshop assessment").first()).toBeVisible();
+});

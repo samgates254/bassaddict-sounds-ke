@@ -90,6 +90,12 @@ export type Enquiry = {
   quantity: number;
   vehicle: string;
   garage_vehicle?: number | null;
+  requested_service?: string;
+  preferred_date?: string | null;
+  alternative_date?: string | null;
+  preferred_time?: string | null;
+  existing_equipment?: string;
+  new_equipment?: string;
   location: string;
   message: string;
   status: "NEW" | "CONTACTED" | "AWAITING" | "CONFIRMED" | "IN_PROGRESS" | "QUOTED" | "COMPLETED" | "CANCELLED";

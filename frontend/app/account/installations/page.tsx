@@ -11,7 +11,13 @@ export default async function MyInstallations({searchParams}:{searchParams:Promi
     {vehicle&&<Link className="text-action" href="/account/installations">Show all installation requests</Link>}
     {!result.ok?<p role="alert">Requests could not be loaded.</p>:requests.length?<div className="gallery-cards">{requests.map(r=><article className="audio-panel" key={r.id}>
       <p className="audio-kicker">{statusLabel(r.status)}</p><h2>{r.vehicle||"Vehicle to confirm"}</h2>
-      <p className="audio-muted">{formatWhen(r.created_at)}</p><p className="whitespace-pre-wrap">{r.message}</p>
+      <p className="audio-muted">Requested {formatWhen(r.created_at)}</p>
+      {r.requested_service ? <dl className="mt-4 space-y-2 text-sm">
+        {[["Service",r.requested_service],["Preferred date",r.preferred_date],["Alternative date",r.alternative_date],
+          ["Preferred time",r.preferred_time],["Existing equipment",r.existing_equipment],["New equipment",r.new_equipment]]
+          .filter(([,value])=>value).map(([label,value])=><div key={label}><dt className="text-stone-400">{label}</dt><dd className="whitespace-pre-wrap text-white">{value}</dd></div>)}
+      </dl> : <p className="whitespace-pre-wrap">{r.message}</p>}
+      {r.requested_service&&r.message&&<details className="mt-3 text-sm"><summary>Full request and notes</summary><p className="whitespace-pre-wrap">{r.message}</p></details>}
       {r.owner_response&&<p className="whitespace-pre-wrap">{r.owner_response}</p>}
     </article>)}</div>:<div className="audio-panel"><p>No installation requests saved yet.</p></div>}
     <Link className="audio-primary mt-4" href="/installation">Request installation</Link>

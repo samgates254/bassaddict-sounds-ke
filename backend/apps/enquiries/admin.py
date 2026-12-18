@@ -14,17 +14,19 @@ class EnquiryAdmin(admin.ModelAdmin):
         "status",
         "product",
         "location",
+        "preferred_date",
         "message_preview",
         "created_at",
     )
     list_editable = ("status",)
-    list_filter = ("enquiry_type", "status", "created_at")
+    list_filter = ("enquiry_type", "status", "preferred_date", "created_at")
     list_select_related = ("customer", "product")
     search_fields = (
         "message",
         "owner_response",
         "location",
         "vehicle",
+        "requested_service", "existing_equipment", "new_equipment",
         "customer__email",
         "customer__first_name",
         "customer__last_name",
@@ -48,7 +50,10 @@ class EnquiryAdmin(admin.ModelAdmin):
                 )
             },
         ),
-        ("Request", {"fields": ("vehicle", "location", "message")}),
+        ("Request", {"fields": ("garage_vehicle", "vehicle", "location", "message")}),
+        ("Installation planning", {"fields": ("requested_service", "preferred_date", "alternative_date",
+            "preferred_time", "existing_equipment", "new_equipment"),
+            "description": "Requested dates are subject to workshop confirmation."}),
         (
             "Quote",
             {

@@ -56,6 +56,12 @@ class Enquiry(models.Model):
         choices=EnquiryStatus.choices,
         default=EnquiryStatus.NEW,
     )
+    requested_service = models.CharField(max_length=150, blank=True)
+    preferred_date = models.DateField(null=True, blank=True)
+    alternative_date = models.DateField(null=True, blank=True)
+    preferred_time = models.TimeField(null=True, blank=True)
+    existing_equipment = models.TextField(blank=True)
+    new_equipment = models.TextField(blank=True)
     owner_response = models.TextField(blank=True)
     offered_price = models.DecimalField(
         "offered price (KES)",
@@ -116,6 +122,10 @@ class Enquiry(models.Model):
         errors = {}
         if self.garage_vehicle_id and self.garage_vehicle.customer_id != self.customer_id:
             errors["garage_vehicle"] = "Vehicle must belong to the enquiry customer."
+        if self.alternative_date and not self.preferred_date:
+            errors["alternative_date"] = "Choose a preferred date first."
+        elif self.alternative_date and self.alternative_date == self.preferred_date:
+            errors["alternative_date"] = "Choose a different alternative date."
         if self.quantity is not None and self.quantity < 1:
             errors["quantity"] = "Quantity must be at least 1."
         if self.offered_price is not None and self.offered_price < 0:

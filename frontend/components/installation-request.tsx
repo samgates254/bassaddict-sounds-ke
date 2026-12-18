@@ -23,7 +23,7 @@ export function InstallationRequest({services,number,signedIn,vehicles,initialVe
     `Preferred time: ${data.time||"Flexible"}`,`Existing equipment: ${data.equipment||"To discuss"}`,`New equipment: ${data.newEquipment||"To discuss"}`,`Notes: ${data.notes||"None"}`,"Please confirm appointment availability."].join("\n");
   async function saveRequest(){
     setSaving(true);
-    const result=await saveInstallationRequest({garageVehicle:garageId,vehicle:[data.make,data.model,data.year,data.variant].filter(Boolean).join(" "),service:data.service,date:data.date,alternative:data.alternative,equipment:[data.equipment,data.newEquipment].filter(Boolean).join(" / "),notes:[data.time?"Preferred time: "+data.time:"",data.notes].filter(Boolean).join("\n")});
+    const result=await saveInstallationRequest({garageVehicle:garageId,vehicle:[data.make,data.model,data.year,data.variant].filter(Boolean).join(" "),service:data.service,date:data.date,alternative:data.alternative,time:data.time,existingEquipment:data.equipment,newEquipment:data.newEquipment,notes:data.notes});
     setSaving(false);if(result.ok){setSaved(true);setError("");}else setError(result.error||"Unable to save.");
   }
   function submit(e:React.FormEvent){e.preventDefault();
