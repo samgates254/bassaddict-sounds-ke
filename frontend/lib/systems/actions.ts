@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getApiUrl } from "@/lib/config";
 import { readAccessToken } from "@/lib/auth/session";
+import { getMySystem } from "@/lib/api/systems";
 import type { SavedSystemRecord, SystemDraft } from "@/lib/api/systems";
 
 export async function saveSystemAction(draft:SystemDraft,id?:number):Promise<{ok:boolean;record?:SavedSystemRecord;error?:string}> {
@@ -20,12 +21,26 @@ export async function saveSystemAction(draft:SystemDraft,id?:number):Promise<{ok
     return {ok:true,record};
   } catch {return {ok:false,error:"Unable to reach the workshop account service."};}
 }
-export async function deleteSystemAction(formData:FormData):Promise<void>{
-  const id=Number(formData.get("id"));
+export async function deleteSystemAction(id:number):Promise<boolean>{
   const token=await readAccessToken();
-  if(!token||!Number.isSafeInteger(id)||id<1)return;
+  if(!token||!Number.isSafeInteger(id)||id<1)return false;
   try {
-    await fetch(`${getApiUrl()}/me/systems/${id}/`,{method:"DELETE",headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:AbortSignal.timeout(5000)});
-  } catch {return;}
+    const response=await fetch(`${getApiUrl()}/me/systems/${id}/`,{method:"DELETE",headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:AbortSignal.timeout(5000)});
+    if(!response.ok)return false;
+  } catch{return false;}
   revalidatePath("/account/systems");
+  return true;
+}
+
+export async function duplicateSystemAction(id:number):Promise<{ok:boolean;record?:SavedSystemRecord;error?:string}>{
+  if(!Number.isSafeInteger(id)||id<1)return {ok:false,error:"Invalid system."};
+  const result=await getMySystem(id);
+  if(!result.ok)return {ok:false,error:"This system could not be opened."};
+  const s=result.data;
+  const draft:SystemDraft={
+    name:s.name.slice(0,95)+" copy",garage_vehicle:s.garage_vehicle,existing_equipment:s.existing_equipment,
+    installation_space:s.installation_space,vehicle:s.vehicle,goal:s.goal,budget:s.budget,
+    installation:s.installation,items:s.items,notes:s.notes,
+  };
+  return saveSystemAction(draft);
 }

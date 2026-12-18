@@ -399,3 +399,31 @@ test("signed-in notification panel loads private updates and changes read state"
   await item.getByRole("button", { name: "Mark as unread" }).click();
   await expect(item.getByRole("button", { name: "Mark as read" })).toBeVisible();
 });
+
+test("saved systems can be duplicated and deleted from the account", async ({ page }) => {
+  const name = "System test " + randomUUID();
+  await page.goto("/login?next=%2Fbuild");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "03 Equipment" }).click();
+  await page.getByRole("textbox", { name: "Search equipment" }).fill("Pioneer");
+  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByLabel("System name").fill(name);
+  await page.getByRole("button", { name: "Save to account" }).click();
+  await expect(page.getByText("System saved to your account.")).toBeVisible();
+  await page.getByRole("link", { name: "Saved systems" }).click();
+  const original = page.locator("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await original.getByRole("button", { name: "Duplicate draft" }).click();
+  const copy = page.locator("article").filter({ has: page.getByRole("heading", { name: name + " copy", exact: true }) });
+  await expect(copy).toBeVisible();
+  await copy.getByRole("button", { name: "Delete draft" }).click();
+  await copy.getByRole("button", { name: "Cancel" }).click();
+  await expect(copy).toBeVisible();
+  await copy.getByRole("button", { name: "Delete draft" }).click();
+  await copy.getByRole("button", { name: "Confirm deletion" }).click();
+  await expect(copy).toHaveCount(0);
+  await original.getByRole("button", { name: "Delete draft" }).click();
+  await original.getByRole("button", { name: "Confirm deletion" }).click();
+  await expect(original).toHaveCount(0);
+});
