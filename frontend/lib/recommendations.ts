@@ -21,6 +21,7 @@ const kinds: [string, RegExp][] = [
   ["wiring", /wiring kit|cable kit|power kit/i],
 ];
 export function equipmentKind(p:ProductListItem) {
+  if (/\b(?:subwoofer|mono|power|[1-9][ -]channel)\s+amplifier\b/i.test(p.name)) return "amplifier";
   return kinds.find(([,pattern])=>pattern.test(p.name))?.[0]
     || kinds.find(([,pattern])=>pattern.test(p.category.name))?.[0] || "";
 }

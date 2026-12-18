@@ -35,7 +35,8 @@ and the production build were run. Browser checks covered the opening reel,
 search, quick view, favorites, garage, profile and account pages, custom budget
 restoration, quote save/restore, vehicle-linked installation requests, featured
 product previews, comparison replacement and history, wiring diagrams, mobile
-search entry, URL history, specification filtering and differences-only comparison.
+search entry, URL history, specification filtering and differences-only comparison. A mobile browser
+check also exercised catalog-based subwoofer matching and quote updates.
 Earlier responsive checks covered 360, 390, 768, 1024 and 1440 pixel widths.
 
 Workshop staff must supply verified fitment, warranty, project and service

@@ -1,4 +1,6 @@
 "use client";
+import { replaceCompatibilityNote } from "@/lib/system-compatibility";
+import { SystemCompatibilityPanel } from "@/components/system-compatibility-panel";
 import { quoteSpecs } from "@/lib/quote-specs";
 
 import { useEffect, useState } from "react";
@@ -174,6 +176,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
         </article>):<p>No matches. Clear your search or ask the workshop.</p>}</div></>}
       {step===3 && <><div className="choice-grid">{installs.map(s=><button key={s} aria-pressed={installation.includes(s)} onClick={()=>toggleInstall(s)}>{s}</button>)}</div><label className="audio-label">Additional notes<textarea value={notes} onChange={e=>setNotes(e.target.value)} maxLength={1500} placeholder="Space constraints, existing equipment or other requests"/></label></>}
       {step===4 && <><p className="audio-muted">Review and edit your brief before opening WhatsApp.</p><label className="audio-label">Quotation notes<textarea value={notes} maxLength={1500} onChange={e=>setNotes(e.target.value)} placeholder="Add or edit notes for the workshop"/></label>
+        <SystemCompatibilityPanel key={cart.items.map(i=>i.slug+":"+i.quantity).join("|")} products={products} items={cart.items} onAttach={note=>{cart.setNotes(replaceCompatibilityNote(cart.notes,note));setNotice("Compatibility estimate attached to the quote brief.");}}/>
         <textarea className="brief-preview" aria-label="Quotation brief preview" readOnly value={brief}/>
         <div className="audio-actions"><button className="audio-outline" onClick={copy}><ClipboardCopy size={17}/> Copy brief</button><button className="audio-outline" onClick={openQuote}>Edit in quote workspace</button><a className="audio-primary" href={whatsappHref(whatsappNumber,brief)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> Request WhatsApp quote</a></div></>}
       <div className="step-actions"><button className="audio-outline" disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={17}/> Back</button>{step<4&&<button className="audio-primary" onClick={()=>{if(step===0&&vehicle.year&&(!/^\d{4}$/.test(vehicle.year)||Number(vehicle.year)<1900||Number(vehicle.year)>new Date().getFullYear()+1)){setNotice("Enter a valid vehicle year.");return;}setNotice("");setStep(s=>s+1);}}>Continue <ArrowRight size={17}/></button>}</div>
