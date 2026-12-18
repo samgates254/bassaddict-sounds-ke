@@ -105,3 +105,23 @@ backend/.venv/bin/python backend/manage.py makemigrations --check
 cd frontend && npx tsc --noEmit && npm run build
 node --experimental-strip-types --test frontend/lib/check.test.ts
 ```
+
+## Browser verification
+
+Use Python 3.14 and Node.js 24. Install backend requirements and frontend
+dependencies, then install Chromium and run the browser suite.
+
+```bash
+python -m pip install -r backend/requirements.txt
+cd frontend
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+The suite builds the storefront and starts isolated local servers on ports
+18000 and 28768. It uses `config.settings.e2e` and a separate
+`backend/.e2e.sqlite3` database. Set `E2E_DB_PATH` to use another test database
+path. Fixture accounts and fitment records exist only in that database. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium executable.
+GitHub Actions runs the Django checks, frontend checks and browser journeys.

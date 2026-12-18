@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+
+test("catalog search, comparison and quotation", async ({ page }) => {
+  await page.goto("/products");
+  const search = page.getByLabel("Search equipment catalog");
+  await search.pressSequentially("Pioneer", { delay: 20 });
+  await expect(page).toHaveURL(/search=Pioneer/);
+  await page.getByRole("button", { name: "Clear all", exact: true }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).nth(0).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).nth(0).click();
+  await page.getByRole("link", { name: "View comparison" }).click();
+  await page.getByRole("button", { name: "Save comparison" }).click();
+  await page.getByLabel("Show known differences only").check();
+  await expect(page.locator(".compare-table thead th")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: "Request quotation" })).toHaveAttribute("href", /wa\.me\/254794069405/);
+});
+
+test("system planning and technical tool handoff", async ({ page }) => {
+  await page.goto("/tools");
+  await page.getByLabel("Coils per sub").first().selectOption("2");
+  await page.getByLabel("Identical subwoofers").first().selectOption("2");
+  await page.getByText("Understand series and parallel wiring").click();
+  await expect(page.getByRole("img", { name: "Complete subwoofers: 2 loads in parallel" })).toBeVisible();
+  await page.getByRole("region", { name: "RMS & impedance matcher" }).getByRole("button", { name: "Attach to quote brief" }).click();
+  await expect(page.getByText(/Audio load estimate:/).first()).toBeVisible();
+});
+
+test("verified fitment carries vehicle into installation", async ({ page }) => {
+  await page.goto("/fitment");
+  await page.getByLabel("Make", { exact: true }).fill("Test Make");
+  await page.getByLabel("Model", { exact: true }).fill("Test Model");
+  await page.getByLabel("Year", { exact: true }).fill("2016");
+  await expect(page.getByText("Trim coverage needs workshop confirmation.")).toBeVisible();
+  await page.getByLabel("Variant", { exact: true }).fill("X");
+  await expect(page.getByText("Test fixture only")).toBeVisible();
+  await page.getByRole("link", { name: "Plan system for this vehicle" }).click();
+  await expect(page.getByLabel("Make", { exact: true })).toHaveValue("Test Make");
+  await page.getByRole("link", { name: "Check verified fitment" }).click();
+  await page.getByRole("link", { name: "Request installation assessment" }).click();
+  await expect(page.getByLabel("Requested service")).toHaveValue("Workshop assessment");
+  await expect(page.getByLabel("Make", { exact: true })).toHaveValue("Test Make");
+});
+
+test("customer sign-in, refresh and sign-out", async ({ page, context }) => {
+  await page.goto("/login?next=%2Faccount%2Fgarage");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/account\/garage/);
+  await context.clearCookies({ name: "bass_access" });
+  await page.reload();
+  await expect(page).toHaveURL(/\/account\/garage/);
+  await expect.poll(async () => (await context.cookies()).some(c => c.name === "bass_access")).toBe(true);
+  await page.getByRole("button", { name: "Log out", exact: true }).first().click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:28768\/$/);
+  expect((await context.cookies()).some(c => c.name === "bass_refresh")).toBe(false);
+});
+
+test("mobile navigation, workshop media and guide links", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Play workshop preview" }).click();
+  await expect(page.getByRole("dialog", { name: "Workshop tuning preview" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Audio guides" }).click();
+  await page.getByRole("link", { name: "Subwoofer enclosures", exact: true }).click();
+  await page.getByRole("link", { name: "Open enclosure volume calculator" }).click();
+  await expect(page.getByLabel("Calculator", { exact: true })).toHaveValue("2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("builder saves and restores a system for WhatsApp quotation", async ({ page }) => {
+  await page.goto("/build");
+  await page.getByRole("button", { name: "03 Equipment" }).click();
+  await page.getByRole("textbox", { name: "Search equipment" }).fill("Pioneer");
+  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByRole("button", { name: "Save on device" }).click();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await page.getByRole("button", { name: "05 Review" }).click();
+  await expect(page.getByLabel("Quotation brief preview")).toHaveValue(/Pioneer/);
+  await expect(page.getByRole("link", { name: "Request WhatsApp quote" })).toHaveAttribute("href", /wa\.me\/254794069405/);
+});
+
+test("product image viewer supports zoom and dismissal", async ({ page }) => {
+  await page.goto("/products/pioneer-ts-w312d4");
+  await page.getByRole("button", { name: /Open full screen photo of/ }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  await expect(viewer.locator(".is-zoomed")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+});

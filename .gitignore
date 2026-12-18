@@ -44,3 +44,7 @@ docs/redesign-v2/
 docs/media-inventory.json
 frontend/design-lab/
 .netlify/
+
+# Browser test artifacts
+frontend/test-results/
+frontend/playwright-report/
