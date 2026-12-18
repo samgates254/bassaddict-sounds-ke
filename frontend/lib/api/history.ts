@@ -3,3 +3,4 @@ export type ServiceRecord={id:number;vehicle:number|null;vehicle_name:string|nul
 export type Notification={id:number;message:string;destination:string;read:boolean;created_at:string};
 export const getHistory=()=>apiGet<ServiceRecord[]>("/me/service-records/",true);
 export const getNotifications=()=>apiGet<Notification[]>("/me/notifications/",true);
+export const getNotificationCount=()=>apiGet<{unread:number}>("/me/notifications/count/",true);

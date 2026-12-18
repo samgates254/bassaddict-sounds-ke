@@ -112,23 +112,35 @@ class MyServiceRecordView(generics.ListAPIView):
         return ServiceRecord.objects.filter(customer=self.request.user).select_related("vehicle")
 
 
+def customer_notifications(user):
+    from datetime import timedelta
+    from django.utils import timezone
+    today = timezone.localdate()
+    horizon = today + timedelta(days=30)
+    for record in WarrantyRecord.objects.filter(customer=user, expiry_date__gte=today, expiry_date__lte=horizon):
+        CustomerNotification.objects.get_or_create(event_key=f"warranty:{record.pk}:{record.expiry_date}",
+            defaults={"customer": user, "message": f"Warranty {record.reference} expires on {record.expiry_date}.", "destination": "/account/warranties"})
+    for record in ServiceRecord.objects.filter(customer=user, next_inspection__gte=today, next_inspection__lte=horizon):
+        CustomerNotification.objects.get_or_create(event_key=f"inspection:{record.pk}:{record.next_inspection}",
+            defaults={"customer": user, "message": f"Workshop inspection recommended on {record.next_inspection}.", "destination": "/account/history"})
+    return CustomerNotification.objects.filter(customer=user)
+
+
 class MyNotificationView(generics.ListAPIView):
     def get_queryset(self):
-        from datetime import timedelta
-        from django.utils import timezone
-        today = timezone.localdate()
-        horizon = today + timedelta(days=30)
-        user = self.request.user
-        for record in WarrantyRecord.objects.filter(customer=user, expiry_date__gte=today, expiry_date__lte=horizon):
-            CustomerNotification.objects.get_or_create(event_key=f"warranty:{record.pk}:{record.expiry_date}",
-                defaults={"customer": user, "message": f"Warranty {record.reference} expires on {record.expiry_date}.", "destination": "/account/warranties"})
-        for record in ServiceRecord.objects.filter(customer=user, next_inspection__gte=today, next_inspection__lte=horizon):
-            CustomerNotification.objects.get_or_create(event_key=f"inspection:{record.pk}:{record.next_inspection}",
-                defaults={"customer": user, "message": f"Workshop inspection recommended on {record.next_inspection}.", "destination": "/account/history"})
-        return CustomerNotification.objects.filter(customer=user)
+        return customer_notifications(self.request.user)
 
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = NotificationSerializer
+
+
+class MyNotificationCountView(generics.GenericAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = NotificationSerializer
+
+    def get(self, request):
+        from rest_framework.response import Response
+        return Response({"unread": customer_notifications(request.user).filter(read=False).count()})
 
 
 class MyNotificationReadView(generics.UpdateAPIView):

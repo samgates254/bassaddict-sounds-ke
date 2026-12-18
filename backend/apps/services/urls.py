@@ -36,11 +36,12 @@ urlpatterns += [
     path("me/favorites/<int:pk>/", FavoriteDetailView.as_view()),
 ]
 
-from .views import MyServiceRecordView, MyNotificationView, MyNotificationReadView
+from .views import MyServiceRecordView, MyNotificationView, MyNotificationReadView, MyNotificationCountView
 
 urlpatterns += [
     path("me/service-records/", MyServiceRecordView.as_view()),
     path("me/notifications/", MyNotificationView.as_view()),
+    path("me/notifications/count/", MyNotificationCountView.as_view()),
     path("me/notifications/<int:pk>/", MyNotificationReadView.as_view()),
 ]
 

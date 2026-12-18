@@ -1,25 +1,47 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Bell, X } from "lucide-react";
 import type { Notification } from "@/lib/api/history";
-import { loadNotificationPanel, updateNotificationRead } from "@/lib/notification-action";
+import { loadNotificationCount, loadNotificationPanel, updateNotificationRead } from "@/lib/notification-action";
 
-export function NotificationPanel() {
+export function NotificationPanel({ initialUnread }: { initialUnread: number | null }) {
+  const path = usePathname();
+  const previousPath = useRef(path);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [entries, setEntries] = useState<Notification[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const unread = entries?.filter(n => !n.read).length;
+  const [unread, setUnread] = useState(initialUnread);
+  useEffect(() => { setUnread(initialUnread); }, [initialUnread]);
+  useEffect(() => {
+    let active = true;
+    async function refresh() {
+      try {
+        const count = await loadNotificationCount();
+        if (active && count !== null) setUnread(count);
+      } catch { /* Retain the last known count while offline. */ }
+    }
+    if (previousPath.current !== path) {
+      previousPath.current = path;
+      void refresh();
+    }
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [path]);
   async function load() {
     setLoading(true);
     setError("");
     try {
       const result = await loadNotificationPanel();
-      if (result.ok) setEntries(result.notifications);
+      if (result.ok) {
+        setEntries(result.notifications);
+        setUnread(result.notifications.filter(n => !n.read).length);
+      }
       else setError("Notifications could not be loaded. Please try again.");
     } catch { setError("Notifications could not be loaded. Please try again."); }
     finally { setLoading(false); }
@@ -34,6 +56,7 @@ export function NotificationPanel() {
     try {
       if (await updateNotificationRead(n.id, !n.read)) {
         setEntries(old => old?.map(item => item.id === n.id ? { ...item, read: !n.read } : item) ?? null);
+        setUnread(count => count === null ? null : Math.max(0, count + (n.read ? 1 : -1)));
       } else setError("The update could not be saved. Please try again.");
     } catch { setError("The update could not be saved. Please try again."); }
     finally { setBusy(null); }

@@ -382,7 +382,8 @@ test("signed-in notification panel loads private updates and changes read state"
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
   await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("button", { name: "Notifications", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Notifications, \d+ unread/ })).toBeVisible();
+  await page.getByRole("button", { name: /Notifications/ }).click();
   const panel = page.getByRole("dialog", { name: "Notifications" });
   const item = panel.locator("article").filter({ hasText: "Workshop panel fixture" });
   await expect(item).toBeVisible();
@@ -391,6 +392,7 @@ test("signed-in notification panel loads private updates and changes read state"
   }
   await item.getByRole("button", { name: "Mark as read" }).click();
   await expect(item.getByRole("button", { name: "Mark as unread" })).toBeVisible();
+  const countAfterRead = await page.getByRole("button", { name: /Notifications/ }).getAttribute("aria-label");
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeFocused();
@@ -398,6 +400,8 @@ test("signed-in notification panel loads private updates and changes read state"
   await expect(item.getByRole("button", { name: "Mark as unread" })).toBeVisible();
   await item.getByRole("button", { name: "Mark as unread" }).click();
   await expect(item.getByRole("button", { name: "Mark as read" })).toBeVisible();
+  await expect.poll(() => page.getByRole("button", { name: /Notifications/ }).getAttribute("aria-label"))
+    .not.toBe(countAfterRead);
 });
 
 test("saved systems can be duplicated and deleted from the account", async ({ page }) => {

@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { readAccessToken } from "@/lib/auth/session";
 import { getApiUrl } from "@/lib/config";
-import { getNotifications } from "@/lib/api/history";
+import { getNotifications, getNotificationCount } from "@/lib/api/history";
+
+export async function loadNotificationCount() {
+  const result = await getNotificationCount();
+  return result.ok ? result.data.unread : null;
+}
 
 export async function loadNotificationPanel() {
   const result = await getNotifications();
@@ -35,4 +40,5 @@ export async function updateNotificationRead(id: number, read: boolean) {
 
 export async function setNotificationRead(id: number, read: boolean) {
   if (!await updateNotificationRead(id, read)) redirect("/account/notifications?error=1");
+  revalidatePath("/", "layout");
 }

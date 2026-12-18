@@ -5,6 +5,21 @@ from apps.services.models import CustomerNotification, ServiceRecord
 
 
 class HistoryPrivacyTests(APITestCase):
+    def test_unread_count_is_private_and_tracks_read_state(self):
+        users = get_user_model().objects
+        a = users.create_user(email="a@example.com", password="StrongPass123!")
+        b = users.create_user(email="b@example.com", password="StrongPass123!")
+        notification = CustomerNotification.objects.create(customer=a, message="Update", destination="/account/history")
+        CustomerNotification.objects.create(customer=b, message="Other update", destination="/account/history")
+        url = "/api/v1/me/notifications/count/"
+        self.assertIn(self.client.get(url).status_code, (401, 403))
+        self.client.force_authenticate(a)
+        self.assertEqual(self.client.get(url).json(), {"unread": 1})
+        self.client.patch(f"/api/v1/me/notifications/{notification.pk}/", {"read": True}, format="json")
+        self.assertEqual(self.client.get(url).json(), {"unread": 0})
+        self.client.force_authenticate(b)
+        self.assertEqual(self.client.get(url).json(), {"unread": 1})
+
     def test_notifications_follow_real_changes_and_are_private(self):
         users = get_user_model().objects
         a = users.create_user(email="a@example.com", password="StrongPass123!")
