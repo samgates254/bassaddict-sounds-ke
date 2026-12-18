@@ -6,3 +6,6 @@ class ServicesConfig(AppConfig):
     name = "apps.services"
     label = "services"
     verbose_name = "Services"
+
+    def ready(self):
+        from . import signals  # noqa: F401

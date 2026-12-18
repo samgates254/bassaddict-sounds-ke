@@ -17,6 +17,9 @@ class EnquiryType(models.TextChoices):
 class EnquiryStatus(models.TextChoices):
     NEW = "NEW", "New"
     CONTACTED = "CONTACTED", "Contacted"
+    AWAITING = "AWAITING", "Awaiting confirmation"
+    CONFIRMED = "CONFIRMED", "Confirmed by workshop"
+    IN_PROGRESS = "IN_PROGRESS", "In progress"
     QUOTED = "QUOTED", "Quoted"
     COMPLETED = "COMPLETED", "Completed"
     CANCELLED = "CANCELLED", "Cancelled"

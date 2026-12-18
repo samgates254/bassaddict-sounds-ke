@@ -2,6 +2,7 @@ import { apiGet } from "@/lib/api/client";
 
 export type SystemDraft = {
   name: string;
+  garage_vehicle?: number | null;
   vehicle: {make:string;model:string;year:string;variant:string};
   goal: string;
   budget: string;

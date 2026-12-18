@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { RecentProducts } from "@/components/recent-products";
+import { getProducts } from "@/lib/api/products";
 import { getMe } from "@/lib/api/auth";
 import { getMyEnquiries } from "@/lib/api/enquiries";
 import { getMyPrices } from "@/lib/api/products";
@@ -11,14 +13,14 @@ export const metadata: Metadata = { title: "Account" };
 export default async function AccountPage() {
   const me = await getMe();
   if (!me.ok) return null;
-  const [prices, enquiries] = await Promise.all([getMyPrices(), getMyEnquiries()]);
+  const [prices, enquiries, products] = await Promise.all([getMyPrices(), getMyEnquiries(), getProducts()]);
   const recent = enquiries.ok ? enquiries.data.slice(0, 3) : [];
   const latest = recent[0];
 
   return (
     <div>
       <h1 className="break-words font-display text-5xl font-medium tracking-tight">{displayName(me.data)}</h1>
-      <p className="mt-2 text-mute">Customer account. Shop management stays in Django Admin.</p>
+      <p className="mt-2 text-mute">My Bassaddict · Your automotive audio dashboard.</p>
       <div className="mt-8 grid gap-3 sm:grid-cols-3">
         <Summary label="Special prices" value={prices.ok ? String(prices.data.length) : "—"} />
         <Summary label="Enquiries" value={enquiries.ok ? String(enquiries.data.length) : "—"} />
@@ -36,6 +38,8 @@ export default async function AccountPage() {
         <Link className="btn btn-line" href="/account/enquiries">
           My enquiries
         </Link>
+        <Link className="btn btn-line" href="/account/garage">My Garage</Link>
+        <Link className="btn btn-line" href="/account/favorites">Favorites</Link>
         <Link className="btn btn-line" href="/account/warranties">Warranties</Link>
         <Link className="btn btn-line" href="/account/systems">Saved system</Link>
         <Link className="btn btn-line" href="/account/installations">Installation requests</Link>
@@ -43,6 +47,7 @@ export default async function AccountPage() {
           Profile
         </Link>
       </div>
+      <RecentProducts products={products.ok?products.data:[]}/>
       <h2 className="mt-12 font-display text-3xl font-semibold tracking-tight">Latest enquiry</h2>
       {!latest ? (
         <p className="mt-3 text-mute">You have not sent an enquiry yet.</p>

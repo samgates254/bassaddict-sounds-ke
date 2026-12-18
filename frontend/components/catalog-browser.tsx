@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Search, SlidersHorizontal, X, ArrowUpDown, ChevronDown } from "lucide-react";
 import type { Category, ProductListItem } from "@/lib/api/types";
+import { findSpec } from "@/lib/specifications";
 import { ProductCard } from "@/components/product-card";
 
 const PAGE_SIZE = 12;
@@ -25,6 +26,7 @@ export function CatalogBrowser({
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
   const [selectedBrand, setSelectedBrand] = useState(searchParams.get("brand") || "");
   const [stockStatus, setStockStatus] = useState(searchParams.get("stock_status") || "");
+  const [specFilter,setSpecFilter]=useState(searchParams.get("spec")||"");
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [recent,setRecent]=useState<string[]>([]);
@@ -49,17 +51,18 @@ export function CatalogBrowser({
     if (selectedCategory) params.set("category", selectedCategory);
     if (selectedBrand) params.set("brand", selectedBrand);
     if (stockStatus) params.set("stock_status", stockStatus);
+    if (specFilter) params.set("spec",specFilter);
     if (sortBy && sortBy !== "featured") params.set("sort", sortBy);
 
     const query = params.toString();
     const newUrl = query ? `${pathname}?${query}` : pathname;
     window.history.replaceState(null, "", newUrl);
-  }, [search, selectedCategory, selectedBrand, stockStatus, sortBy, pathname]);
+  }, [search, selectedCategory, selectedBrand, stockStatus, specFilter, sortBy, pathname]);
 
   // Reset pagination when any filter changes
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [search, selectedCategory, selectedBrand, stockStatus, sortBy]);
+  }, [search, selectedCategory, selectedBrand, stockStatus, specFilter, sortBy]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -78,6 +81,8 @@ export function CatalogBrowser({
         return false;
       }
 
+      if(specFilter){const [key,value]=specFilter.split("|");if((key!=="rms"&&key!=="impedance")||findSpec(product.specifications,key)!==value)return false;}
+
       // Text search
       if (search.trim()) {
         const query = search.trim().toLowerCase();
@@ -93,7 +98,7 @@ export function CatalogBrowser({
 
       return true;
     });
-  }, [products, selectedCategory, selectedBrand, stockStatus, search]);
+  }, [products, selectedCategory, selectedBrand, stockStatus, specFilter, search]);
 
   const sortedProducts = useMemo(() => {
     const copy = [...filteredProducts];
@@ -118,7 +123,7 @@ export function CatalogBrowser({
   }, [sortedProducts, visibleCount]);
 
   const hasActiveFilters = Boolean(
-    search.trim() || selectedCategory || selectedBrand || stockStatus || sortBy !== "featured"
+    search.trim() || selectedCategory || selectedBrand || stockStatus || specFilter || sortBy !== "featured"
   );
 
   const clearAllFilters = () => {
@@ -126,6 +131,7 @@ export function CatalogBrowser({
     setSelectedCategory("");
     setSelectedBrand("");
     setStockStatus("");
+    setSpecFilter("");
     setSortBy("featured");
     setVisibleCount(PAGE_SIZE);
     router.replace(pathname);
@@ -215,6 +221,12 @@ export function CatalogBrowser({
             <select aria-label="Filter by availability" value={stockStatus} onChange={e=>setStockStatus(e.target.value)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-3 text-sm text-white">
               <option value="">All availability</option>
               {[["IN_STOCK","In stock"],["LOW_STOCK","Low stock"],["OUT_OF_STOCK","Out of stock"],["ON_ORDER","On order"],["CHECK","Check availability"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}
+            </select>
+          </div>
+          <div className="md:col-span-4 lg:col-span-3">
+            <select aria-label="Filter by verified specification" value={specFilter} onChange={e=>setSpecFilter(e.target.value)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-3 text-sm text-white">
+              <option value="">All specifications</option>
+              {(["rms","impedance"] as const).flatMap(key=>[...new Set(products.map(p=>findSpec(p.specifications,key)).filter(v=>v!=="Unknown"))].sort().map(value=><option key={key+"|"+value} value={key+"|"+value}>{key==="rms"?"RMS":"Impedance"} · {value}</option>))}
             </select>
           </div>
           {/* Sort By Dropdown & Reset */}

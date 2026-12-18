@@ -32,6 +32,11 @@ export default async function GalleryPage() {
   return (
     <div className="pb-8">
       <InstallationGallery projects={projects.ok ? projects.data : []} number={business.whatsapp_number}/>
+      <section className="audio-container audio-section"><p className="audio-kicker">Workshop video</p>
+        <h2>Workshop tuning preview</h2><video className="gallery-video" controls playsInline preload="none" poster="/images/hero/tuning-video-poster.jpg" src="/videos/bassaddict-tuning-preview.mp4"/>
+        <h2>Pioneer radio presentation</h2><video className="gallery-video" controls playsInline preload="none" src="/videos/pioneer-radio-teaser.mp4"/>
+        <h2>DSP tuning presentation</h2><video className="gallery-video" controls playsInline preload="none" poster="/images/hero/tuning-video-poster.jpg" src="/videos/workshop-dsp-tuning-demo.mp4"/>
+      </section>
       <div className="audio-container"><p className="audio-kicker">Equipment photographs</p></div>
       <div className="site grid items-end gap-8 py-16 md:grid-cols-12 md:py-24">
         <div className="md:col-span-7">

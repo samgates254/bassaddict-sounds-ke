@@ -165,3 +165,39 @@ class CustomerProfile(models.Model):
         if vehicle:
             return f"{self.user.email} — {vehicle}"
         return self.user.email
+
+
+class GarageVehicle(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="garage_vehicles")
+    make = models.CharField(max_length=100)
+    model = models.CharField(max_length=100)
+    year = models.PositiveSmallIntegerField()
+    variant = models.CharField(max_length=120, blank=True)
+    head_unit = models.CharField(max_length=200, blank=True)
+    speakers = models.CharField(max_length=200, blank=True)
+    amplifier = models.CharField(max_length=200, blank=True)
+    subwoofer = models.CharField(max_length=200, blank=True)
+    dsp = models.CharField(max_length=200, blank=True)
+    sound_profile = models.CharField(max_length=100, blank=True)
+    photo_url = models.URLField(max_length=500, blank=True)
+    primary = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-primary", "make", "model"]
+        constraints = [models.UniqueConstraint(fields=["customer"], condition=models.Q(primary=True), name="one_primary_garage_vehicle")]
+
+    def __str__(self):
+        return f"{self.make} {self.model} {self.year}"
+
+
+class FavoriteProduct(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favorite_products")
+    product = models.ForeignKey("catalog.Product", on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["customer", "product"], name="unique_customer_favorite")]
+
+    def __str__(self):
+        return f"{self.customer_id}: {self.product_id}"

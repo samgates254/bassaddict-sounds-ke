@@ -22,3 +22,23 @@ urlpatterns += [
     path("me/systems/", MySystemListView.as_view(), name="my-systems"),
     path("me/systems/<int:pk>/", MySystemDetailView.as_view(), name="my-system-detail"),
 ]
+
+from apps.accounts.views import GarageListView, GarageDetailView, FavoriteListView, FavoriteDetailView
+
+urlpatterns += [
+    path("me/garage/", GarageListView.as_view()),
+    path("me/garage/<int:pk>/", GarageDetailView.as_view()),
+    path("me/favorites/", FavoriteListView.as_view()),
+    path("me/favorites/<int:pk>/", FavoriteDetailView.as_view()),
+]
+
+from .views import MyServiceRecordView, MyNotificationView, MyNotificationReadView
+
+urlpatterns += [
+    path("me/service-records/", MyServiceRecordView.as_view()),
+    path("me/notifications/", MyNotificationView.as_view()),
+    path("me/notifications/<int:pk>/", MyNotificationReadView.as_view()),
+]
+
+from .views import EquipmentPackageListView
+urlpatterns += [path("equipment-packages/", EquipmentPackageListView.as_view())]

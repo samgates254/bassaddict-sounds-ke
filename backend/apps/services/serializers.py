@@ -24,22 +24,24 @@ class FitmentSerializer(serializers.ModelSerializer):
 
 
 class InstallationProjectSerializer(serializers.ModelSerializer):
+    services = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
     category_label = serializers.CharField(source="get_category_display", read_only=True)
     equipment = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
 
     class Meta:
         model = InstallationProject
         fields = ("id", "title", "category", "category_label", "description", "vehicle",
-                  "image_url", "before_image_url", "equipment")
+                  "image_url", "before_image_url", "video_url", "services", "equipment")
 
 
 class WarrantySerializer(serializers.ModelSerializer):
+    vehicle_name = serializers.StringRelatedField(source="vehicle", read_only=True)
     product_name = serializers.CharField(source="product.name", read_only=True)
 
     class Meta:
         model = WarrantyRecord
         fields = ("reference", "product_name", "serial_number", "installation_date",
-                  "expiry_date", "terms", "status", "service_history")
+                  "expiry_date", "terms", "status", "service_history", "vehicle_name")
 
 
 from .models import SavedSystem
@@ -69,15 +71,28 @@ class SavedSystemSerializer(serializers.ModelSerializer):
     items = SystemItemSerializer(many=True, max_length=100)
     installation = serializers.ListField(child=serializers.ChoiceField(choices=[
         "Equipment only", "Professional installation", "Custom enclosure",
-        "Sound deadening", "DSP tuning", "Vehicle fitment assessment",
-    ]), max_length=6)
-    goal = serializers.ChoiceField(choices=["Daily Driver", "Deep Bass", "Sound Quality", "High Output", "Balanced System", "Premium Custom Build"])
-    budget = serializers.ChoiceField(choices=["Under KSh 20,000", "KSh 20,000–50,000", "KSh 50,000–100,000", "Above KSh 100,000", "Need Expert Advice"])
+        "Sound deadening", "DSP tuning", "Vehicle fitment assessment", "Head unit integration",
+    ]), max_length=7)
+    goal = serializers.ChoiceField(choices=["Daily Driver", "Deep Bass", "Sound Quality", "High Output", "Balanced System", "Premium Custom Build", "Competition-Oriented Build"])
+    budget = serializers.CharField(max_length=40)
+
+    def validate_budget(self, value):
+        import re
+        ranges = ["Under KSh 20,000", "KSh 20,000–50,000", "KSh 50,000–100,000", "Above KSh 100,000", "Need Expert Advice"]
+        if value not in ranges and not re.fullmatch(r"KSh [1-9][0-9]{0,8}", value):
+            raise serializers.ValidationError("Choose a budget range or valid KSh amount.")
+        return value
 
     class Meta:
         model = SavedSystem
-        fields = ("id", "name", "vehicle", "goal", "budget", "installation", "items", "notes", "updated_at")
+        fields = ("id", "name", "vehicle", "garage_vehicle", "goal", "budget", "installation", "items", "notes", "updated_at")
         read_only_fields = ("id", "updated_at")
+
+    def validate_garage_vehicle(self, value):
+        request = self.context.get("request")
+        if value and (not request or value.customer_id != request.user.id):
+            raise serializers.ValidationError("Vehicle is unavailable.")
+        return value
 
     def validate_items(self, items):
         slugs = [item["slug"] for item in items]
@@ -91,3 +106,33 @@ class SavedSystemSerializer(serializers.ModelSerializer):
         if "Equipment only" in data.get("installation", []) and len(data["installation"]) > 1:
             raise serializers.ValidationError({"installation": "Equipment only cannot be combined with installation."})
         return data
+
+
+from .models import ServiceRecord, CustomerNotification
+
+
+class ServiceRecordSerializer(serializers.ModelSerializer):
+    vehicle_name = serializers.StringRelatedField(source="vehicle", read_only=True)
+
+    class Meta:
+        model = ServiceRecord
+        fields = ("id", "vehicle", "vehicle_name", "performed_on", "services", "equipment", "calibration", "recommendations", "next_inspection")
+        read_only_fields = fields
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomerNotification
+        fields = ("id", "message", "destination", "read", "created_at")
+        read_only_fields = ("id", "message", "destination", "created_at")
+
+
+from .models import EquipmentPackage
+
+
+class EquipmentPackageSerializer(serializers.ModelSerializer):
+    equipment = serializers.SlugRelatedField(many=True, read_only=True, slug_field="slug")
+
+    class Meta:
+        model = EquipmentPackage
+        fields = ("id", "title", "sound_goal", "description", "equipment")

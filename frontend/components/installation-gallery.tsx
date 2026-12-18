@@ -9,6 +9,7 @@ export function InstallationGallery({projects,number}:{projects:InstallationProj
   const [category,setCategory]=useState("");
   const [index,setIndex]=useState<number|null>(null);
   const [before,setBefore]=useState(false);
+  const [split,setSplit]=useState(50);
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLElement|null>(null);
   const visible=projects.filter(p=>!category||p.category===category);
@@ -23,15 +24,21 @@ export function InstallationGallery({projects,number}:{projects:InstallationProj
       <div className="brand-chips"><button aria-pressed={!category} onClick={()=>setCategory("")}>All projects</button>{categories.map(([k,v])=><button key={k} aria-pressed={category===k} onClick={()=>setCategory(k)}>{v}</button>)}</div>
       <div className="gallery-cards">{visible.map((p,i)=><article className="audio-panel" key={p.id}>
         <button className="gallery-image" onClick={e=>{trigger.current=e.currentTarget;setBefore(false);setIndex(i);}}><img src={p.image_url} alt={p.title} loading="lazy"/></button>
-        <p className="audio-kicker">{p.category_label}</p><h2>{p.title}</h2><p className="audio-muted">{p.vehicle}</p><p>{p.description}</p>
-        {p.equipment.length>0&&<p className="audio-muted">Equipment: {p.equipment.join(", ")}</p>}
+        <p className="audio-kicker">{p.category_label}</p><h2>{p.title}</h2><p className="audio-muted">{p.vehicle}</p><p>{p.description}</p><a className="text-action" href={`/gallery/${p.id}`}>Project details</a>
+        {p.services?.map(s=><a className="text-action" href="/services" key={s}>Service details · {s}</a>)}
+        {p.equipment.length>0&&<p className="audio-muted">Equipment: {p.equipment.map((s,i)=><a className="text-action" href={`/products/${s}`} key={s}>{i?", ":""}{s}</a>)}</p>}
         <a className="audio-outline" href={whatsappHref(number,`Hello Bassaddict Sounds KE, I would like a similar installation to ${p.title}. Please confirm options for my vehicle.`)} target="_blank" rel="noopener noreferrer">Request similar installation</a>
       </article>)}</div>
     </>:<div className="audio-panel"><h2>No published projects yet</h2><p>Ask the workshop for recent installation photographs.</p><a className="audio-outline" href={whatsappHref(number,"Hello Bassaddict Sounds KE, could you share recent installation photos?")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></div>}
     <dialog ref={dialog} className="gallery-dialog" onCancel={()=>setIndex(null)} onClose={()=>setIndex(null)} onKeyDown={e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1);}}>
-      {active&&<><button className="dialog-close" onClick={()=>setIndex(null)} aria-label="Close gallery"><X/></button><img src={before&&active.before_image_url?active.before_image_url:active.image_url} alt={active.title}/>
+      {active&&<><button className="dialog-close" onClick={()=>setIndex(null)} aria-label="Close gallery"><X/></button>{active.before_image_url?<div className="image-compare">
+        <img src={active.image_url} alt={active.title+" after"}/>
+        <img src={active.before_image_url} alt={active.title+" before"} style={{clipPath:`inset(0 ${100-split}% 0 0)`}}/>
+        <input type="range" min="0" max="100" value={split} aria-label="Before and after image divider" onChange={e=>setSplit(Number(e.target.value))}/>
+      </div>:<img src={active.image_url} alt={active.title}/>}
+      {active.video_url&&<video controls preload="none" src={active.video_url} className="gallery-video"/>}
         <div className="audio-actions"><button className="audio-outline" onClick={()=>move(-1)} aria-label="Previous"><ChevronLeft/></button><strong>{active.title}</strong><button className="audio-outline" onClick={()=>move(1)} aria-label="Next"><ChevronRight/></button>
-        {active.before_image_url&&<button className="audio-outline" onClick={()=>setBefore(v=>!v)}>{before?"After":"Before"}</button>}</div>
+        </div>
         <div className="gallery-thumbs">{visible.map((p,i)=><button key={p.id} aria-label={p.title} aria-pressed={i===index} onClick={()=>{setIndex(i);setBefore(false);}}><img src={p.image_url} alt=""/></button>)}</div></>}
     </dialog>
   </section>;

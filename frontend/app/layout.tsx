@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { CartDrawer } from "@/components/cart-drawer";
+import { FavoritesProvider } from "@/context/favorites-context";
+import { getFavorites } from "@/lib/api/garage";
 import { CompareProvider } from "@/context/compare-context";
 import { CartProvider } from "@/context/cart-context";
 import { getBusiness } from "@/lib/api/business";
@@ -39,6 +41,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { business } = await getBusiness();
+  const favorites = await getFavorites();
   const whatsappNumber = business.whatsapp_number || CANONICAL_WHATSAPP_NUMBER;
 
   return (
@@ -55,11 +58,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Global Cart Provider */}
         <CartProvider>
           <CompareProvider>
+          <FavoritesProvider initial={favorites.ok?favorites.data:undefined}>
           <Header business={business} />
           <main id="main">{children}</main>
           <Footer business={business} />
           <CartDrawer whatsappNumber={whatsappNumber} />
 
+          </FavoritesProvider>
           </CompareProvider>
         </CartProvider>
       </body>

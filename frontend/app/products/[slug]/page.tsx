@@ -6,6 +6,7 @@ import { ArrowLeft, ShieldCheck, Wrench, MapPin } from "lucide-react";
 import { Button } from "@/components/button";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { ErrorState } from "@/components/error-state";
+import { TrackProduct } from "@/components/recent-products";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchaseActions } from "@/components/product-purchase-actions";
@@ -101,7 +102,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Left: Gallery */}
         <div className="lg:col-span-7">
+          <TrackProduct slug={product.slug}/>
           <ProductGallery images={images} name={product.name} />
+          {product.slug==="misound-pro-650m-midrange"&&<section className="audio-panel"><h2>Product demonstration</h2>
+            <video className="gallery-video" controls playsInline preload="none" src="/videos/misound-pro-650m-demo.mp4"/>
+          </section>}
 
           {/* Value Badges */}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-white/10 pt-6">

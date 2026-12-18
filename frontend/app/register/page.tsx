@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { safeNextPath } from "@/lib/validation";
 import { RegisterForm } from "@/components/auth-forms";
 import { pageMetadata } from "@/lib/seo";
 
@@ -10,7 +11,8 @@ export const metadata = pageMetadata({
   index: false,
 });
 
-export default function RegisterPage() {
+export default async function RegisterPage({searchParams}:{searchParams:Promise<{next?:string}>}) {
+  const next=safeNextPath((await searchParams).next);
   return (
     <div className="site grid items-end gap-14 py-16 md:grid-cols-12 md:py-28">
       <div className="md:col-span-5">
@@ -21,10 +23,10 @@ export default function RegisterPage() {
         </p>
       </div>
       <div className="md:col-span-6 md:col-start-7">
-        <RegisterForm />
+        <RegisterForm nextPath={next}/>
         <p className="mt-8 text-sm text-mute">
           Already registered?{" "}
-          <Link className="text-paper underline decoration-white/30 underline-offset-4" href="/login">
+          <Link className="text-paper underline decoration-white/30 underline-offset-4" href={`/login?next=${encodeURIComponent(next)}`}>
             Sign in
           </Link>
         </p>

@@ -7,6 +7,8 @@ import type { ProductListItem } from "@/lib/api/types";
 import { displayImage } from "@/lib/product-assets";
 import { stockLabel } from "@/lib/format";
 import { useCart } from "@/context/cart-context";
+import { QuickView } from "@/components/quick-view";
+import { FavoriteButton } from "@/components/favorite-button";
 import { CompareButton } from "@/context/compare-context";
 import { whatsappHref, productEnquiryMessage } from "@/lib/whatsapp";
 import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
@@ -30,8 +32,9 @@ export function ProductCard({product, whatsappNumber = CANONICAL_WHATSAPP_NUMBER
       <div className="card-actions">
         <button type="button" className="audio-primary" onClick={()=>addItem({slug:product.slug,name:product.name,brand:product.brand,price:product.public_price,image_url:image?.image_url || null,model_number:product.model_number})}><Plus size={16}/> Add to system</button>
         <CompareButton product={product}/>
+        <FavoriteButton slug={product.slug}/>
       </div>
-      <div className="card-links"><Link href={`/products/${product.slug}`}>Details <ArrowUpRight size={15}/></Link><a href={whatsappHref(whatsappNumber,productEnquiryMessage(product.name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={15}/> Enquire</a></div>
+      <div className="card-links"><QuickView product={product}/><Link href={`/products/${product.slug}`}>Details <ArrowUpRight size={15}/></Link><a href={whatsappHref(whatsappNumber,productEnquiryMessage(product.name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={15}/> Enquire</a></div>
     </div>
   </article>;
 }

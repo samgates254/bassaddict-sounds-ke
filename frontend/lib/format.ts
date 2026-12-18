@@ -18,6 +18,9 @@ const ENQUIRY_TYPE: Record<string, string> = {
 const STATUS: Record<string, string> = {
   NEW: "New",
   CONTACTED: "Contacted",
+  AWAITING: "Awaiting confirmation",
+  CONFIRMED: "Confirmed by workshop",
+  IN_PROGRESS: "In progress",
   QUOTED: "Quoted",
   COMPLETED: "Completed",
   CANCELLED: "Cancelled",

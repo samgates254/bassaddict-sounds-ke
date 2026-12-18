@@ -39,7 +39,7 @@ def ensure_role_groups():
 
     owner_filter = (
         Q(content_type__app_label__in=["catalog", "enquiries", "services"])
-        | Q(content_type__app_label="accounts", content_type__model="customerprofile")
+        | Q(content_type__app_label="accounts", content_type__model__in=["customerprofile", "garagevehicle"])
         | Q(
             content_type__app_label="accounts",
             content_type__model="user",

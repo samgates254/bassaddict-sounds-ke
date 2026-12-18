@@ -7,6 +7,7 @@ const priorities: Record<string, string[]> = {
   "Sound Quality": ["component", "processor", "speaker", "amplifier"],
   "High Output": ["amplifier", "subwoofer", "speaker"],
   "Balanced System": ["speaker", "subwoofer", "amplifier", "head unit"],
+  "Competition-Oriented Build": ["subwoofer", "amplifier", "component", "processor", "enclosure"],
   "Premium Custom Build": ["component", "subwoofer", "processor", "amplifier", "enclosure"],
 };
 const kinds: [string, RegExp][] = [
@@ -27,7 +28,7 @@ export function recommendEquipment(products:ProductListItem[], options:{
   goal:string;budget:string;installation:string[];verifiedSlugs:string[];
 }) {
   const order=priorities[options.goal]||[];
-  const ceiling=options.budget==="Under KSh 20,000"?20000:options.budget==="KSh 20,000–50,000"?50000:options.budget==="KSh 50,000–100,000"?100000:Infinity;
+  const ceiling=options.budget==="Under KSh 20,000"?20000:options.budget==="KSh 20,000–50,000"?50000:options.budget==="KSh 50,000–100,000"?100000:/^KSh [1-9][0-9]{0,8}$/.test(options.budget)?Number(options.budget.slice(4)):Infinity;
   const verified=new Set(options.verifiedSlugs);
   const ranked=products.flatMap(product=>{
     const kind=equipmentKind(product);

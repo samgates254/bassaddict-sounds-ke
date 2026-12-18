@@ -39,3 +39,21 @@ python manage.py test apps
 ```
 
 Public catalog, business and workshop reads bypass the Django anonymous throttle because the storefront shares a server-side address. Login and registration retain scoped throttling. Apply appropriate public traffic limits and caching at the deployment edge.
+
+## Apex Audio expansion
+
+Run Django migrations before deploying the updated frontend. My Garage, favorites,
+service records, notifications and saved system associations are private to the
+authenticated customer. Workshop staff can maintain records and packages in
+Django Admin. Inspection and warranty reminders are created on account visits
+when an owner-entered date is within 30 days.
+
+For password recovery, configure `STOREFRONT_URL` to the public HTTPS storefront
+origin and configure `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and
+`DEFAULT_FROM_EMAIL` for the deployment. The development default writes email
+to the console. Verify real delivery before enabling recovery in production.
+
+The opening reel uses the existing local video assets and falls back to the
+poster for reduced-motion and data-saving clients. Workshop media and fitment
+records require owner authorization and verification before publication.

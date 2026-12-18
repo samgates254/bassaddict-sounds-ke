@@ -176,3 +176,21 @@ class CustomerProfileAdmin(admin.ModelAdmin):
         ),
         ("Notes", {"fields": ("notes",)}),
     )
+
+
+from .models import GarageVehicle, FavoriteProduct
+
+
+@admin.register(GarageVehicle)
+class GarageVehicleAdmin(admin.ModelAdmin):
+    list_display = ("customer", "make", "model", "year", "primary")
+    list_filter = ("primary", "make", "year")
+    search_fields = ("customer__email", "make", "model", "variant")
+    autocomplete_fields = ("customer",)
+
+
+@admin.register(FavoriteProduct)
+class FavoriteProductAdmin(admin.ModelAdmin):
+    list_display = ("customer", "product", "created_at")
+    search_fields = ("customer__email", "product__name")
+    autocomplete_fields = ("customer", "product")

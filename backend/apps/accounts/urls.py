@@ -11,3 +11,12 @@ urlpatterns = [
     path("refresh/", TokenRefreshView.as_view(), name="auth-refresh"),
     path("me/", MeView.as_view(), name="auth-me"),
 ]
+
+from .views import ResetRequestView, ResetConfirmView
+urlpatterns += [
+    path("password-reset/", ResetRequestView.as_view()),
+    path("password-reset/confirm/", ResetConfirmView.as_view()),
+]
+
+from .views import ProfileUpdateView
+urlpatterns += [path("profile/", ProfileUpdateView.as_view())]

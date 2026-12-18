@@ -5,18 +5,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, MessageCircle, ListChecks, UserRound } from "lucide-react";
+import { SearchPalette } from "@/components/search-palette";
 import { useCart } from "@/context/cart-context";
 import type { BusinessSettings } from "@/lib/api/types";
 import { generalEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
 
-const nav=[["/products","Equipment"],["/build","Audio Studio"],["/gallery","Gallery"],["/services","Services"],["/fitment","Fitment Guide"]];
+const nav=[["/products","Equipment"],["/build","Audio Studio"],["/gallery","Gallery"],["/services","Services"],["/fitment","Fitment Guide"],["/tools","Tools"]];
 export function Header({business}:{business:BusinessSettings}) {
   const {itemCount,openCart}=useCart();
   const [menu,setMenu]=useState(false);
   const [search,setSearch]=useState(false);
   const path=usePathname();
   useEffect(()=>{setMenu(false);setSearch(false);},[path]);
-  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if(e.key==="Escape"){setMenu(false);setSearch(false);}};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[]);
+  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setSearch(true);setMenu(false);}if(e.key==="Escape"){setMenu(false);setSearch(false);}};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[]);
   const wa=whatsappHref(business.whatsapp_number,generalEnquiryMessage());
   return <header className="premium-header">
     <div className="utility-line"><div className="audio-container"><span>Ground Floor, New Loitoktok House · Luthuli Avenue, Nairobi</span><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp consultation ↗</a></div></div>
@@ -30,7 +31,7 @@ export function Header({business}:{business:BusinessSettings}) {
         <button className="menu-trigger" aria-label={menu?"Close navigation":"Open navigation"} aria-expanded={menu} onClick={()=>{setMenu(!menu);setSearch(false);}}>{menu?<X size={21}/>:<Menu size={21}/>}</button>
       </div>
     </div>
-    {search&&<form className="header-search audio-container" action="/products"><Search size={19}/><input autoFocus name="search" placeholder="Search brands, models or specifications" aria-label="Search equipment"/><button className="audio-primary">Search</button></form>}
-    {menu&&<nav className="mobile-nav" aria-label="Mobile navigation">{[...nav,["/tools","Audio tools"],["/installation","Request installation"],["/account","Account"]].map(([url,label])=><Link key={url} href={url} onClick={()=>setMenu(false)} aria-current={path.startsWith(url)?"page":undefined}>{label}</Link>)}<a href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> WhatsApp consultation</a></nav>}
+    {search&&<SearchPalette close={()=>setSearch(false)}/> }
+    {menu&&<nav className="mobile-nav" aria-label="Mobile navigation">{[...nav,["/tools","Audio tools"],["/installation","Request installation"],["/learn","Audio guides"],["/favorites","Saved equipment"],["/account","Account"]].map(([url,label])=><Link key={url} href={url} onClick={()=>setMenu(false)} aria-current={path.startsWith(url)?"page":undefined}>{label}</Link>)}<a href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> WhatsApp consultation</a></nav>}
   </header>;
 }

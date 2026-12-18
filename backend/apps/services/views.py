@@ -79,3 +79,60 @@ class MySystemDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return SavedSystem.objects.filter(customer=self.request.user)
+
+
+from .models import ServiceRecord, CustomerNotification
+from .serializers import ServiceRecordSerializer, NotificationSerializer
+
+
+class MyServiceRecordView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = ServiceRecordSerializer
+
+    def get_queryset(self):
+        return ServiceRecord.objects.filter(customer=self.request.user).select_related("vehicle")
+
+
+class MyNotificationView(generics.ListAPIView):
+    def get_queryset(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        today = timezone.localdate()
+        horizon = today + timedelta(days=30)
+        user = self.request.user
+        for record in WarrantyRecord.objects.filter(customer=user, expiry_date__gte=today, expiry_date__lte=horizon):
+            CustomerNotification.objects.get_or_create(event_key=f"warranty:{record.pk}:{record.expiry_date}",
+                defaults={"customer": user, "message": f"Warranty {record.reference} expires on {record.expiry_date}.", "destination": "/account/warranties"})
+        for record in ServiceRecord.objects.filter(customer=user, next_inspection__gte=today, next_inspection__lte=horizon):
+            CustomerNotification.objects.get_or_create(event_key=f"inspection:{record.pk}:{record.next_inspection}",
+                defaults={"customer": user, "message": f"Workshop inspection recommended on {record.next_inspection}.", "destination": "/account/history"})
+        return CustomerNotification.objects.filter(customer=user)
+
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = NotificationSerializer
+
+
+class MyNotificationReadView(generics.UpdateAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = NotificationSerializer
+
+    def get_queryset(self):
+        return CustomerNotification.objects.filter(customer=self.request.user)
+
+    def update(self, request, *args, **kwargs):
+        from rest_framework.response import Response
+        obj = self.get_object()
+        obj.read = True
+        obj.save(update_fields=["read"])
+        return Response(self.get_serializer(obj).data)
+
+
+from .models import EquipmentPackage
+from .serializers import EquipmentPackageSerializer
+
+
+class EquipmentPackageListView(generics.ListAPIView):
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = []
+    serializer_class = EquipmentPackageSerializer
+    queryset = EquipmentPackage.objects.filter(published=True).prefetch_related("equipment")

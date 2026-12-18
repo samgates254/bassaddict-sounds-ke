@@ -90,3 +90,50 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         if isinstance(email, str):
             attrs[self.username_field] = User.objects.normalize_email(email).strip().lower()
         return super().validate(attrs)
+
+
+from .models import GarageVehicle, FavoriteProduct
+from apps.catalog.models import Product
+
+
+class GarageVehicleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GarageVehicle
+        exclude = ("customer",)
+        read_only_fields = ("id",)
+
+    def validate_year(self, year):
+        from django.utils import timezone
+        if not 1900 <= year <= timezone.now().year + 1:
+            raise serializers.ValidationError("Enter a valid vehicle year.")
+        return year
+
+    def create(self, validated_data):
+        from django.db import transaction
+        with transaction.atomic():
+            if validated_data.get("primary"):
+                GarageVehicle.objects.filter(customer=validated_data["customer"], primary=True).update(primary=False)
+            return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        from django.db import transaction
+        with transaction.atomic():
+            if validated_data.get("primary"):
+                GarageVehicle.objects.filter(customer=instance.customer, primary=True).exclude(pk=instance.pk).update(primary=False)
+            return super().update(instance, validated_data)
+
+
+class FavoriteProductSerializer(serializers.ModelSerializer):
+    product = serializers.SlugRelatedField(slug_field="slug", queryset=Product.objects.filter(active=True))
+
+    class Meta:
+        model = FavoriteProduct
+        fields = ("id", "product", "created_at")
+        read_only_fields = ("id", "created_at")
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "phone")
+        extra_kwargs = {name: {"required": False, "allow_blank": True} for name in fields}

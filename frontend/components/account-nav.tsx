@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/account", label: "Overview" },
   { href: "/account/profile", label: "Profile" },
+  { href: "/account/garage", label: "My Garage" },
+  { href: "/account/favorites", label: "Favorites" },
+  { href: "/account/history", label: "Service history" },
+  { href: "/account/notifications", label: "Notifications" },
   { href: "/account/prices", label: "My prices" },
   { href: "/account/enquiries", label: "My enquiries" },
   { href: "/account/installations", label: "Installations" },

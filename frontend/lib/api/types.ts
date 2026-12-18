@@ -88,7 +88,7 @@ export type Enquiry = {
   vehicle: string;
   location: string;
   message: string;
-  status: "NEW" | "CONTACTED" | "QUOTED" | "COMPLETED" | "CANCELLED";
+  status: "NEW" | "CONTACTED" | "AWAITING" | "CONFIRMED" | "IN_PROGRESS" | "QUOTED" | "COMPLETED" | "CANCELLED";
   owner_response: string;
   offered_price: string | null;
   delivery_fee: string | null;

@@ -54,3 +54,34 @@ class WarrantyRecordAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("reference", "serial_number", "customer__email", "product__name")
     autocomplete_fields = ("customer", "product")
+
+
+from .models import ServiceRecord, CustomerNotification
+
+
+@admin.register(ServiceRecord)
+class ServiceRecordAdmin(admin.ModelAdmin):
+    list_display = ("customer", "vehicle", "performed_on", "next_inspection")
+    list_filter = ("performed_on", "next_inspection")
+    search_fields = ("customer__email", "services", "vehicle__make", "vehicle__model")
+    autocomplete_fields = ("customer", "vehicle")
+
+
+@admin.register(CustomerNotification)
+class CustomerNotificationAdmin(admin.ModelAdmin):
+    list_display = ("customer", "message", "read", "created_at")
+    readonly_fields = ("created_at",)
+    search_fields = ("customer__email", "message")
+    autocomplete_fields = ("customer",)
+
+
+from .models import EquipmentPackage
+
+
+@admin.register(EquipmentPackage)
+class EquipmentPackageAdmin(admin.ModelAdmin):
+    list_display = ("title", "sound_goal", "published", "sort_order")
+    list_filter = ("published", "sound_goal")
+    list_editable = ("published", "sort_order")
+    search_fields = ("title", "description", "sound_goal")
+    filter_horizontal = ("equipment",)

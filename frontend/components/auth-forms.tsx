@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/button";
 import { FormField } from "@/components/form-field";
 import { loginAction, registerAction, type AuthState } from "@/lib/auth/actions";
@@ -40,13 +41,7 @@ export function LoginForm({
         />
       </FormField>
       <FormField label="Password" error={state.fieldErrors.password}>
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          aria-invalid={state.fieldErrors.password ? true : undefined}
-        />
+        <PasswordInput name="password" invalid={Boolean(state.fieldErrors.password)}/>
       </FormField>
       <Button type="submit" disabled={pending}>
         {pending ? "Signing in" : "Sign in"}
@@ -55,11 +50,12 @@ export function LoginForm({
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({nextPath="/account"}:{nextPath?:string}) {
   const [state, action, pending] = useActionState(registerAction, initial);
 
   return (
     <form action={action} className="glass-panel grid gap-5 p-6 sm:p-9" noValidate>
+      <input type="hidden" name="next" value={nextPath}/>
       {state.error ? (
         <p className="text-sm text-ember" role="alert">
           {state.error}
@@ -91,22 +87,10 @@ export function RegisterForm() {
         />
       </FormField>
       <FormField label="Password" error={state.fieldErrors.password}>
-        <input
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          aria-invalid={state.fieldErrors.password ? true : undefined}
-        />
+        <PasswordInput name="password" autoComplete="new-password" invalid={Boolean(state.fieldErrors.password)} guide/>
       </FormField>
       <FormField label="Confirm password" error={state.fieldErrors.password_confirm}>
-        <input
-          name="password_confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          aria-invalid={state.fieldErrors.password_confirm ? true : undefined}
-        />
+        <PasswordInput name="password_confirm" autoComplete="new-password" invalid={Boolean(state.fieldErrors.password_confirm)}/>
       </FormField>
       <p className="text-sm text-mute">
         This creates a customer account. Owner and developer access is not available here.

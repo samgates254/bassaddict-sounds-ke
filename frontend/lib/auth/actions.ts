@@ -75,7 +75,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     };
   }
 
-  redirect("/login?registered=1");
+  const next=safeNextPath(String(formData.get("next")||"/account"));
+  redirect("/login?registered=1&next="+encodeURIComponent(next));
 }
 
 export async function logoutAction() {

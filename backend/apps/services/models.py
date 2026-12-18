@@ -38,6 +38,8 @@ class InstallationProject(models.Model):
     vehicle = models.CharField(max_length=150, blank=True, help_text="Omit identifying details.")
     equipment = models.ManyToManyField("catalog.Product", blank=True)
     image_url = models.URLField(max_length=500)
+    video_url = models.URLField(max_length=500, blank=True, help_text="Authorized workshop video URL.")
+    services = models.ManyToManyField("Service", blank=True)
     before_image_url = models.URLField(max_length=500, blank=True)
     image_permission_confirmed = models.BooleanField(default=False, help_text="Confirm permission to publish and remove plates and personal details.")
     published = models.BooleanField(default=False)
@@ -87,6 +89,7 @@ class FitmentRecord(models.Model):
 
 
 class WarrantyRecord(models.Model):
+    vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)
     class Status(models.TextChoices):
         ACTIVE = "ACTIVE", "Active"
         CLAIM = "CLAIM", "Under review"
@@ -110,11 +113,14 @@ class WarrantyRecord(models.Model):
 
     def clean(self):
         from django.core.exceptions import ValidationError
+        if self.vehicle_id and self.customer_id != self.vehicle.customer_id:
+            raise ValidationError({"vehicle": "Vehicle must belong to this customer."})
         if self.installation_date and self.expiry_date and self.expiry_date < self.installation_date:
             raise ValidationError({"expiry_date": "Expiry must be on or after installation."})
 
 
 class SavedSystem(models.Model):
+    garage_vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_systems")
     name = models.CharField(max_length=100)
     vehicle = models.JSONField(default=dict)
@@ -130,3 +136,54 @@ class SavedSystem(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ServiceRecord(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="service_records")
+    vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)
+    performed_on = models.DateField()
+    services = models.TextField()
+    equipment = models.TextField(blank=True)
+    calibration = models.TextField(blank=True)
+    recommendations = models.TextField(blank=True)
+    next_inspection = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-performed_on"]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.vehicle_id and self.customer_id != self.vehicle.customer_id:
+            raise ValidationError({"vehicle": "Vehicle must belong to this customer."})
+        if self.next_inspection and self.performed_on and self.next_inspection < self.performed_on:
+            raise ValidationError({"next_inspection": "Inspection must follow the service date."})
+
+    def __str__(self):
+        return f"Service on {self.performed_on}"
+
+
+class CustomerNotification(models.Model):
+    event_key = models.CharField(max_length=200, unique=True, null=True, blank=True)
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
+    message = models.CharField(max_length=300)
+    destination = models.CharField(max_length=200)
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class EquipmentPackage(models.Model):
+    title = models.CharField(max_length=160)
+    sound_goal = models.CharField(max_length=100)
+    description = models.TextField()
+    equipment = models.ManyToManyField("catalog.Product", blank=True)
+    published = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "title"]
+
+    def __str__(self):
+        return self.title
