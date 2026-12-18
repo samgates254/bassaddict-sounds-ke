@@ -8,6 +8,7 @@ import { useCart } from "@/context/cart-context";
 import { whatsappHref, productEnquiryMessage } from "@/lib/whatsapp";
 import type { ProductDetail } from "@/lib/api/types";
 
+import { CompareButton } from "@/context/compare-context";
 import { displayImage } from "@/lib/product-assets";
 
 export function ProductPurchaseActions({
@@ -90,6 +91,7 @@ export function ProductPurchaseActions({
         </button>
       </div>
 
+      <CompareButton product={product}/>
       {/* WhatsApp Enquiry Action */}
       <div className="flex flex-col sm:flex-row gap-3 pt-1">
         <a

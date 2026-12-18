@@ -305,7 +305,7 @@ function validateSitemapXmlStructure(xml: string): string[] {
 
 test("sitemap generates valid entries and XML for all public pages and 82 products", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 89, "Expected 7 core public pages + 82 product detail pages = 89 URLs");
+  assert.equal(entries.length, 92, "Expected 10 public pages and 82 product detail pages");
 
   for (const entry of entries) {
     assert.ok(entry.url && typeof entry.url === "string" && entry.url.trim().length > 0);
@@ -314,7 +314,7 @@ test("sitemap generates valid entries and XML for all public pages and 82 produc
 
   const xml = serializeSitemapXml(entries);
   const locs = validateSitemapXmlStructure(xml);
-  assert.equal(locs.length, 89);
+  assert.equal(locs.length, entries.length);
 
   // Confirm required public pages are present
   const requiredUrls = [
@@ -341,7 +341,7 @@ test("sitemap generates valid entries and XML for all public pages and 82 produc
   if (fs.existsSync(builtSitemapPath)) {
     const builtXml = fs.readFileSync(builtSitemapPath, "utf8");
     const builtLocs = validateSitemapXmlStructure(builtXml);
-    assert.equal(builtLocs.length, 74);
+    assert.equal(builtLocs.length, entries.length);
   }
 });
 
@@ -371,8 +371,8 @@ test("sitemap filters out empty slugs, invalid records, duplicates, and disallow
   ];
 
   const entries = buildSitemapEntries(mixedRecords);
-  // 7 static pages + 1 valid unique product = 8
-  assert.equal(entries.length, 8);
+  // 10 static pages and one valid unique product.
+  assert.equal(entries.length, 11);
   const urls = entries.map((e) => e.url);
   assert.ok(urls.includes("https://bassaddict.co.ke/products/pioneer-ts-6900pro"));
 });

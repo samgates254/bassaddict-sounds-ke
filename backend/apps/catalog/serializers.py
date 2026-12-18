@@ -20,7 +20,7 @@ class CategoryBriefSerializer(serializers.ModelSerializer):
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ("image_url", "alt_text", "is_primary", "sort_order")
+        fields = ("image_url", "kind", "alt_text", "is_primary", "sort_order")
 
 
 class ProductListSerializer(serializers.ModelSerializer):
@@ -41,6 +41,8 @@ class ProductListSerializer(serializers.ModelSerializer):
             "stock_status",
             "featured",
             "primary_image",
+            "specifications",
+            "warranty_summary",
         )
 
     def get_primary_image(self, product):
@@ -66,6 +68,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "category",
             "description",
             "specifications",
+            "warranty_summary",
             "public_price",
             "price_type",
             "stock_status",

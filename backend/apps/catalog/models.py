@@ -52,6 +52,9 @@ class Product(models.Model):
         related_name="products",
     )
     description = models.TextField(blank=True)
+    warranty_summary = models.TextField(
+        blank=True, help_text="Public warranty information confirmed by the workshop. Leave blank if unknown."
+    )
     specifications = models.JSONField(
         default=dict,
         blank=True,
@@ -122,6 +125,11 @@ class ProductImage(models.Model):
         max_length=500,
         help_text="Direct image URL. No upload processing in this phase.",
     )
+    class Kind(models.TextChoices):
+        PHOTO = "PHOTO", "Product photograph"
+        DIAGRAM = "DIAGRAM", "Verified wiring diagram"
+
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.PHOTO)
     alt_text = models.CharField(max_length=200, blank=True)
     is_primary = models.BooleanField(
         "primary",

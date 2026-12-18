@@ -27,6 +27,9 @@ export function CatalogBrowser({
   const [stockStatus, setStockStatus] = useState(searchParams.get("stock_status") || "");
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [recent,setRecent]=useState<string[]>([]);
+  useEffect(()=>{try{const values=JSON.parse(localStorage.getItem("bassaddict_recent_search")||"[]");if(Array.isArray(values))setRecent(values.filter(v=>typeof v==="string").slice(0,5));}catch{}},[]);
+  function rememberSearch(){const q=search.trim();if(!q)return;const next=[q,...recent.filter(v=>v!==q)].slice(0,5);setRecent(next);try{localStorage.setItem("bassaddict_recent_search",JSON.stringify(next));}catch{}}
 
   // Dynamic brands list from available products
   const availableBrands = useMemo(() => {
@@ -82,7 +85,7 @@ export function CatalogBrowser({
         const matchesBrand = (product.brand || "").toLowerCase().includes(query);
         const matchesModel = (product.model_number || "").toLowerCase().includes(query);
         const matchesCategory = product.category.name.toLowerCase().includes(query);
-        const matchesSlug = product.slug.toLowerCase().includes(query);
+        const matchesSlug = product.slug.toLowerCase().includes(query) || JSON.stringify(product.specifications || {}).toLowerCase().includes(query);
         if (!matchesName && !matchesBrand && !matchesModel && !matchesCategory && !matchesSlug) {
           return false;
         }
@@ -145,12 +148,16 @@ export function CatalogBrowser({
             />
             <input
               type="text"
+              list="catalog-search-suggestions"
+              onBlur={rememberSearch}
+              onKeyDown={e=>{if(e.key==="Enter")rememberSearch();}}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search equipment, Pioneer, Kenwood, 1500W..."
               className="w-full !pl-11 !pr-10 !py-2.5 text-sm rounded-xl border border-white/10 bg-black/60 text-white placeholder-stone-400 focus:border-[#A8FF00] focus:ring-1 focus:ring-[#A8FF00]"
               aria-label="Search equipment catalog"
             />
+            <datalist id="catalog-search-suggestions">{[...new Set([...recent,...availableBrands,...categories.map(c=>c.name)])].map(v=><option key={v} value={v}/>)}</datalist>
             {search && (
               <button
                 type="button"
@@ -204,6 +211,12 @@ export function CatalogBrowser({
             </select>
           </div>
 
+          <div className="md:col-span-4 lg:col-span-3">
+            <select aria-label="Filter by availability" value={stockStatus} onChange={e=>setStockStatus(e.target.value)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-3 text-sm text-white">
+              <option value="">All availability</option>
+              {[["IN_STOCK","In stock"],["LOW_STOCK","Low stock"],["OUT_OF_STOCK","Out of stock"],["ON_ORDER","On order"],["CHECK","Check availability"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}
+            </select>
+          </div>
           {/* Sort By Dropdown & Reset */}
           <div className="md:col-span-4 lg:col-span-3 flex items-center gap-2">
             <select

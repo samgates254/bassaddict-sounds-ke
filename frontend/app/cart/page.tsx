@@ -3,6 +3,7 @@
 import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 
 import Link from "next/link";
+import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
 import { cartEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
@@ -18,6 +19,8 @@ export default function CartPage() {
     itemCount,
     totalPrice,
     hasUnpricedItems,
+    notes,
+    setNotes,
   } = useCart();
 
   const [origin, setOrigin] = useState("");
@@ -29,7 +32,7 @@ export default function CartPage() {
 
   const whatsappNumber = CANONICAL_WHATSAPP_NUMBER;
   const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, whatsappOrderMessage);
+  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, notes].filter(Boolean).join("\n\n"));
 
   return (
     <div className="site py-12 sm:py-20">
@@ -39,12 +42,12 @@ export default function CartPage() {
         <span>/</span>
         <Link href="/products" className="hover:text-white">Showroom</Link>
         <span>/</span>
-        <span className="text-[#A8FF00]">Equipment Cart</span>
+        <span className="text-[#A8FF00]">Quote brief</span>
       </nav>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label">Order &amp; Quote Staging</p>
+          <p className="label">Workshop quotation</p>
           <h1 className="poster mt-2 font-display text-5xl sm:text-7xl">Equipment Quotation List</h1>
         </div>
         {items.length > 0 && (
@@ -58,13 +61,15 @@ export default function CartPage() {
         )}
       </div>
 
-      {items.length === 0 ? (
+      <QuoteTools/>
+      <label className="audio-label">Vehicle, goals and quote notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)}/></label>
+      {items.length === 0 && !notes ? (
         <div className="glass-panel mt-12 flex flex-col items-center justify-center p-12 text-center sm:p-20">
           <span className="grid size-20 place-items-center rounded-full border border-[#A8FF00]/25 bg-black/40 text-[#A8FF00] shadow-[0_0_30px_rgba(168,255,0,0.15)]">
             <ShoppingBag className="size-9" aria-hidden="true" />
           </span>
           <h2 className="mt-6 font-display text-2xl font-semibold text-white sm:text-3xl">
-            Your shopping cart is empty
+            Your quote brief is empty
           </h2>
           <p className="mt-3 max-w-md text-base text-stone-400">
             Browse our catalogue of high-efficiency speakers, deep bass subwoofers, and high-power amplifiers.
@@ -161,7 +166,7 @@ export default function CartPage() {
             <div className="mt-6 flex items-center justify-between">
               <Link href="/products" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-stone-400 hover:text-white">
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
-                Continue Shopping
+                Explore equipment
               </Link>
             </div>
           </div>
@@ -201,10 +206,10 @@ export default function CartPage() {
               <div className="mt-6 rounded-xl border border-white/10 bg-[#0f140f] p-4 text-xs leading-relaxed text-stone-300">
                 <div className="flex items-center gap-2 font-semibold text-white">
                   <MapPin className="size-4 text-[#A8FF00]" aria-hidden="true" />
-                  Showroom Checkout Protocol
+                  Workshop quotation
                 </div>
                 <p className="mt-2 text-stone-400">
-                  Bassaddict Sounds KE finalizes equipment reservations, custom fitting appointments, and in-person payments at our Luthuli Avenue showroom.
+                  The workshop confirms equipment availability, pricing and installation arrangements on WhatsApp.
                 </p>
               </div>
 

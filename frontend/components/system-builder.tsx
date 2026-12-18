@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { saveSystemAction } from "@/lib/systems/actions";
+import type { SavedSystemRecord } from "@/lib/api/systems";
+import { findSpec } from "@/lib/specifications";
+import { recommendEquipment } from "@/lib/recommendations";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ClipboardCopy, MessageCircle, RotateCcw, Save } from "lucide-react";
+import { useCart, type CartItem } from "@/context/cart-context";
+import { CompareButton } from "@/context/compare-context";
+import type { ProductListItem } from "@/lib/api/types";
+import type { Fitment } from "@/lib/api/workshop";
+import { stockLabel } from "@/lib/format";
+import { whatsappHref } from "@/lib/whatsapp";
+
+const goals = ["Daily Driver","Deep Bass","Sound Quality","High Output","Balanced System","Premium Custom Build"];
+const budgets = ["Under KSh 20,000","KSh 20,000–50,000","KSh 50,000–100,000","Above KSh 100,000","Need Expert Advice"];
+const installs = ["Equipment only","Professional installation","Custom enclosure","Sound deadening","DSP tuning","Vehicle fitment assessment"];
+const stages = ["Vehicle","Sound & budget","Equipment","Installation","Review"];
+const key = "bassaddict_system_v2";
+
+export function SystemBuilder({products,whatsappNumber,initialGoal="",fitments=[],restoreOnLoad=false,signedIn=false,initialSystem,systemUnavailable=false}:{products:ProductListItem[];whatsappNumber:string;initialGoal?:string;fitments?:Fitment[];restoreOnLoad?:boolean;signedIn?:boolean;initialSystem?:SavedSystemRecord;systemUnavailable?:boolean}) {
+  const cart=useCart();
+  const [step,setStep]=useState(0);
+  const [vehicle,setVehicle]=useState({make:"",model:"",year:"",variant:""});
+  const [goal,setGoal]=useState(goals.includes(initialGoal)?initialGoal:goals[0]);
+  const [budget,setBudget]=useState(budgets[4]);
+  const [installation,setInstallation]=useState<string[]>([installs[1]]);
+  const [notes,setNotes]=useState("");
+  const [search,setSearch]=useState("");
+  const [category,setCategory]=useState("");
+  const [notice,setNotice]=useState(systemUnavailable?"This saved system could not be opened.":"");
+  const [systemName,setSystemName]=useState(initialSystem?.name||"My audio system");
+  const [systemId,setSystemId]=useState<number|undefined>(initialSystem?.id);
+  const [saving,setSaving]=useState(false);
+  const [replace,setReplace]=useState<string|null>(null);
+  const [summaryOpen,setSummaryOpen]=useState(false);
+
+  const vehicleOptions={
+    make: [...new Set(fitments.map(f=>f.make))],
+    model: [...new Set(fitments.filter(f=>!vehicle.make||f.make.toLowerCase()===vehicle.make.trim().toLowerCase()).map(f=>f.model))],
+    year: [...new Set(fitments.filter(f=>(!vehicle.make||f.make.toLowerCase()===vehicle.make.trim().toLowerCase())&&(!vehicle.model||f.model.toLowerCase()===vehicle.model.trim().toLowerCase())).map(f=>String(f.year)))],
+    variant: [...new Set(fitments.filter(f=>(!vehicle.make||f.make.toLowerCase()===vehicle.make.trim().toLowerCase())&&(!vehicle.model||f.model.toLowerCase()===vehicle.model.trim().toLowerCase())&&(!vehicle.year||String(f.year)===vehicle.year)).map(f=>f.variant).filter(Boolean))],
+  };
+  const categories=[...new Set(products.map(p=>p.category.name))].sort();
+  const matches=products.filter(p=>(!category||p.category.name===category)&&[p.name,p.brand,p.model_number,p.category.name,JSON.stringify(p.specifications||{})].join(" ").toLowerCase().includes(search.toLowerCase()));
+  const matchedFitments=fitments.filter(f=>vehicle.make && vehicle.model && vehicle.year && f.make.toLowerCase()===vehicle.make.trim().toLowerCase() && f.model.toLowerCase()===vehicle.model.trim().toLowerCase() && String(f.year)===vehicle.year && (!f.variant || f.variant.toLowerCase()===vehicle.variant.trim().toLowerCase()));
+  const suggested=recommendEquipment(products,{goal,budget,installation,verifiedSlugs:matchedFitments.flatMap(f=>f.equipment)}).slice(0,4);
+  useEffect(()=>{
+    if(initialSystem){
+      setVehicle(initialSystem.vehicle);setGoal(initialSystem.goal);setBudget(initialSystem.budget);
+      setInstallation(initialSystem.installation);setNotes(initialSystem.notes);
+      const restored=initialSystem.items.flatMap(i=>{
+        const p=products.find(p=>p.slug===i.slug);
+        return p?[{slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number,quantity:i.quantity}]:[];
+      });
+      cart.replaceItems(restored);cart.setNotes("");
+      setNotice(restored.length===initialSystem.items.length?"Saved system restored.":"Some saved equipment is no longer in the catalog.");
+    } else if(restoreOnLoad&&!signedIn)restore();
+    // Restore only when entering the builder.
+  },[]);
+  async function saveAccount(){
+    setSaving(true);
+    const result=await saveSystemAction({name:systemName.trim()||"My audio system",vehicle,goal,budget,installation,
+      items:cart.items.map(i=>({slug:i.slug,quantity:i.quantity})),notes:[notes,cart.notes].filter(Boolean).join("\n").slice(0,5000)},systemId);
+    if(result.ok&&result.record){setSystemId(result.record.id);setNotice("System saved to your account.");}
+    else setNotice(result.error||"Unable to save.");
+    setSaving(false);
+  }
+  function replaceItem(p:ProductListItem){
+    if(!replace)return;
+    const old=cart.items.find(i=>i.slug===replace);
+    if(old){cart.removeItem(old.slug);cart.addItem({slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number},old.quantity,false);}
+    setReplace(null);setNotice("Equipment replaced.");
+  }
+  function add(p:ProductListItem) {cart.addItem({slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number},1,false);setNotice(`${p.name} added to your system.`);}
+  function save() {try {localStorage.setItem(key,JSON.stringify({vehicle,goal,budget,installation,notes,items:cart.items,quoteNotes:cart.notes}));setNotice("System saved on this device.");}catch{setNotice("Unable to save on this device.");}}
+  function restore() {try {
+    const data=JSON.parse(localStorage.getItem(key)||"null");
+    if(!data || !data.vehicle || !goals.includes(data.goal)||!budgets.includes(data.budget)||!Array.isArray(data.items)||!Array.isArray(data.installation)) throw new Error();
+    setVehicle({make:String(data.vehicle.make||"").slice(0,100),model:String(data.vehicle.model||"").slice(0,100),year:String(data.vehicle.year||"").slice(0,4),variant:String(data.vehicle.variant||"").slice(0,100)});
+    setGoal(data.goal);setBudget(data.budget);setInstallation(data.installation.filter((x:string)=>installs.includes(x)));setNotes(String(data.notes||"").slice(0,1500));
+    cart.replaceItems(data.items as CartItem[]);cart.setNotes(String(data.quoteNotes||"").slice(0,5000));setNotice("System restored. Confirm current availability with the workshop.");setStep(0);
+  }catch{setNotice("No valid saved system found on this device.");}}
+  function clear(){setSystemId(undefined);setSystemName("My audio system");setReplace(null);setVehicle({make:"",model:"",year:"",variant:""});setGoal(goals[0]);setBudget(budgets[4]);setInstallation([installs[1]]);setNotes("");cart.clearCart();setStep(0);setNotice("System cleared.");}
+  const brief=[ "Hello Bassaddict Sounds KE, please quote my audio system.",
+    `Vehicle: ${[vehicle.make,vehicle.model,vehicle.year,vehicle.variant].filter(Boolean).join(" ")||"Workshop assessment"}`,
+    `Sound goal: ${goal}`,`Budget: ${budget}`,`Installation: ${installation.join(", ")||"To discuss"}`,
+    "Equipment:",...cart.items.map(i=>`${i.quantity} × ${i.name}${i.model_number ? ` [${i.model_number}]`:""}`),
+    cart.items.length?"":"Please recommend equipment.", notes ? `Notes: ${notes}`:"", cart.notes,
+    "Please confirm fitment, availability and final pricing."].filter(Boolean).join("\n");
+  async function copy(){try{await navigator.clipboard.writeText(brief);setNotice("Quotation brief copied.");}catch{setNotice("Copy unavailable. Select the review text to copy it.");}}
+  function toggleInstall(s:string){setInstallation(old=>s==="Equipment only" ? (old.includes(s)?[]:[s]) : old.includes(s)?old.filter(x=>x!==s):[...old.filter(x=>x!=="Equipment only"),s]);}
+  return <div className="audio-container audio-section builder">
+    <p className="audio-kicker">Bassaddict Audio Studio</p><h1 className="audio-title">Build your sound system</h1>
+    <p className="audio-muted">Plan your vehicle setup and prepare a workshop quotation brief.</p>
+    <nav className="builder-steps" aria-label="System builder steps">{stages.map((s,i)=><button key={s} type="button" aria-current={step===i?"step":undefined} onClick={()=>setStep(i)}><span>{String(i+1).padStart(2,"0")}</span>{s}</button>)}</nav>
+    <div className="builder-layout"><section className="audio-panel">
+      <p className="audio-kicker">Step {step+1} of {stages.length}</p><h2>{stages[step]}</h2>
+      {step===0 && <><p className="audio-muted">Enter your exact vehicle details for a fitment review.</p><div className="audio-fields">{(["make","model","year","variant"] as const).map(f=><label key={f}>{f[0].toUpperCase()+f.slice(1)}{f==="variant"?" (optional)":""}<input list={vehicleOptions[f].length?"vehicle-"+f:undefined} value={vehicle[f]} maxLength={f==="year"?4:100} inputMode={f==="year"?"numeric":undefined} onChange={e=>setVehicle(v=>({...v,[f]:f==="year"?e.target.value.replace(/\D/g,"").slice(0,4):e.target.value}))} placeholder={{make:"Toyota",model:"Axio",year:"2016",variant:"Trim or body style"}[f]}/><datalist id={"vehicle-"+f}>{vehicleOptions[f].map(v=><option key={v} value={v}/>)}</datalist></label>)}</div>
+        <Link className="text-action" href="/fitment">Check verified fitment <ArrowRight size={16}/></Link></>}
+      {step===1 && <><div className="choice-grid">{goals.map(g=><button type="button" aria-pressed={goal===g} key={g} onClick={()=>setGoal(g)}>{g}</button>)}</div><h3>Equipment budget</h3><div className="choice-grid">{budgets.map(b=><button type="button" aria-pressed={budget===b} key={b} onClick={()=>setBudget(b)}>{b}</button>)}</div></>}
+      {step===2 && <><div className="audio-fields"><label>Search equipment<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Brand, model or specification"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label></div>
+        {!search&&!category&&suggested.length>0&&<div className="suggestion-note"><strong>Suggested equipment for {goal}</strong><p>Individual items are screened against known prices. The workshop confirms the complete system and final quote.</p><div className="suggestion-grid">{suggested.map(({product:p,reasons})=><article key={p.slug}>
+          {p.primary_image&&<img src={p.primary_image.image_url} alt="" loading="lazy"/>}<div><strong>{p.name}</strong><ul>{reasons.map(r=><li key={r}>{r}</li>)}</ul></div>
+          <button className="audio-outline" onClick={()=>add(p)}>Add suggestion</button>
+        </article>)}</div></div>}
+        {goal==="Premium Custom Build"&&<p className="audio-muted">Custom builds need workshop design. Include enclosure and installation preferences in your brief.</p>}
+        {replace&&<div className="suggestion-note">Choose a replacement for {cart.items.find(i=>i.slug===replace)?.name}.<button className="audio-outline" onClick={()=>setReplace(null)}>Cancel replacement</button></div>}
+        <div className="builder-products">{matches.length?matches.map(p=><article key={p.slug}>
+          {p.primary_image?<img src={p.primary_image.image_url} alt="" loading="lazy"/>:<span className="image-placeholder">Audio</span>}
+          <div><Link href={`/products/${p.slug}`}>{p.name}</Link><small>{p.brand} · {stockLabel(p.stock_status)}</small></div>
+          <div className="builder-product-actions"><button className="audio-primary" onClick={()=>replace?replaceItem(p):add(p)}>{replace?"Replace":"Add"}</button><CompareButton product={p}/></div>
+        </article>):<p>No matches. Clear your search or ask the workshop.</p>}</div></>}
+      {step===3 && <><div className="choice-grid">{installs.map(s=><button key={s} aria-pressed={installation.includes(s)} onClick={()=>toggleInstall(s)}>{s}</button>)}</div><label className="audio-label">Additional notes<textarea value={notes} onChange={e=>setNotes(e.target.value)} maxLength={1500} placeholder="Space constraints, existing equipment or other requests"/></label></>}
+      {step===4 && <><p className="audio-muted">Review and edit your brief before opening WhatsApp.</p><label className="audio-label">Quotation notes<textarea value={notes} maxLength={1500} onChange={e=>setNotes(e.target.value)} placeholder="Add or edit notes for the workshop"/></label>
+        <textarea className="brief-preview" aria-label="Quotation brief preview" readOnly value={brief}/>
+        <div className="audio-actions"><button className="audio-outline" onClick={copy}><ClipboardCopy size={17}/> Copy brief</button><a className="audio-primary" href={whatsappHref(whatsappNumber,brief)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> Request WhatsApp quote</a></div></>}
+      <div className="step-actions"><button className="audio-outline" disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={17}/> Back</button>{step<4&&<button className="audio-primary" onClick={()=>{if(step===0&&vehicle.year&&(!/^\d{4}$/.test(vehicle.year)||Number(vehicle.year)<1900||Number(vehicle.year)>new Date().getFullYear()+1)){setNotice("Enter a valid vehicle year.");return;}setNotice("");setStep(s=>s+1);}}>Continue <ArrowRight size={17}/></button>}</div>
+    </section>
+    <aside className="audio-panel builder-summary"><p className="audio-kicker">Live summary</p><h2>Your system</h2>
+      <button className="audio-outline mobile-summary-toggle" aria-expanded={summaryOpen} onClick={()=>setSummaryOpen(!summaryOpen)}>{summaryOpen?"Hide summary":`Show summary · ${cart.itemCount} items`}</button>
+      <div className={`summary-content ${summaryOpen?"is-open":""}`}>
+      <dl>{[["Vehicle",Object.values(vehicle).filter(Boolean).join(" ")||"To confirm"],["Sound goal",goal],["Budget",budget],["Installation",installation.join(", ")||"To discuss"]].map(([label,value])=><div key={label}><dt>{label} <button className="summary-edit" onClick={()=>setStep(label==="Vehicle"?0:label==="Installation"?3:1)}>Edit</button></dt><dd>{value}</dd></div>)}</dl>
+      {cart.items.length ? <ul>{cart.items.map(i=>{
+        const product=products.find(p=>p.slug===i.slug);
+        const rms=findSpec(product?.specifications,"rms"), impedance=findSpec(product?.specifications,"impedance");
+        const verified=matchedFitments.some(f=>f.equipment.includes(i.slug));
+        return <li className="summary-product" key={i.slug}>
+          {i.image_url?<img src={i.image_url} alt="" loading="lazy"/>:<span className="image-placeholder">Audio</span>}
+          <div><Link href={`/products/${i.slug}`}>{i.name}</Link>
+            <small>RMS: {rms} · Impedance: {impedance}</small>
+            <small>{verified?"Verified vehicle record":"Fitment and amplifier matching need review"}</small>
+            <div className="summary-item-actions"><button onClick={()=>cart.updateQuantity(i.slug,i.quantity-1)} aria-label={`Decrease ${i.name}`}>−</button> {i.quantity} <button onClick={()=>cart.updateQuantity(i.slug,i.quantity+1)} aria-label={`Increase ${i.name}`}>+</button>
+            <button onClick={()=>{setReplace(i.slug);setStep(2);}}>Replace</button><button onClick={()=>cart.removeItem(i.slug)}>Remove</button></div>
+          </div>
+        </li>;
+      })}</ul>:<p className="audio-muted">No equipment selected.</p>}
+      </div>
+      <p className="audio-muted">Fitment and final pricing require workshop confirmation.</p>
+      <div className="audio-actions"><Link className="text-action" href="/tools">RMS &amp; impedance matcher <ArrowRight size={16}/></Link><Link className="text-action" href="/installation">Request installation <ArrowRight size={16}/></Link></div>
+      {signedIn ? <><label className="audio-label">System name<input value={systemName} maxLength={100} onChange={e=>setSystemName(e.target.value)}/></label>
+        <div className="audio-actions"><button className="audio-outline" disabled={saving} onClick={saveAccount}><Save size={16}/> {saving?"Saving…":"Save to account"}</button><Link className="audio-outline" href="/account/systems">Saved systems</Link><button className="audio-outline" onClick={clear}>Clear</button></div></> :
+        <div className="audio-actions"><button className="audio-outline" onClick={save}><Save size={16}/> Save on device</button><button className="audio-outline" onClick={restore}><RotateCcw size={16}/> Restore</button><button className="audio-outline" onClick={clear}>Clear</button><Link className="text-action" href="/login?next=/build">Sign in to save to account</Link></div>}
+      <p role="status" className="audio-muted">{notice}</p>
+    </aside></div>
+  </div>;
+}

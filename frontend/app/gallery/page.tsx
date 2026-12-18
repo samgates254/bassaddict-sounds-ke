@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { InstallationGallery } from "@/components/installation-gallery";
+import { getInstallations } from "@/lib/api/workshop";
 
 import { EmptyState } from "@/components/empty-state";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -25,10 +27,12 @@ export const metadata = pageMetadata({
 });
 
 export default async function GalleryPage() {
-  const { business } = await getBusiness();
+  const [{ business }, projects] = await Promise.all([getBusiness(), getInstallations()]);
 
   return (
     <div className="pb-8">
+      <InstallationGallery projects={projects.ok ? projects.data : []} number={business.whatsapp_number}/>
+      <div className="audio-container"><p className="audio-kicker">Equipment photographs</p></div>
       <div className="site grid items-end gap-8 py-16 md:grid-cols-12 md:py-24">
         <div className="md:col-span-7">
           <p className="label">Lookbook</p>

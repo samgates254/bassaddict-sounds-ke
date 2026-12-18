@@ -44,7 +44,7 @@ export default async function ProductsPage() {
           <div className="flex items-center gap-2.5">
             <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
             <span>
-              <strong>Showroom Local Catalogue:</strong> Backend API is currently offline; displaying verified local showroom snapshot with {products.length} authentic products and genuine photography.
+              <strong>Showroom Local Catalogue:</strong> Displaying a local catalog snapshot. Confirm availability and specifications with the workshop.
             </span>
           </div>
         </div>

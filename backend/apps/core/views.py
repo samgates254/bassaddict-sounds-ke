@@ -11,6 +11,7 @@ from .serializers import BusinessSettingsSerializer
 
 class BusinessView(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = []  # Public reads also serve the shared storefront server.
     serializer_class = BusinessSettingsSerializer
 
     def get_object(self):
@@ -21,6 +22,7 @@ class HealthCheckView(APIView):
     """Production readiness health check endpoint for monitoring and load balancers."""
 
     permission_classes = [permissions.AllowAny]
+    throttle_classes = []  # Public reads also serve the shared storefront server.
 
     def get(self, request, *args, **kwargs):
         try:

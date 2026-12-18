@@ -8,6 +8,9 @@ const LINKS = [
   { href: "/account/profile", label: "Profile" },
   { href: "/account/prices", label: "My prices" },
   { href: "/account/enquiries", label: "My enquiries" },
+  { href: "/account/installations", label: "Installations" },
+  { href: "/account/warranties", label: "Warranties" },
+  { href: "/account/systems", label: "Saved system" },
 ];
 
 export function AccountNav() {

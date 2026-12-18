@@ -1,14 +1,16 @@
-import { MasterStorefront } from "@/components/storefront/master-storefront";
+import { PremiumHome } from "@/components/storefront/premium-home";
+import { getInstallations } from "@/lib/api/workshop";
 import { getBusiness } from "@/lib/api/business";
 import { getCategories, getProducts } from "@/lib/api/products";
 import { getServices } from "@/lib/api/services";
 
 export default async function HomePage() {
-  const [productsResult, servicesResult, categoriesResult, businessResult] = await Promise.all([
+  const [productsResult, servicesResult, categoriesResult, businessResult, installations] = await Promise.all([
     getProducts(),
     getServices(),
     getCategories(),
     getBusiness(),
+    getInstallations(),
   ]);
 
   const business = businessResult.business;
@@ -17,7 +19,9 @@ export default async function HomePage() {
   const services = servicesResult.ok ? servicesResult.data : [];
 
   return (
-    <MasterStorefront
+    <PremiumHome
+      installations={installations.ok?installations.data:[]}
+      catalogFallback={productsResult.ok && productsResult.isFallback === true}
       business={business}
       categories={categories}
       products={products}

@@ -22,7 +22,7 @@ export default async function AccountPage() {
       <div className="mt-8 grid gap-3 sm:grid-cols-3">
         <Summary label="Special prices" value={prices.ok ? String(prices.data.length) : "—"} />
         <Summary label="Enquiries" value={enquiries.ok ? String(enquiries.data.length) : "—"} />
-        <Summary label="Phone" value={me.data.phone || "Not set"} />
+        <Summary label="Installations" value={enquiries.ok?String(enquiries.data.filter(e=>e.enquiry_type==="INSTALLATION").length):"—"} />
       </div>
       {!prices.ok || !enquiries.ok ? (
         <p className="mt-4 text-sm text-ember">
@@ -36,6 +36,9 @@ export default async function AccountPage() {
         <Link className="btn btn-line" href="/account/enquiries">
           My enquiries
         </Link>
+        <Link className="btn btn-line" href="/account/warranties">Warranties</Link>
+        <Link className="btn btn-line" href="/account/systems">Saved system</Link>
+        <Link className="btn btn-line" href="/account/installations">Installation requests</Link>
         <Link className="btn btn-line" href="/account/profile">
           Profile
         </Link>

@@ -8,7 +8,7 @@ from .models import Category, CustomerPrice, Product, ProductImage
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
-    fields = ("image_url", "alt_text", "is_primary", "sort_order")
+    fields = ("image_url", "kind", "alt_text", "is_primary", "sort_order")
     ordering = ("sort_order", "id")
 
 
@@ -52,7 +52,7 @@ class ProductAdmin(admin.ModelAdmin):
         (
             "Description",
             {
-                "fields": ("description", "specifications"),
+                "fields": ("description", "specifications", "warranty_summary"),
                 "description": (
                     "Leave a specification blank when it is not verified. "
                     "Do not guess power, impedance, size, or a warranty."

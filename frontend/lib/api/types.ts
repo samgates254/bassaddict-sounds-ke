@@ -29,6 +29,7 @@ export type CategoryBrief = {
 
 export type ProductImage = {
   image_url: string;
+  kind?: "PHOTO" | "DIAGRAM";
   alt_text: string;
   is_primary: boolean;
   sort_order: number;
@@ -46,6 +47,8 @@ export type ProductListItem = {
   stock_status: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK" | "ON_ORDER" | "CHECK";
   featured: boolean;
   primary_image: ProductImage | null;
+  specifications?: unknown;
+  warranty_summary?: string;
 };
 
 export type ProductDetail = ProductListItem & {

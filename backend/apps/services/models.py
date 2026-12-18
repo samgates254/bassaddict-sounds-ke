@@ -1,5 +1,6 @@
 """Workshop services the owner publishes. No seeded service copy."""
 
+from django.conf import settings
 from django.db import models
 
 
@@ -15,6 +16,117 @@ class Service(models.Model):
 
     class Meta:
         ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class InstallationProject(models.Model):
+    class Category(models.TextChoices):
+        SUB = "SUB", "Custom subwoofer installations"
+        AMP = "AMP", "Amplifier installations"
+        SPEAKERS = "SPEAKERS", "Speaker upgrades"
+        HEAD = "HEAD", "Head unit installations"
+        DSP = "DSP", "DSP tuning"
+        DEADENING = "DEADENING", "Sound deadening"
+        ENCLOSURE = "ENCLOSURE", "Custom enclosures"
+        SYSTEM = "SYSTEM", "Complete sound systems"
+
+    title = models.CharField(max_length=180)
+    category = models.CharField(max_length=20, choices=Category.choices)
+    description = models.TextField(blank=True)
+    vehicle = models.CharField(max_length=150, blank=True, help_text="Omit identifying details.")
+    equipment = models.ManyToManyField("catalog.Product", blank=True)
+    image_url = models.URLField(max_length=500)
+    before_image_url = models.URLField(max_length=500, blank=True)
+    image_permission_confirmed = models.BooleanField(default=False, help_text="Confirm permission to publish and remove plates and personal details.")
+    published = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "title"]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.published and not self.image_permission_confirmed:
+            raise ValidationError({"published": "Confirm image publication permission first."})
+
+
+class FitmentRecord(models.Model):
+    make = models.CharField(max_length=100)
+    model = models.CharField(max_length=100)
+    year = models.PositiveSmallIntegerField()
+    variant = models.CharField(max_length=120, blank=True)
+    speaker_sizes = models.TextField(blank=True)
+    mounting = models.TextField(blank=True)
+    head_unit = models.TextField(blank=True)
+    adapters = models.TextField(blank=True)
+    enclosure = models.TextField(blank=True)
+    limitations = models.TextField(blank=True)
+    equipment = models.ManyToManyField("catalog.Product", blank=True)
+    verified = models.BooleanField(default=False)
+    published = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "make", "model", "-year", "variant"]
+
+    def __str__(self):
+        return f"{self.make} {self.model} {self.year} {self.variant}".strip()
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from django.utils import timezone
+        if self.year and not 1900 <= self.year <= timezone.now().year + 1:
+            raise ValidationError({"year": "Enter a valid vehicle year."})
+        if self.published and not self.verified:
+            raise ValidationError({"published": "Only verified fitment may be published."})
+
+
+class WarrantyRecord(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE", "Active"
+        CLAIM = "CLAIM", "Under review"
+        CLOSED = "CLOSED", "Closed"
+
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="warranties")
+    product = models.ForeignKey("catalog.Product", on_delete=models.PROTECT)
+    reference = models.CharField(max_length=100, unique=True)
+    serial_number = models.CharField(max_length=120, blank=True)
+    installation_date = models.DateField()
+    expiry_date = models.DateField()
+    terms = models.TextField(blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.ACTIVE)
+    service_history = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-installation_date"]
+
+    def __str__(self):
+        return self.reference
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.installation_date and self.expiry_date and self.expiry_date < self.installation_date:
+            raise ValidationError({"expiry_date": "Expiry must be on or after installation."})
+
+
+class SavedSystem(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_systems")
+    name = models.CharField(max_length=100)
+    vehicle = models.JSONField(default=dict)
+    goal = models.CharField(max_length=40)
+    budget = models.CharField(max_length=40)
+    installation = models.JSONField(default=list)
+    items = models.JSONField(default=list)
+    notes = models.TextField(blank=True, max_length=5000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
 
     def __str__(self):
         return self.name

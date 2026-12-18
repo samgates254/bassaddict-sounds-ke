@@ -5,6 +5,7 @@ import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, MessageCircle } from "lucide-react";
+import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
 import { whatsappHref, cartEnquiryMessage } from "@/lib/whatsapp";
@@ -20,6 +21,8 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
     hasUnpricedItems,
     isCartOpen,
     closeCart,
+    notes,
+    setNotes,
   } = useCart();
 
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -34,6 +37,17 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCartOpen, closeCart]);
+
+  useEffect(()=>{
+    if(!isCartOpen)return;
+    const previous=document.activeElement as HTMLElement|null;
+    const root=drawerRef.current;
+    const focusable=()=>Array.from(root?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input,textarea,select,[tabindex="0"]')||[]);
+    focusable()[0]?.focus();
+    const trap=(e:KeyboardEvent)=>{if(e.key!=="Tab")return;const list=focusable();if(!list.length)return;const first=list[0],last=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}};
+    document.addEventListener("keydown",trap);
+    return()=>{document.removeEventListener("keydown",trap);previous?.focus();};
+  },[isCartOpen]);
 
   // Lock body scroll when cart is open
   useEffect(() => {
@@ -51,7 +65,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, whatsappOrderMessage);
+  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, notes].filter(Boolean).join("\n\n"));
 
   return (
     <div
@@ -80,7 +94,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
             </span>
             <div>
               <h2 className="font-display text-lg font-semibold tracking-tight text-white">
-                Equipment Cart
+                Quote brief
               </h2>
               <p className="text-xs text-stone-400">
                 {itemCount} {itemCount === 1 ? "item" : "items"} selected
@@ -105,7 +119,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
                 <ShoppingBag className="size-7 opacity-75" aria-hidden="true" />
               </span>
               <h3 className="mt-5 font-display text-xl font-medium text-white">
-                Your cart is empty
+                Your quote brief is empty
               </h3>
               <p className="mt-2 max-w-xs text-sm text-stone-400">
                 Explore our showroom collection of professional car audio, subwoofers, and amplifiers.
@@ -197,7 +211,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
         </div>
 
         {/* Footer with WhatsApp Checkout Handoff */}
-        {items.length > 0 && (
+        {(items.length > 0 || notes) && (
           <div className="border-t border-[#A8FF00]/15 bg-black/60 p-6 backdrop-blur-xl">
             <div className="flex items-baseline justify-between">
               <span className="text-xs uppercase tracking-[0.16em] text-stone-400">
@@ -217,6 +231,8 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
               <strong className="text-white">Shop Order Workflow:</strong> Click below to send your itemized equipment list directly to our Luthuli Avenue team on WhatsApp for availability confirmation, fitting options, and reservation.
             </div>
 
+            <label className="audio-label">Vehicle, goals and notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)} placeholder="Add details for the workshop"/></label>
+            <QuoteTools/>
             <div className="mt-5 grid gap-2.5">
               <a
                 href={checkoutHref}
@@ -234,14 +250,14 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
                   onClick={clearCart}
                   className="text-xs text-stone-400 hover:text-red-400 transition"
                 >
-                  Clear cart
+                  Clear brief
                 </button>
                 <Link
                   href="/cart"
                   onClick={closeCart}
                   className="flex items-center gap-1 text-xs text-[#A8FF00] hover:underline"
                 >
-                  View full cart page
+                  View full brief
                   <ArrowRight className="size-3" aria-hidden="true" />
                 </Link>
               </div>

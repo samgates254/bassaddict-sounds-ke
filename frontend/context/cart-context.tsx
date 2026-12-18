@@ -14,7 +14,8 @@ export type CartItem = {
 
 type CartContextType = {
   items: CartItem[];
-  addItem: (product: Omit<CartItem, "quantity">, quantity?: number) => void;
+  addItem: (product: Omit<CartItem, "quantity">, quantity?: number, showDrawer?: boolean) => void;
+  replaceItems: (items: CartItem[]) => void;
   removeItem: (slug: string) => void;
   updateQuantity: (slug: string, quantity: number) => void;
   clearCart: () => void;
@@ -25,6 +26,9 @@ type CartContextType = {
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
+  notes: string;
+  setNotes: (value: string) => void;
+  attachNote: (value: string) => void;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -77,11 +81,13 @@ function sanitizeCartItem(raw: unknown): CartItem | null {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [notes, setNotes] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
+      setNotes(localStorage.getItem("bassaddict_quote_notes") || "");
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
@@ -102,12 +108,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!mounted) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem("bassaddict_quote_notes", notes);
     } catch {
       // Storage quota or privacy sandbox errors
     }
-  }, [items, mounted]);
+  }, [items, notes, mounted]);
 
-  const addItem = (product: Omit<CartItem, "quantity">, quantity = 1) => {
+  const addItem = (product: Omit<CartItem, "quantity">, quantity = 1, showDrawer = true) => {
     const rawQty = Math.floor(Number(quantity) || 1);
     const validQty = Math.min(MAX_ITEM_QUANTITY, Math.max(1, rawQty));
 
@@ -130,7 +137,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, sanitizedBase];
     });
-    setIsCartOpen(true);
+    if (showDrawer) setIsCartOpen(true);
   };
 
   const removeItem = (slug: string) => {
@@ -151,6 +158,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setItems([]);
+    setNotes("");
   };
 
   const openCart = () => setIsCartOpen(true);
@@ -180,6 +188,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       value={{
         items,
         addItem,
+        replaceItems: (next) => setItems(next.map(sanitizeCartItem).filter((item): item is CartItem => item !== null)),
         removeItem,
         updateQuantity,
         clearCart,
@@ -190,6 +199,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         openCart,
         closeCart,
         toggleCart,
+        notes,
+        setNotes,
+        attachNote: (value) => setNotes(previous => [previous, value].filter(Boolean).join("\n\n").slice(0, 5000)),
       }}
     >
       {children}

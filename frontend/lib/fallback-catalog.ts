@@ -3475,5 +3475,6 @@ export const FALLBACK_PRODUCT_LIST_ITEMS: ProductListItem[] = FALLBACK_PRODUCTS.
   price_type: p.price_type,
   stock_status: p.stock_status,
   featured: p.featured,
+  specifications: p.specifications,
   primary_image: p.images[0] ?? null,
 }));

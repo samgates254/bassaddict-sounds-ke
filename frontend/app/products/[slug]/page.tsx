@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/error-state";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchaseActions } from "@/components/product-purchase-actions";
+import { getFitments } from "@/lib/api/workshop";
 import { getBusiness } from "@/lib/api/business";
 import { getMe } from "@/lib/api/auth";
 import { getMyPrices, getProduct, getProducts } from "@/lib/api/products";
@@ -45,11 +46,12 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const [productResult, me, businessResult, allProductsResult] = await Promise.all([
+  const [productResult, me, businessResult, allProductsResult, fitments] = await Promise.all([
     getProduct(slug),
     getMe(),
     getBusiness(),
     getProducts(),
+    getFitments(),
   ]);
 
   if (!productResult.ok) {
@@ -64,6 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   }
 
   const product = productResult.data;
+  const verifiedFitments=fitments.ok?fitments.data.filter(f=>f.equipment.includes(product.slug)):[];
   const images = catalogImages(product.slug, product.name, product.images);
   const prices = me.ok ? await getMyPrices() : null;
   const mine =
@@ -74,7 +77,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   // Related products from same category or other showroom items
   const relatedProducts = allProductsResult.ok
     ? allProductsResult.data
-        .filter((p) => p.slug !== product.slug)
+        .filter((p) => p.slug !== product.slug && p.category.slug === product.category.slug)
         .slice(0, 3)
     : [];
 
@@ -93,6 +96,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <span className="text-[#A8FF00] truncate max-w-xs">{product.name}</span>
       </nav>
 
+      {productResult.isFallback && <p className="catalog-notice" role="status">Local catalog snapshot. Confirm current availability and specifications with the workshop.</p>}
       {/* Main Product Layout */}
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Left: Gallery */}
@@ -205,6 +209,16 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               )}
             </div>
 
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <h2 className="font-display text-lg font-semibold">Vehicle fitment</h2>
+              {verifiedFitments.length ? <ul className="mt-3 grid gap-2 text-sm text-stone-300">{verifiedFitments.map(f=><li key={f.id}>{f.make} {f.model} {f.year} {f.variant} · Verified record</li>)}</ul> : <p className="mt-2 text-sm text-stone-400">No verified vehicle record is published for this product.</p>}
+              <Link className="text-action mt-3" href="/fitment">Open fitment guide →</Link>
+            </div>
+            <div className="mt-6 border-t border-white/10 pt-6">
+              <h2 className="font-display text-lg font-semibold">Warranty &amp; installation</h2>
+              <p className="mt-2 text-sm text-stone-400">{product.warranty_summary || "Ask the workshop to confirm warranty terms and fitting requirements for this equipment."}</p>
+              <Link className="text-action mt-3" href="/installation">Request installation →</Link>
+            </div>
             {/* Technical Specifications */}
             <div className="mt-8 border-t border-white/10 pt-6">
               <h2 className="font-display text-lg font-semibold text-white">Technical Specifications</h2>

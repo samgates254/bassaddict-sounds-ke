@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { recommendEquipment } from "./recommendations.ts";
+import type { ProductListItem } from "./api/types.ts";
+
+function product(slug:string, name:string, category:string, extra:Partial<ProductListItem>={}):ProductListItem {
+  return {id:1,slug,name,brand:"",model_number:"",category:{name:category,slug:category},public_price:null,price_type:"ON_REQUEST",stock_status:"CHECK",featured:false,primary_image:null,...extra};
+}
+test("deep bass includes complementary equipment and explains unknowns",()=>{
+  const p=[product("sub","Subwoofer","Speakers"),product("amp","Mono amplifier","Amplifiers"),product("radio","Radio","Head units")];
+  const result=recommendEquipment(p,{goal:"Deep Bass",budget:"KSh 20,000–50,000",installation:["Custom enclosure"],verifiedSlugs:[]});
+  assert.deepEqual(result.map(r=>r.product.slug),["sub","amp"]);
+  assert.ok(result[0].reasons.some(r=>r.includes("quote")));
+});
+test("excludes unavailable and over-budget items, prioritizes verified fitment",()=>{
+  const p=[product("a","Sub A","Subwoofers",{stock_status:"OUT_OF_STOCK"}),product("b","Sub B","Subwoofers",{price_type:"FIXED",public_price:"55000"}),product("c","Sub C","Subwoofers"),product("d","Sub D","Subwoofers")];
+  const result=recommendEquipment(p,{goal:"Deep Bass",budget:"KSh 20,000–50,000",installation:[],verifiedSlugs:["d"]});
+  assert.deepEqual(result.map(r=>r.product.slug),["d","c"]);
+  assert.ok(result[0].reasons.includes("Verified vehicle fitment record"));
+});

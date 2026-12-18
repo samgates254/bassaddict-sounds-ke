@@ -27,3 +27,30 @@ class ServiceAdmin(admin.ModelAdmin):
         ),
         ("Visibility", {"fields": ("featured", "active", "sort_order")}),
     )
+
+
+from .models import FitmentRecord, InstallationProject, WarrantyRecord
+
+
+@admin.register(FitmentRecord)
+class FitmentRecordAdmin(admin.ModelAdmin):
+    list_display = ("make", "model", "year", "variant", "verified", "published", "sort_order")
+    list_filter = ("verified", "published", "make")
+    search_fields = ("make", "model", "variant")
+    filter_horizontal = ("equipment",)
+
+
+@admin.register(InstallationProject)
+class InstallationProjectAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "published", "image_permission_confirmed", "sort_order")
+    list_filter = ("category", "published")
+    search_fields = ("title", "vehicle")
+    filter_horizontal = ("equipment",)
+
+
+@admin.register(WarrantyRecord)
+class WarrantyRecordAdmin(admin.ModelAdmin):
+    list_display = ("reference", "customer", "product", "installation_date", "expiry_date", "status")
+    list_filter = ("status",)
+    search_fields = ("reference", "serial_number", "customer__email", "product__name")
+    autocomplete_fields = ("customer", "product")

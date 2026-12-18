@@ -11,6 +11,9 @@ const PUBLIC_PATHS = [
   "/gallery",
   "/about",
   "/contact",
+  "/fitment",
+  "/tools",
+  "/installation",
 ] as const;
 
 const EXCLUDED_PATH_PREFIXES = [
@@ -20,6 +23,7 @@ const EXCLUDED_PATH_PREFIXES = [
   "/checkout",
   "/login",
   "/register",
+  "/compare",
 ] as const;
 
 const VALID_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

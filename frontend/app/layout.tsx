@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Geist, Anton, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { CartDrawer } from "@/components/cart-drawer";
-import { FloatingWhatsApp } from "@/components/floating-whatsapp";
+import { CompareProvider } from "@/context/compare-context";
 import { CartProvider } from "@/context/cart-context";
 import { getBusiness } from "@/lib/api/business";
 import { siteOrigin } from "@/lib/seo";
@@ -13,31 +13,9 @@ import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
-});
-
-const body = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-});
-
-const anton = Anton({
-  subsets: ["latin"],
-  variable: "--font-impact",
-  weight: "400",
-});
-
-const monoTech = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono-tech",
-  weight: ["400", "500", "700"],
-});
+const geist = localFont({src:"./fonts/geist-latin.woff2", variable:"--font-sans", display:"swap", weight:"100 900"});
+const display = localFont({src:"./fonts/geist-latin.woff2", variable:"--font-display", display:"swap", weight:"100 900"});
+const monoTech = localFont({src:"./fonts/geist-mono-latin.woff2", variable:"--font-mono-tech", display:"swap", weight:"100 900"});
 
 export const dynamic = "force-dynamic";
 
@@ -65,15 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body className={`${display.variable} ${body.variable} ${anton.variable} ${monoTech.variable} font-sans antialiased text-[#F4F7EF] bg-[#070A07]`}>
-        {/* Background ambient lighting */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-          <span className="absolute -left-[22rem] -top-[24rem] size-[48rem] animate-orb-lime-one rounded-full bg-[#A8FF00]/10 blur-[120px]" />
-          <span className="absolute -right-[24rem] top-[10%] size-[52rem] animate-orb-lime-two rounded-full bg-[#A8FF00]/8 blur-[150px]" />
-          <span className="absolute -bottom-[36rem] left-[20%] size-[56rem] animate-orb-lime-three rounded-full bg-[#8CFF00]/8 blur-[150px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_48%_38%,rgba(168,255,0,0.08),rgba(7,10,7,0.85)_74%)]" />
-        </div>
-
+      <body className={`${display.variable} ${monoTech.variable} font-sans antialiased text-[#F4F7EF] bg-[#070A07]`}>
         {/* Accessibility Skip Link */}
         <a
           href="#main"
@@ -84,11 +54,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         {/* Global Cart Provider */}
         <CartProvider>
+          <CompareProvider>
           <Header business={business} />
           <main id="main">{children}</main>
           <Footer business={business} />
           <CartDrawer whatsappNumber={whatsappNumber} />
-          <FloatingWhatsApp number={whatsappNumber} />
+
+          </CompareProvider>
         </CartProvider>
       </body>
     </html>

@@ -161,3 +161,22 @@ export async function createBuildEnquiryAction(
       : "",
   };
 }
+
+export async function saveInstallationRequest(input:{vehicle:string;service:string;date:string;alternative:string;equipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
+  const token=await readAccessToken();
+  if(!token)return {ok:false,error:"Sign in to save an installation request."};
+  const validDate=(value:string)=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+    const parsed=new Date(value+"T00:00:00Z");
+    return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===value;
+  };
+  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  if(!input.vehicle.trim()||!input.service.trim()||!validDate(input.date)||input.date<today||
+    (input.alternative&&(!validDate(input.alternative)||input.alternative<today||input.alternative===input.date)))
+    return {ok:false,error:"Check your vehicle, service and requested dates."};
+  const message=[`Service: ${input.service.slice(0,150)}`,`Preferred date: ${input.date}`,
+    `Alternative date: ${input.alternative||"Flexible"}`,`Equipment: ${input.equipment.slice(0,1000)||"To discuss"}`,
+    `Notes: ${input.notes.slice(0,1500)||"None"}`,"Workshop confirmation requested."].join("\n");
+  const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,vehicle:input.vehicle.slice(0,200),location:"",message},token);
+  return result.ok?{ok:true}:{ok:false,error:"Unable to save the request. Please try again."};
+}

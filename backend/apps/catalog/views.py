@@ -17,12 +17,14 @@ def _as_bool(value):
 
 class CategoryListView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = []  # Public reads also serve the shared storefront server.
     serializer_class = CategorySerializer
     queryset = Category.objects.filter(active=True)
 
 
 class ProductListView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = []  # Public reads also serve the shared storefront server.
     serializer_class = ProductListSerializer
 
     def get_queryset(self):
@@ -70,6 +72,7 @@ class ProductListView(generics.ListAPIView):
 
 class ProductDetailView(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = []  # Public reads also serve the shared storefront server.
     serializer_class = ProductDetailSerializer
     lookup_field = "slug"
     queryset = Product.objects.filter(active=True).select_related("category").prefetch_related(

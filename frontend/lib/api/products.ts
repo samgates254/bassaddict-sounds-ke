@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { displayImage } from "@/lib/product-assets";
 
 import { apiGet, type ApiResult } from "@/lib/api/client";
 import type { Category, CustomerPrice, ProductDetail, ProductListItem } from "@/lib/api/types";
@@ -17,7 +18,7 @@ export type ProductFilters = {
 
 export const getCategories = cache(async (): Promise<ApiResult<Category[]>> => {
   const result = await apiGet<Category[]>("/categories/");
-  if (result.ok && Array.isArray(result.data) && result.data.length > 0) {
+  if (result.ok && Array.isArray(result.data)) {
     return result;
   }
   return { ok: true, data: FALLBACK_CATEGORIES, isFallback: true };
@@ -34,8 +35,8 @@ export async function getProducts(filters: ProductFilters = {}): Promise<ApiResu
     if (value) params.set(key, value);
   }
   const result = await loadProducts(params.toString());
-  if (result.ok && Array.isArray(result.data) && result.data.length > 0) {
-    return result;
+  if (result.ok && Array.isArray(result.data)) {
+    return { ...result, data: result.data.map(p=>({...p, primary_image:displayImage(p)})) };
   }
 
   // Filter local fallback items
@@ -55,7 +56,7 @@ export async function getProducts(filters: ProductFilters = {}): Promise<ApiResu
     items = items.filter((p) => p.featured === isFeat);
   }
 
-  return { ok: true, data: items, isFallback: true };
+  return { ok: true, data: items.map(p=>({...p, stock_status: "CHECK" as const})), isFallback: true };
 }
 
 export const getProduct = cache(async (slug: string): Promise<ApiResult<ProductDetail>> => {
@@ -63,10 +64,11 @@ export const getProduct = cache(async (slug: string): Promise<ApiResult<ProductD
   if (result.ok) {
     return result;
   }
-  // If backend is not available or returned 404, check fallback
+  if (result.status === 404) return result;
+  // If the backend is unavailable, check the local snapshot
   const found = FALLBACK_PRODUCTS.find((p) => p.slug === slug);
   if (found) {
-    return { ok: true, data: found, isFallback: true };
+    return { ok: true, data: { ...found, stock_status: "CHECK" }, isFallback: true };
   }
   return result;
 });
