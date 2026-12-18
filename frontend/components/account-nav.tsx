@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ClipboardList, Gauge, Heart, History, Layers3, ShieldCheck, UserRound, Wallet, Wrench, CarFront } from "lucide-react";
+import { Bell, ClipboardList, Gauge, Heart, History, Layers3, ShieldCheck, UserRound, Wallet, Wrench, CarFront, Columns3 } from "lucide-react";
 
 const groups = [
   { label: "Workspace", links: [
     { href: "/account", label: "Overview", icon: Gauge },
     { href: "/account/garage", label: "My Garage", icon: CarFront },
     { href: "/account/systems", label: "Saved systems", icon: Layers3 },
+    { href: "/account/comparisons", label: "Saved comparisons", icon: Columns3 },
     { href: "/account/favorites", label: "Favorite equipment", icon: Heart },
   ] },
   { label: "Workshop", links: [

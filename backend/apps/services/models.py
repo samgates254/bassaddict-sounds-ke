@@ -140,6 +140,19 @@ class SavedSystem(models.Model):
         return self.name
 
 
+class SavedComparison(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_comparisons")
+    name = models.CharField(max_length=100)
+    slugs = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return self.name
+
+
 class ServiceRecord(models.Model):
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="service_records")
     vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)

@@ -58,8 +58,27 @@ class MyWarrantyListView(generics.ListAPIView):
         return WarrantyRecord.objects.filter(customer=self.request.user).select_related("product")
 
 
-from .models import SavedSystem
-from .serializers import SavedSystemSerializer
+from .models import SavedSystem, SavedComparison
+from .serializers import SavedSystemSerializer, SavedComparisonSerializer
+
+
+class MyComparisonListView(generics.ListCreateAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SavedComparisonSerializer
+
+    def get_queryset(self):
+        return SavedComparison.objects.filter(customer=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(customer=self.request.user)
+
+
+class MyComparisonDetailView(generics.RetrieveDestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SavedComparisonSerializer
+
+    def get_queryset(self):
+        return SavedComparison.objects.filter(customer=self.request.user)
 
 
 class MySystemListView(generics.ListCreateAPIView):

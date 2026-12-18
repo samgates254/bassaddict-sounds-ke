@@ -143,3 +143,9 @@ catalog seeds use these specifications. For an existing database, preview
 `backend/`. Add `--apply` after reviewing the proposals to replace unverified
 specifications for matching models. Already verified records are skipped.
 This command never changes stock or prices.
+
+Signed-in customers can save named equipment comparisons to their account
+from the comparison page and restore or delete them under My Bassaddict.
+Apply Django migrations before deploying the updated storefront. Comparisons
+store product identifiers and resolve current catalog data on restoration.
+Guest comparisons remain on the current device.

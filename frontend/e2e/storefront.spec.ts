@@ -284,3 +284,26 @@ test("registration verifies email before sign-in and preserves destination", asy
   await expect(page).toHaveURL(/\/account\/garage$/);
   await unlink(join(directory, file));
 });
+
+test("signed-in comparisons can be saved, restored and deleted privately", async ({ page }) => {
+  const name = `Browser comparison ${randomUUID()}`;
+  await page.goto("/login?next=%2Fproducts");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/products$/);
+  await page.getByRole("button", { name: "Compare", exact: true }).first().click();
+  await page.getByRole("link", { name: "View comparison" }).click();
+  await page.getByLabel("Comparison name").fill(name);
+  await page.getByRole("button", { name: "Save comparison" }).click();
+  await expect(page.getByRole("status")).toContainText("Comparison saved to your account.");
+  await page.getByRole("link", { name: "Manage saved comparisons" }).click();
+  const record = page.locator("article").filter({ has: page.getByRole("heading", { name }) });
+  await expect(record).toBeVisible();
+  await record.getByRole("link", { name: "Restore comparison" }).click();
+  await expect(page.getByRole("status")).toContainText("Comparison restored.");
+  await expect(page.locator(".compare-table thead th")).toHaveCount(2);
+  await page.getByRole("link", { name: "Manage saved comparisons" }).click();
+  await record.getByRole("button", { name: "Delete comparison" }).click();
+  await expect(record).toHaveCount(0);
+});

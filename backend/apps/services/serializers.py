@@ -44,7 +44,31 @@ class WarrantySerializer(serializers.ModelSerializer):
                   "expiry_date", "terms", "status", "service_history", "vehicle_name")
 
 
-from .models import SavedSystem
+from .models import SavedSystem, SavedComparison
+from apps.catalog.serializers import ProductListSerializer
+
+
+class SavedComparisonSerializer(serializers.ModelSerializer):
+    slugs = serializers.ListField(child=serializers.SlugField(max_length=220), min_length=1, max_length=3)
+    products = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SavedComparison
+        fields = ("id", "name", "slugs", "products", "created_at")
+        read_only_fields = ("id", "products", "created_at")
+
+    def validate_slugs(self, slugs):
+        if len(set(slugs)) != len(slugs):
+            raise serializers.ValidationError("Choose distinct products.")
+        if Product.objects.filter(active=True, slug__in=slugs).count() != len(slugs):
+            raise serializers.ValidationError("One or more products are no longer in the catalog.")
+        return slugs
+
+    def get_products(self, obj):
+        # Resolve current catalog values when restoring an older comparison.
+        products = {p.slug: p for p in Product.objects.filter(active=True, slug__in=obj.slugs)
+                    .select_related("category").prefetch_related("images")}
+        return ProductListSerializer([products[s] for s in obj.slugs if s in products], many=True).data
 from apps.catalog.models import Product
 
 
