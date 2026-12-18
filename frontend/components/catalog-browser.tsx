@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import { Search, SlidersHorizontal, X, ArrowUpDown, ChevronDown } from "lucide-react";
 import type { Category, ProductListItem } from "@/lib/api/types";
 import { findSpec } from "@/lib/specifications";
@@ -18,16 +18,32 @@ export function CatalogBrowser({
   categories: Category[];
   whatsappNumber: string;
 }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
-  const [selectedBrand, setSelectedBrand] = useState(searchParams.get("brand") || "");
-  const [stockStatus, setStockStatus] = useState(searchParams.get("stock_status") || "");
-  const [specFilter,setSpecFilter]=useState(searchParams.get("spec")||"");
-  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
+  const search = searchParams.get("search") || "";
+  const selectedCategory = searchParams.get("category") || "";
+  const selectedBrand = searchParams.get("brand") || "";
+  const stockStatus = searchParams.get("stock_status") || "";
+  const specFilter = searchParams.get("spec") || "";
+  const sortBy = searchParams.get("sort") || "featured";
+
+  // Next integrates native history updates with useSearchParams, including back/forward.
+  function updateFilters(changes: Record<string, string>) {
+    const params = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value && !(key === "sort" && value === "featured")) params.set(key, value);
+      else params.delete(key);
+    }
+    const query = params.toString();
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+  }
+  const setSearch = (value: string) => updateFilters({search: value});
+  const setSelectedCategory = (value: string) => updateFilters({category: value});
+  const setSelectedBrand = (value: string) => updateFilters({brand: value});
+  const setStockStatus = (value: string) => updateFilters({stock_status: value});
+  const setSpecFilter = (value: string) => updateFilters({spec: value});
+  const setSortBy = (value: string) => updateFilters({sort: value});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [recent,setRecent]=useState<string[]>([]);
   useEffect(()=>{try{const values=JSON.parse(localStorage.getItem("bassaddict_recent_search")||"[]");if(Array.isArray(values))setRecent(values.filter(v=>typeof v==="string").slice(0,5));}catch{}},[]);
@@ -43,21 +59,6 @@ export function CatalogBrowser({
     }
     return Array.from(brandSet).sort((a, b) => a.localeCompare(b));
   }, [products]);
-
-  // Keep state synced with URL
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (search.trim()) params.set("search", search.trim());
-    if (selectedCategory) params.set("category", selectedCategory);
-    if (selectedBrand) params.set("brand", selectedBrand);
-    if (stockStatus) params.set("stock_status", stockStatus);
-    if (specFilter) params.set("spec",specFilter);
-    if (sortBy && sortBy !== "featured") params.set("sort", sortBy);
-
-    const query = params.toString();
-    const newUrl = query ? `${pathname}?${query}` : pathname;
-    window.history.replaceState(null, "", newUrl);
-  }, [search, selectedCategory, selectedBrand, stockStatus, specFilter, sortBy, pathname]);
 
   // Reset pagination when any filter changes
   useEffect(() => {
@@ -127,14 +128,8 @@ export function CatalogBrowser({
   );
 
   const clearAllFilters = () => {
-    setSearch("");
-    setSelectedCategory("");
-    setSelectedBrand("");
-    setStockStatus("");
-    setSpecFilter("");
-    setSortBy("featured");
+    updateFilters({search:"",category:"",brand:"",stock_status:"",spec:"",sort:""});
     setVisibleCount(PAGE_SIZE);
-    router.replace(pathname);
   };
 
   const handleLoadMore = () => {
@@ -361,6 +356,12 @@ export function CatalogBrowser({
             </span>
           )}
 
+          {specFilter && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-stone-200">
+              Specification: {specFilter.replace("|", " · ")}
+              <button type="button" onClick={()=>setSpecFilter("")} aria-label="Remove specification filter"><X className="size-3" aria-hidden="true"/></button>
+            </span>
+          )}
           {hasActiveFilters && (
             <button
               type="button"

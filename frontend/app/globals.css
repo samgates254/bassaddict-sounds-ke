@@ -579,3 +579,5 @@ body:has(.compare-tray) main{padding-bottom:64px}
  .hero-preview{display:flex;position:relative;right:auto;bottom:auto;margin-top:12px;max-width:100%;width:fit-content}
  .hero-preview img{width:42px;height:36px}
 }
+.comparison-toggle{display:flex;align-items:center;gap:.65rem;min-height:44px;color:#d7dbd4;font-size:.9rem}
+.comparison-toggle input{width:1.1rem;height:1.1rem;accent-color:#b7f52b}
