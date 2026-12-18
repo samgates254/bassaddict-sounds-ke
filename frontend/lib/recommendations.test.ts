@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { recommendEquipment, recommendSystem, systemBudgetStatus, budgetCeiling } from "./recommendations.ts";
+import { recommendEquipment, recommendSystem, systemBudgetStatus, budgetCeiling, previewEquipmentPackage } from "./recommendations.ts";
 import type { ProductListItem } from "./api/types.ts";
 
 function product(slug:string, name:string, category:string, extra:Partial<ProductListItem>={}):ProductListItem {
@@ -48,4 +48,19 @@ test("unverified prices, stock and specifications cannot drive budget or availab
   assert.ok(plan.suggestions[0].reasons.includes("RMS or impedance needs confirmation"));
   assert.equal(systemBudgetStatus([p],[{slug:"sub",quantity:2}],"KSh 20000").knownCost,0);
   assert.equal(budgetCeiling("Need Expert Advice"),null);
+});
+
+test("package previews account for current quantities, missing items and verified stock",()=>{
+  const products=[
+    product("sub","Subwoofer","Subwoofers",{price_type:"FIXED",public_price_verified:true,public_price:"8000"}),
+    product("amp","Amplifier","Amplifiers",{price_type:"FIXED",public_price_verified:true,public_price:"7000"}),
+    product("sold","Speaker","Speakers",{stock_status:"OUT_OF_STOCK",availability_verified:true}),
+    product("quote","Enclosure","Enclosures"),
+  ];
+  const plan=previewEquipmentPackage(products,["sub","amp","amp","sold","missing","quote"],[{slug:"sub",quantity:2}],"KSh 20000");
+  assert.deepEqual(plan.additions.map(p=>p.slug),["amp","quote"]);
+  assert.deepEqual(plan.skipped.map(p=>p.reason),["Already in your system","Out of stock","No longer in catalog"]);
+  assert.equal(plan.knownCost,23000);
+  assert.equal(plan.overBudget,true);
+  assert.equal(plan.unknownPrices,true);
 });

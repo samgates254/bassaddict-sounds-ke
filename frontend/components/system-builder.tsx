@@ -9,7 +9,7 @@ import { saveSystemAction } from "@/lib/systems/actions";
 import type { GarageVehicle } from "@/lib/api/garage";
 import type { SavedSystemRecord, SavedCalculation } from "@/lib/api/systems";
 import { findSpec } from "@/lib/specifications";
-import { equipmentKind, recommendSystem, systemBudgetStatus } from "@/lib/recommendations";
+import { budgetCeiling, equipmentKind, previewEquipmentPackage, recommendSystem, systemBudgetStatus } from "@/lib/recommendations";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ClipboardCopy, MessageCircle, RotateCcw, Save } from "lucide-react";
 import { useCart, type CartItem } from "@/context/cart-context";
@@ -166,15 +166,35 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
           <label className="audio-label">Available installation space<textarea maxLength={1000} value={space} onChange={e=>setSpace(e.target.value)} placeholder="Measurements or space constraints, if known"/></label>
         </details>
         <Link className="text-action" href={`/fitment?${vehicleQuery(vehicle)}`}>Check verified fitment <ArrowRight size={16}/></Link></>}
-      {step===1 && <><div className="choice-grid">{goals.map(g=><button type="button" aria-pressed={goal===g} key={g} onClick={()=>setGoal(g)}><strong>{g}</strong><small>{goalDescriptions[g]}</small></button>)}</div><h3>Equipment budget</h3><div className="choice-grid">{budgets.map(b=><button type="button" aria-pressed={budget===b} key={b} onClick={()=>setBudget(b)}>{b}</button>)}</div>
-        <label className="audio-label">Custom budget (KSh)<input type="number" min="1" max="999999999" value={manualBudget} onChange={e=>{setManualBudget(e.target.value);if(/^\d{1,9}$/.test(e.target.value)&&Number(e.target.value)>0)setBudget("KSh "+e.target.value);else setBudget(budgets[4]);}}/></label>
-        <input aria-label="Adjust budget in Kenyan shillings" type="range" min="5000" max="200000" step="5000" value={Math.min(200000,Number(manualBudget)||5000)} onChange={e=>{setManualBudget(e.target.value);setBudget("KSh "+e.target.value);}}/>
+      {step===1 && <><div className="choice-grid">{goals.map(g=><button type="button" aria-pressed={goal===g} key={g} onClick={()=>setGoal(g)}><strong>{g}</strong><small>{goalDescriptions[g]}</small></button>)}</div><h3>Equipment budget</h3><div className="choice-grid">{budgets.map(b=><button type="button" aria-pressed={budget===b} key={b} onClick={()=>{setBudget(b);setManualBudget("");}}>{b}</button>)}</div>
+        <label className="audio-label">Custom budget (KSh)<input type="number" min="1" max="999999999" step="1" value={manualBudget} onChange={e=>{
+          const value=e.target.value;
+          if(value&&!/^[1-9][0-9]{0,8}$/.test(value))return;
+          setManualBudget(value);setBudget(value?"KSh "+value:budgets[4]);
+        }}/></label>
+        <label className="audio-label budget-slider">Adjust exact budget
+          <span className="audio-muted">{manualBudget ? "KSh "+Number(manualBudget).toLocaleString("en-KE") : "Move the slider to choose an exact amount"}</span>
+          <input aria-label="Adjust budget in Kenyan shillings" type="range" min="1000" max="500000" step="1000"
+            value={Math.max(1000,Math.min(500000,Math.round((Number(manualBudget)||budgetCeiling(budget)||50000)/1000)*1000))}
+            aria-valuetext={`KSh ${Math.max(1000,Math.min(500000,Math.round((Number(manualBudget)||budgetCeiling(budget)||50000)/1000)*1000)).toLocaleString("en-KE")}`}
+            onChange={e=>{setManualBudget(e.target.value);setBudget("KSh "+e.target.value);}}/>
+          <small>Slider range KSh 1,000–500,000. Enter any exact amount above to go outside this range.</small>
+        </label>
         </>}
       {step===2 && <><div className="audio-fields"><label>Search equipment<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Brand, model or specification"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label></div>
-        {packages.filter(p=>p.sound_goal===goal).map(p=><article className="suggestion-note" key={p.id}><h3>{p.title}</h3><p>{p.description}</p>
-          <p>{p.equipment.map(s=>products.find(x=>x.slug===s)?.name||s).join(", ")}</p>
-          <button className="audio-outline" onClick={()=>{p.equipment.forEach(s=>{const item=products.find(x=>x.slug===s);if(item)add(item);});}}>Add package equipment</button>
-        </article>)}
+        {packages.filter(p=>p.sound_goal===goal).map(p=>{
+          const plan=previewEquipmentPackage(products,p.equipment,cart.items,budget);
+          return <article className="suggestion-note" key={p.id}><h3>{p.title}</h3><p>{p.description}</p>
+            {plan.additions.length>0&&<ul>{plan.additions.map(item=><li key={item.slug}>{item.name}</li>)}</ul>}
+            {plan.skipped.length>0&&<ul className="audio-muted">{plan.skipped.map(item=><li key={item.slug}>{products.find(x=>x.slug===item.slug)?.name||item.slug} · {item.reason}</li>)}</ul>}
+            {plan.knownCost>0&&<p>Verified equipment subtotal with this package · KSh {plan.knownCost.toLocaleString("en-KE")}</p>}
+            {plan.unknownPrices&&<p>Some prices need a workshop quote.</p>}
+            {plan.overBudget&&<p role="status">This package exceeds your stated budget based on verified prices.</p>}
+            <button className="audio-outline" disabled={!plan.additions.length} onClick={()=>{
+              plan.additions.forEach(item=>add(item));setNotice(`${plan.additions.length} package items added to your system.`);
+            }}>Add {plan.additions.length} available items</button>
+          </article>;
+        })}
         {!search&&!category&&suggested.length>0&&<div className="suggestion-note"><strong>Suggested equipment for {goal}</strong><p>The shortlist accounts for selected equipment and verified prices. {recommendation.unknownPrices?"Some prices need a quote, so the full budget remains unconfirmed.":"The workshop confirms the final quote and installation costs."}</p><div className="suggestion-grid">{suggested.map(({product:p,reasons})=><article key={p.slug}>
           {p.primary_image&&<img src={p.primary_image.image_url} alt="" loading="lazy"/>}<div><strong>{p.name}</strong><ul>{reasons.map(r=><li key={r}>{r}</li>)}</ul></div>
           <button className="audio-outline" onClick={()=>add(p)}>Add suggestion</button>

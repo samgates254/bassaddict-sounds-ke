@@ -85,6 +85,24 @@ export function systemBudgetStatus(products:ProductListItem[], selected:{slug:st
   return {knownCost,unknownPrices,overBudget:ceiling!==null&&knownCost>ceiling,ceiling};
 }
 
+/** Preview the actual change a workshop package would make to the current brief. */
+export function previewEquipmentPackage(products:ProductListItem[], slugs:string[],
+  selected:{slug:string;quantity:number}[], budget:string) {
+  const bySlug=new Map(products.map(p=>[p.slug,storefrontProduct(p)]));
+  const included=new Set(selected.map(i=>i.slug));
+  const additions:ProductListItem[]=[];
+  const skipped:{slug:string;reason:string}[]=[];
+  for(const slug of new Set(slugs)){
+    const product=bySlug.get(slug);
+    if(!product)skipped.push({slug,reason:"No longer in catalog"});
+    else if(included.has(slug))skipped.push({slug,reason:"Already in your system"});
+    else if(product.stock_status==="OUT_OF_STOCK")skipped.push({slug,reason:"Out of stock"});
+    else {additions.push(product);included.add(slug);}
+  }
+  const status=systemBudgetStatus(products,[...selected,...additions.map(p=>({slug:p.slug,quantity:1}))],budget);
+  return {additions,skipped,...status};
+}
+
 /** Screen a complementary shortlist against the known equipment cost of the whole brief.
  * Unpriced equipment remains eligible, with an explicit incomplete-budget warning.
  */
