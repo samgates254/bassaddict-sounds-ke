@@ -553,7 +553,6 @@ body:has(.compare-tray) main{padding-bottom:64px}
 .password-input,.password-input>span{display:block}.password-input>span{position:relative}.password-input input{width:100%;padding-right:45px}.password-input button{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#c4c9c0}.password-input small{display:block;margin-top:5px;color:#b5b9b2}
 .image-compare{position:relative;overflow:hidden;display:grid;place-items:center}.image-compare img{grid-area:1/1;width:100%;max-height:55vh;object-fit:contain}.image-compare input{position:absolute;bottom:10px;width:80%;accent-color:#b7f52b}.gallery-video{width:100%;max-height:55vh}
 @media print{header,footer,.print-button,.account-nav,.cinematic-controls{display:none!important}body,.audio-panel{background:white!important;color:black!important}.audio-panel{break-inside:avoid;border:1px solid #aaa}}
-.quick-view{max-width:min(500px,92vw);padding:20px}.quick-view img{width:100%;height:220px;object-fit:contain}
 .search-palette{width:min(620px,94vw);padding:24px}.search-palette input{flex:1;min-width:0;border:1px solid #555d52;background:#171b17;color:white;border-radius:8px;padding:12px}.search-result{display:block;padding:10px 0;border-bottom:1px solid #394039}
 /* Frame the workshop reel within the showroom composition. */
 .cinematic-backdrop{inset:8% 3% 13% 52%;z-index:0;border:1px solid #72776b80;border-radius:16px;background:#171a18;box-shadow:0 14px 50px #0008}
@@ -709,3 +708,13 @@ body:has(.compare-tray) main{padding-bottom:64px}
 .notification-card .audio-actions{margin-top:12px}
 .brand-chips a{border:1px solid var(--audio-line);border-radius:999px;padding:8px 15px;font-size:.85rem}
 .brand-chips a[aria-current=page]{color:var(--audio-accent);border-color:#677b35;background:#28311c}
+
+.quick-view{width:min(520px,92vw);max-height:90dvh;overflow:auto;padding:0}
+.quick-view-content{position:relative;padding:1.25rem;display:grid;gap:.65rem}
+.quick-view-close{position:absolute;top:1rem;right:1rem;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff30;border-radius:50%;background:#171b17;color:white}
+.quick-view-image{display:grid;place-items:center;min-height:190px;background:#101411;border:1px solid #ffffff18;border-radius:12px;color:#a8ff00}
+.quick-view-image img{height:210px;width:100%;object-fit:contain;padding:1rem}
+.quick-view-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.quick-view-specs div{padding:.55rem;border:1px solid #ffffff18;border-radius:8px}
+.quick-view-specs dt{color:#a8afa8;text-transform:capitalize;font-size:.8rem}
+.quick-view-specs dd{color:white;overflow-wrap:anywhere}

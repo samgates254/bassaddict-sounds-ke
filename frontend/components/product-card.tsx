@@ -35,7 +35,7 @@ export function ProductCard({product, whatsappNumber = CANONICAL_WHATSAPP_NUMBER
         <CompareButton product={product}/>
         <FavoriteButton slug={product.slug}/>
       </div>
-      <div className="card-links"><QuickView product={product}/><Link href={`/products/${product.slug}`}>Details <ArrowUpRight size={15}/></Link><a href={whatsappHref(whatsappNumber,productEnquiryMessage(product.name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={15}/> Enquire</a></div>
+      <div className="card-links"><QuickView product={product} whatsappNumber={whatsappNumber}/><Link href={`/products/${product.slug}`}>Details <ArrowUpRight size={15}/></Link><a href={whatsappHref(whatsappNumber,productEnquiryMessage(product.name))} target="_blank" rel="noopener noreferrer"><MessageCircle size={15}/> Enquire</a></div>
     </div>
   </article>;
 }

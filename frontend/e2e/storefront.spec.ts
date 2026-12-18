@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 
 test("catalog search, comparison and quotation", async ({ page }) => {
   await page.goto("/products");
@@ -198,22 +199,42 @@ test("private garage photo upload and removal", async ({ page, request }) => {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/account\/garage$/);
   await page.getByRole("button", { name: "Add vehicle" }).click();
-  await page.getByLabel("make", { exact: true }).fill("Test Photo");
+  const make = "Test Photo " + randomUUID().slice(0, 8);
+  await page.getByLabel("make", { exact: true }).fill(make);
   await page.getByLabel("model", { exact: true }).fill("Vehicle");
   await page.getByLabel("year", { exact: true }).fill("2018");
   await page.getByRole("button", { name: "Save vehicle" }).click();
-  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Test Photo Vehicle 2018" }) });
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: `${make} Vehicle 2018` }) });
   await expect(card).toBeVisible();
   await card.getByLabel("Add private vehicle photo").setInputFiles({
     name: "vehicle.png", mimeType: "image/png",
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJUlEQVR4nGNkaGCgKWCirfGjFoxaMGrBqAWjFoxaMGrBqAXUAgBuowCwfFg98AAAAABJRU5ErkJggg==", "base64"),
   });
   await card.getByRole("button", { name: "Upload photo" }).click();
-  const image = card.getByRole("img", { name: "Test Photo Vehicle" });
+  const image = card.getByRole("img", { name: `${make} Vehicle` });
   await expect(image).toBeVisible();
   const src = await image.getAttribute("src");
   expect((await request.get(src!)).status()).toBe(404);
   page.once("dialog", dialog => dialog.accept());
   await card.getByRole("button", { name: "Remove photo" }).click();
-  await expect(card.getByRole("img", { name: "Test Photo Vehicle" })).toHaveCount(0);
+  await expect(card.getByRole("img", { name: `${make} Vehicle` })).toHaveCount(0);
+});
+
+test("quick view supports comparison, favorites and quotation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/products");
+  await page.getByRole("button", { name: "Quick view" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Compared" })).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "Add to favorites" }).click();
+  await expect(dialog.getByRole("button", { name: "Remove favorite" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Enquire on WhatsApp" })).toHaveAttribute("href", /wa\.me\/254794069405/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("article").filter({ has: page.getByRole("button", { name: "Quick view" }) }).first()
+    .getByRole("button", { name: "Remove favorite" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: "View comparison" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
