@@ -1,16 +1,12 @@
 import Link from "next/link";
-export const metadata={title:"Car audio knowledge center",description:"Practical guides to RMS, impedance, speakers and installation planning."};
-const articles=[
- ["RMS versus peak power","RMS power ratings describe sustained power under specified test conditions. Peak ratings describe short bursts and cannot establish a reliable amplifier match. Compare ratings measured at the same impedance and check the manufacturer’s test conditions."],
- ["Understanding impedance","Impedance is the electrical load seen by an amplifier and varies with frequency. Nominal ratings are a starting point. A load below the amplifier’s minimum stable rating can cause overheating or protection shutdown."],
- ["Single and dual voice coils","A single voice coil has one winding. A dual voice coil driver has two windings that can be connected in series or parallel. Use the manufacturer’s wiring guidance and confirm the resulting load before installation."],
- ["Choosing an amplifier","Match channel count, continuous output at the intended load and the speaker’s continuous rating. Consider electrical supply capacity, ventilation and appropriate fusing with your installer."],
- ["Subwoofer enclosures","Sealed enclosures generally offer a compact design. Ported enclosures use a tuned opening and require careful sizing. Follow the driver manufacturer’s enclosure recommendations and account for displacement."],
- ["Component and coaxial speakers","Coaxial speakers typically combine drivers in one assembly. Component sets separate the drivers and often include crossovers, allowing more placement flexibility. Check mounting depth and integration requirements."],
- ["DSP tuning","A digital signal processor can adjust equalization, crossover filters and timing. Tuning should account for the cabin and safe speaker operating ranges."],
- ["Sound quality and output","Sound quality emphasizes clarity and imaging. High output emphasizes achievable loudness. Both depend on the complete system, installation and listening environment."],
- ["Sound deadening","Damping materials can reduce panel vibration and rattles. Placement and material choice depend on the vehicle and should preserve drainage, wiring and safety systems."],
- ["Planning a system","Start with your listening goals, vehicle, budget and existing equipment. List the required speakers, amplification, wiring and mounting hardware, then ask the workshop to verify fitment."],
- ["Before installation","Ask about mounting adapters, factory controls, wiring protection, tuning, warranty terms and the installation process. Share any existing modifications with the workshop."]
-];
-export default function Learn(){return <section className="audio-container audio-section"><p className="audio-kicker">Bassaddict knowledge center</p><h1 className="audio-title">Car audio guides</h1><div className="gallery-cards">{articles.map(([title,body],i)=><article className="audio-panel" key={title}><p className="audio-kicker">Guide {String(i+1).padStart(2,"0")}</p><h2>{title}</h2><p>{body}</p><Link className="text-action" href="/tools">Explore technical tools</Link></article>)}</div><Link className="audio-primary mt-4" href="/build">Plan a system</Link></section>}
+import { audioGuides } from "@/lib/audio-guides";
+import { pageMetadata } from "@/lib/seo";
+export const metadata=pageMetadata({title:"Car audio knowledge center",description:"Practical guides to RMS, impedance, speakers and installation planning.",path:"/learn"});
+export default function Learn(){return <section className="audio-container audio-section">
+ <p className="audio-kicker">Bassaddict knowledge center</p><h1 className="audio-title">Car audio guides</h1>
+ <p className="audio-muted">Explore the principles behind your next sound system.</p>
+ <div className="gallery-cards">{audioGuides.map((guide,i)=><article className="audio-panel" key={guide.slug}>
+  <p className="audio-kicker">Guide {String(i+1).padStart(2,"0")}</p><h2><Link href={`/learn/${guide.slug}`}>{guide.title}</Link></h2>
+  <p>{guide.summary}</p><Link className="text-action" href={`/learn/${guide.slug}`}>Read guide →</Link>
+ </article>)}</div><Link className="audio-primary mt-4" href="/build">Plan a system</Link>
+ </section>}

@@ -1,3 +1,4 @@
+import { audioGuides } from "../lib/audio-guides.ts";
 import { getApiUrl } from "../lib/config.ts";
 import type { MetadataRoute } from "next";
 
@@ -164,6 +165,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 export function buildExtendedSitemap(products:ReadonlyArray<{slug?:unknown;name?:unknown}>,
   categories:ReadonlyArray<{slug?:unknown}>,projects:ReadonlyArray<{id?:unknown}>):MetadataRoute.Sitemap{
   const entries=buildSitemapEntries(products);
+  for(const guide of audioGuides)entries.push({url:CANONICAL_SITE_URL+"/learn/"+guide.slug,changeFrequency:"monthly",priority:0.6});
   for(const c of categories)if(isValidProductSlug(c.slug))entries.push({url:CANONICAL_SITE_URL+"/categories/"+c.slug,changeFrequency:"weekly",priority:0.7});
   for(const p of projects)if(typeof p.id==="number"&&Number.isSafeInteger(p.id)&&p.id>0)entries.push({url:CANONICAL_SITE_URL+"/gallery/"+p.id,changeFrequency:"monthly",priority:0.6});
   return entries;

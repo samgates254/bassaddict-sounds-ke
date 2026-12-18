@@ -18,3 +18,8 @@ export function calculateTechnical(tool:TechnicalTool,values:string[],mode:"seri
  return [power,voltage,efficiency].every(finitePositive)&&efficiency<=100
   ?format(power/(voltage*efficiency/100),"A"):"";
 }
+
+export function technicalToolFromParam(value:unknown):TechnicalTool {
+ const names:Record<string,TechnicalTool>={impedance:0,speaker:1,enclosure:2,current:3};
+ return typeof value==="string"&&Object.prototype.hasOwnProperty.call(names,value)?names[value]:0;
+}
