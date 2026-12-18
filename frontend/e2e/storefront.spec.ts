@@ -190,3 +190,30 @@ test("installation requests retain structured workshop details", async ({ page }
   await expect(page.getByText("Factory head unit").first()).toBeVisible();
   await expect(page.getByText("Workshop assessment").first()).toBeVisible();
 });
+
+test("private garage photo upload and removal", async ({ page, request }) => {
+  await page.goto("/login?next=%2Faccount%2Fgarage");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/account\/garage$/);
+  await page.getByRole("button", { name: "Add vehicle" }).click();
+  await page.getByLabel("make", { exact: true }).fill("Test Photo");
+  await page.getByLabel("model", { exact: true }).fill("Vehicle");
+  await page.getByLabel("year", { exact: true }).fill("2018");
+  await page.getByRole("button", { name: "Save vehicle" }).click();
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Test Photo Vehicle 2018" }) });
+  await expect(card).toBeVisible();
+  await card.getByLabel("Add private vehicle photo").setInputFiles({
+    name: "vehicle.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJUlEQVR4nGNkaGCgKWCirfGjFoxaMGrBqAWjFoxaMGrBqAXUAgBuowCwfFg98AAAAABJRU5ErkJggg==", "base64"),
+  });
+  await card.getByRole("button", { name: "Upload photo" }).click();
+  const image = card.getByRole("img", { name: "Test Photo Vehicle" });
+  await expect(image).toBeVisible();
+  const src = await image.getAttribute("src");
+  expect((await request.get(src!)).status()).toBe(404);
+  page.once("dialog", dialog => dialog.accept());
+  await card.getByRole("button", { name: "Remove photo" }).click();
+  await expect(card.getByRole("img", { name: "Test Photo Vehicle" })).toHaveCount(0);
+});

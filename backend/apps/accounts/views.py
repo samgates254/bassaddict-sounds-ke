@@ -59,6 +59,10 @@ class GarageListView(PrivateRecordsMixin, generics.ListCreateAPIView):
     serializer_class = GarageVehicleSerializer
 
 
+    def get_queryset(self):
+        return super().get_queryset().defer("photo_data")
+
+
 class GarageDetailView(PrivateRecordsMixin, generics.RetrieveUpdateDestroyAPIView):
     model = GarageVehicle
     serializer_class = GarageVehicleSerializer
@@ -160,3 +164,49 @@ from .serializers import SessionRefreshSerializer
 
 class SessionRefreshView(TokenRefreshView):
     serializer_class = SessionRefreshSerializer
+
+
+from rest_framework.parsers import MultiPartParser, FormParser
+
+
+class GaragePhotoView(APIView):
+    parser_classes = [MultiPartParser, FormParser]
+    permission_classes = [permissions.IsAuthenticated]
+
+    def vehicle(self, request, pk):
+        from django.shortcuts import get_object_or_404
+        return get_object_or_404(GarageVehicle, pk=pk, customer=request.user)
+
+    def get(self, request, pk):
+        from django.http import HttpResponse, Http404
+        vehicle = self.vehicle(request, pk)
+        if not vehicle.photo_data:
+            raise Http404
+        response = HttpResponse(bytes(vehicle.photo_data), content_type="image/jpeg")
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    def post(self, request, pk):
+        from .vehicle_photos import normalize_vehicle_photo
+        vehicle = self.vehicle(request, pk)
+        upload = request.FILES.get("photo")
+        if not upload:
+            return Response({"detail": "Choose a photo."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            data = normalize_vehicle_photo(upload)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        vehicle.photo_data = data
+        vehicle.photo_present = True
+        # A private upload replaces any legacy external image.
+        vehicle.photo_url = ""
+        vehicle.save(update_fields=["photo_data", "photo_present", "photo_url"])
+        return Response({"photo_present": True})
+
+    def delete(self, request, pk):
+        vehicle = self.vehicle(request, pk)
+        vehicle.photo_data = None
+        vehicle.photo_present = False
+        vehicle.save(update_fields=["photo_data", "photo_present"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -54,3 +54,42 @@ class GaragePrivacyTests(APITestCase):
         response = self.client.post("/api/v1/enquiries/", {**payload, "garage_vehicle": vehicle.pk})
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(self.client.get("/api/v1/me/enquiries/").data[0]["garage_vehicle"], vehicle.pk)
+
+    def test_vehicle_photos_are_normalized_and_owner_scoped(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        vehicle = GarageVehicle.objects.create(customer=self.a, make="Toyota", model="Axio", year=2018, photo_url="https://example.com/old.jpg")
+        image = Image.new("RGB", (32, 24), "red")
+        exif = image.getexif()
+        exif[270] = "Private location"
+        buffer = BytesIO()
+        image.save(buffer, format="JPEG", exif=exif)
+        url = f"/api/v1/me/garage/{vehicle.pk}/photo/"
+        upload = SimpleUploadedFile("vehicle.jpg", buffer.getvalue(), content_type="image/jpeg")
+        self.assertEqual(self.client.post(url, {"photo": upload}, format="multipart").status_code, 200)
+        response = self.client.get(url)
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        normalized = Image.open(BytesIO(response.content))
+        self.assertEqual(normalized.format, "JPEG")
+        self.assertFalse(normalized.getexif())
+        listing = self.client.get("/api/v1/me/garage/").data[0]
+        self.assertTrue(listing["photo_present"])
+        self.assertEqual(listing["photo_url"], "")
+        self.assertNotIn("photo_data", listing)
+        self.client.force_authenticate(self.b)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_authenticate(self.a)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_vehicle_photo_rejects_invalid_and_large_files(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        vehicle = GarageVehicle.objects.create(customer=self.a, make="Toyota", model="Axio", year=2018)
+        url = f"/api/v1/me/garage/{vehicle.pk}/photo/"
+        for content in (b"not an image", b"x" * (5 * 1024 * 1024 + 1)):
+            upload = SimpleUploadedFile("vehicle.jpg", content, content_type="image/jpeg")
+            self.assertEqual(self.client.post(url, {"photo": upload}, format="multipart").status_code, 400)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(url).status_code, 401)

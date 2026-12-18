@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { GarageVehicle } from "@/lib/api/garage";
 import { changePrivateRecord } from "@/lib/garage-actions";
+import { changeGaragePhoto } from "@/lib/garage-photo-actions";
 const blank={make:"",model:"",year:"",variant:"",head_unit:"",speakers:"",amplifier:"",subwoofer:"",dsp:"",sound_profile:"",photo_url:"",primary:false};
 export function GarageManager({vehicles}:{vehicles:GarageVehicle[]}){
  const [draft,setDraft]=useState(blank);
@@ -17,7 +18,8 @@ export function GarageManager({vehicles}:{vehicles:GarageVehicle[]}){
  return <><p className="audio-muted">Manage vehicles and their current audio equipment privately.</p>
  <div className="gallery-cards">{vehicles.map(v=><article className="audio-panel" key={v.id}>
   <p className="audio-kicker">{v.primary?"Primary vehicle":"Garage vehicle"}</p><h2>{v.make} {v.model} {v.year}</h2><p>{v.variant}</p>
-  {v.photo_url&&<img className="garage-photo" src={v.photo_url} alt="Vehicle"/>}
+  {v.photo_present?<img className="garage-photo" src={`/api/garage-photo/${v.id}`} alt={`${v.make} ${v.model}`}/>:v.photo_url?<img className="garage-photo" src={v.photo_url} alt={`${v.make} ${v.model}`} referrerPolicy="no-referrer"/>:null}
+  <VehiclePhotoControl id={v.id} present={v.photo_present}/>
   <dl>{(["head_unit","speakers","amplifier","subwoofer","dsp","sound_profile"] as const).map(k=>v[k]?<div key={k}><dt>{k.replaceAll("_"," ")}</dt><dd>{v[k]}</dd></div>:null)}</dl>
   <div className="audio-actions"><button className="audio-outline" onClick={()=>{setDraft({...v,year:String(v.year)});setEditing(v.id);setOpen(true);}}>Edit</button>
   {!v.primary&&<button disabled={busy} className="audio-outline" onClick={()=>change("PATCH",{primary:true},v.id)}>Make primary</button>}
@@ -32,4 +34,30 @@ export function GarageManager({vehicles}:{vehicles:GarageVehicle[]}){
  <label><input type="checkbox" checked={draft.primary} onChange={e=>setDraft(d=>({...d,primary:e.target.checked}))}/> Primary vehicle</label></div>
  <div className="audio-actions"><button disabled={busy} className="audio-primary">Save vehicle</button><button type="button" className="audio-outline" onClick={()=>setOpen(false)}>Cancel</button></div></form>}
  <p role="alert">{message}</p></>;
+}
+
+function VehiclePhotoControl({id,present}:{id:number;present:boolean}) {
+ const [file,setFile]=useState<File|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [status,setStatus]=useState("");
+ async function change(remove=false) {
+   if(remove&&!window.confirm("Remove this private vehicle photo?"))return;
+   if(!remove&&!file)return;
+   const data=new FormData();
+   if(file)data.set("photo",file);
+   setBusy(true);
+   const result=await changeGaragePhoto(id,remove?null:data);
+   setBusy(false);
+   if(result.ok)window.location.reload();
+   else setStatus(result.error||"Unable to update photo.");
+ }
+ return <div className="my-4 space-y-2">
+   <label className="audio-label">{present?"Replace private photo":"Add private vehicle photo"}
+     <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{setFile(e.target.files?.[0]||null);setStatus("");}}/>
+   </label>
+   <p className="audio-muted">JPEG, PNG or WebP up to 5 MB. Image metadata is removed.</p>
+   <div className="audio-actions"><button type="button" className="audio-outline" disabled={busy||!file} onClick={()=>change()}>{busy?"Updating…":"Upload photo"}</button>
+   {present&&<button type="button" className="audio-outline" disabled={busy} onClick={()=>change(true)}>Remove photo</button>}</div>
+   <p role="status">{status}</p>
+ </div>;
 }

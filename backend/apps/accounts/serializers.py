@@ -99,8 +99,8 @@ from apps.catalog.models import Product
 class GarageVehicleSerializer(serializers.ModelSerializer):
     class Meta:
         model = GarageVehicle
-        exclude = ("customer",)
-        read_only_fields = ("id",)
+        exclude = ("customer", "photo_data")
+        read_only_fields = ("id", "photo_present")
 
     def validate_year(self, year):
         from django.utils import timezone

@@ -23,11 +23,12 @@ urlpatterns += [
     path("me/systems/<int:pk>/", MySystemDetailView.as_view(), name="my-system-detail"),
 ]
 
-from apps.accounts.views import GarageListView, GarageDetailView, FavoriteListView, FavoriteDetailView
+from apps.accounts.views import GarageListView, GarageDetailView, GaragePhotoView, FavoriteListView, FavoriteDetailView
 
 urlpatterns += [
     path("me/garage/", GarageListView.as_view()),
     path("me/garage/<int:pk>/", GarageDetailView.as_view()),
+    path("me/garage/<int:pk>/photo/", GaragePhotoView.as_view()),
     path("me/favorites/", FavoriteListView.as_view()),
     path("me/favorites/<int:pk>/", FavoriteDetailView.as_view()),
 ]

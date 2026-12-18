@@ -180,6 +180,9 @@ class GarageVehicle(models.Model):
     dsp = models.CharField(max_length=200, blank=True)
     sound_profile = models.CharField(max_length=100, blank=True)
     photo_url = models.URLField(max_length=500, blank=True)
+    # Private, normalized JPEG bytes are served only through the owner-scoped API.
+    photo_data = models.BinaryField(null=True, editable=False)
+    photo_present = models.BooleanField(default=False, editable=False)
     primary = models.BooleanField(default=False)
 
     class Meta:
