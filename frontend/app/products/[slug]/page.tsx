@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Wrench, MapPin } from "lucide-react";
 
 import { Button } from "@/components/button";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbs, productStructuredData } from "@/lib/structured-data";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { ErrorState } from "@/components/error-state";
 import { TrackProduct } from "@/components/recent-products";
@@ -30,7 +32,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product.ok) return { title: "Product" };
-  const name = [product.data.brand, product.data.name].filter(Boolean).join(" ");
+  const name = product.data.brand && !product.data.name.toLowerCase().includes(product.data.brand.toLowerCase())
+    ? product.data.brand + " " + product.data.name : product.data.name;
   const description =
     (product.data.specifications_verified && product.data.description) ||
     `${name} from Bassaddict Sounds KE. Genuine equipment, showroom auditioning and installation on Luthuli Avenue, Nairobi.`;
@@ -84,13 +87,20 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   return (
     <div className="site py-10 sm:py-16">
+      {!productResult.isFallback && <JsonLd data={productStructuredData(product, images)} />}
+      <JsonLd data={breadcrumbs([
+        { name: "Home", path: "/" },
+        { name: "Showroom", path: "/products" },
+        { name: product.category.name, path: "/categories/" + encodeURIComponent(product.category.slug) },
+        { name: product.name, path: "/products/" + encodeURIComponent(product.slug) },
+      ])} />
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs text-stone-400">
         <Link href="/" className="hover:text-white transition">Home</Link>
         <span>/</span>
         <Link href="/products" className="hover:text-white transition">Showroom</Link>
         <span>/</span>
-        <Link href={`/products?category=${product.category.slug}`} className="hover:text-white transition">
+        <Link href={`/categories/${encodeURIComponent(product.category.slug)}`} className="hover:text-white transition">
           {product.category.name}
         </Link>
         <span>/</span>

@@ -348,3 +348,16 @@ test("builder equipment carries into an installation request", async ({ page }) 
   await expect(visibleLabel("Quantity")).toHaveValue("2");
   await expect(page.getByText("Pioneer Champion Series TS-W312D4 12-Inch DVC Subwoofer", { exact: true })).toBeVisible();
 });
+
+test("product and category pages publish safe catalog structured data", async ({ page }) => {
+  await page.goto("/products/pioneer-ts-w312d4");
+  const readSchemas = async () => (await page.locator('script[type="application/ld+json"]').allTextContents()).map(s => JSON.parse(s));
+  const product = (await readSchemas()).find(s => s["@type"] === "Product");
+  expect(product?.url).toBe("https://bassaddict.co.ke/products/pioneer-ts-w312d4");
+  expect(product?.offers).toBeUndefined();
+  expect(product?.aggregateRating).toBeUndefined();
+  expect((await readSchemas()).some(s => s["@type"] === "BreadcrumbList")).toBeTruthy();
+  await page.goto("/categories/subwoofers");
+  const category = (await readSchemas()).find(s => s["@type"] === "ItemList");
+  expect(category?.itemListElement.length).toBeGreaterThan(0);
+});
