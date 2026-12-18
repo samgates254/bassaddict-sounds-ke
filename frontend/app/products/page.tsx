@@ -27,11 +27,11 @@ export default async function ProductsPage() {
   );
 
   return (
-    <div className="site py-12 sm:py-20">
+    <div className="site catalog-page py-12 sm:py-20">
       {/* Header */}
       <div className="max-w-3xl">
         <p className="label">The Showroom</p>
-        <h1 className="poster mt-3 font-display text-5xl sm:text-7xl">
+        <h1 className="poster catalog-page-heading mt-3 font-display text-5xl sm:text-7xl">
           Sound Equipment Catalog
         </h1>
         <p className="mt-4 text-base leading-relaxed text-stone-300 sm:text-lg">

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 test("catalog search, comparison and quotation", async ({ page }) => {
   await page.goto("/products");
-  const search = page.getByLabel("Search equipment catalog");
+  const search = page.getByRole("combobox", { name: "Search equipment catalog" });
   await search.pressSequentially("Pioneer", { delay: 20 });
   await expect(page).toHaveURL(/search=Pioneer/);
   await page.getByRole("button", { name: "Clear all", exact: true }).click();
@@ -245,9 +245,9 @@ test("registration verifies email before sign-in and preserves destination", asy
   const email = `verify-${randomUUID()}@example.com`;
   const password = "Browser-Verification-Pass-82!";
   await page.goto("/register?next=%2Faccount%2Fgarage");
-  await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(password);
-  await page.locator('input[name="password_confirm"]').fill(password);
+  await page.locator('input[name="email"]:visible').fill(email);
+  await page.locator('input[name="password"]:visible').fill(password);
+  await page.locator('input[name="password_confirm"]:visible').fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/verify-email\?sent=1/);
   const directory = process.env.E2E_EMAIL_DIR!;
@@ -271,7 +271,7 @@ test("registration verifies email before sign-in and preserves destination", asy
   await expect(page.getByRole("status")).toContainText("Email verified");
   await page.getByRole("link", { name: "Return to sign in" }).click();
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.locator('input[name="password"]').fill(password);
+  await page.locator('input[name="password"]:visible').fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/account\/garage$/);
   await unlink(join(directory, file));

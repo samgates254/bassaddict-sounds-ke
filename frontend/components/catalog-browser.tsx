@@ -45,6 +45,9 @@ export function CatalogBrowser({
   const setSpecFilter = (value: string) => updateFilters({spec: value});
   const setSortBy = (value: string) => updateFilters({sort: value});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = [selectedCategory, selectedBrand, stockStatus, specFilter,
+    sortBy !== "featured" ? sortBy : ""].filter(Boolean).length;
   const [recent,setRecent]=useState<string[]>([]);
   useEffect(()=>{try{const values=JSON.parse(localStorage.getItem("bassaddict_recent_search")||"[]");if(Array.isArray(values))setRecent(values.filter(v=>typeof v==="string").slice(0,5));}catch{}},[]);
   function rememberSearch(){const q=search.trim();if(!q)return;const next=[q,...recent.filter(v=>v!==q)].slice(0,5);setRecent(next);try{localStorage.setItem("bassaddict_recent_search",JSON.stringify(next));}catch{}}
@@ -111,7 +114,7 @@ export function CatalogBrowser({
       // Default: featured first, then alphabetical by name
       copy.sort((a, b) => {
         if (a.featured !== b.featured) {
-          return b.featured ? -1 : 1;
+          return a.featured ? -1 : 1;
         }
         return a.name.localeCompare(b.name);
       });
@@ -140,7 +143,7 @@ export function CatalogBrowser({
     <div className="space-y-8">
       {/* Search and Main Filters Bar */}
       <div className="glass-panel p-4 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
-        <div className="grid gap-4 md:grid-cols-12 md:items-center">
+        <div className="catalog-search-filters">
           {/* Search Input */}
           <div className="relative md:col-span-12 lg:col-span-4">
             <Search
@@ -171,6 +174,11 @@ export function CatalogBrowser({
             )}
           </div>
 
+          <button type="button" className="catalog-filter-toggle" aria-expanded={filtersOpen}
+            aria-controls="catalog-filter-controls" onClick={() => setFiltersOpen(open => !open)}>
+            <SlidersHorizontal size={16}/> Filters{activeFilterCount ? ` (${activeFilterCount})` : ""}
+          </button>
+          <div id="catalog-filter-controls" className={`catalog-filter-controls ${filtersOpen ? "is-open" : ""}`}>
           {/* Category Filter Dropdown */}
           <div className="md:col-span-4 lg:col-span-3">
             <select
@@ -248,10 +256,11 @@ export function CatalogBrowser({
               </button>
             )}
           </div>
+          </div>
         </div>
 
         {/* Category Quick Pills */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+        <div className="catalog-category-pills mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
           <button
             type="button"
             onClick={() => setSelectedCategory("")}
