@@ -427,3 +427,21 @@ test("saved systems can be duplicated and deleted from the account", async ({ pa
   await original.getByRole("button", { name: "Confirm deletion" }).click();
   await expect(original).toHaveCount(0);
 });
+
+test("comparison replacement stays in the studio and preserves the other items", async ({ page }) => {
+  await page.goto("/products?search=TS-W312D4");
+  await page.getByRole("button", { name: "Compare", exact: true }).first().click();
+  await page.goto("/products?search=TS-A30S4");
+  await page.getByRole("button", { name: "Compare", exact: true }).first().click();
+  await page.getByRole("link", { name: "View comparison" }).click();
+  await page.getByRole("button", { name: /Replace Pioneer.*TS-W312D4/ }).click();
+  const picker = page.getByRole("dialog", { name: /Replace Pioneer/ });
+  await expect(picker).toBeVisible();
+  await picker.getByLabel("Search replacement equipment").fill("TS-W32S4");
+  await picker.getByRole("button", { name: /TS-W32S4/ }).click();
+  await expect(picker).toBeHidden();
+  await expect(page.locator(".compare-table thead").getByRole("link", { name: /TS-W32S4/ })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Comparison item replaced.");
+  await expect(page.locator(".compare-table thead").getByRole("link", { name: /TS-A30S4/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Replace Pioneer.*TS-W32S4/ })).toBeFocused();
+});

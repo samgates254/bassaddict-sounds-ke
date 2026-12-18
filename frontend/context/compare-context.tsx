@@ -9,7 +9,7 @@ import { X } from "lucide-react";
 type CompareState = {
   products:ProductListItem[];ready:boolean;toggle:(p:ProductListItem)=>void;clear:()=>void;
   replaceAll:(items:ProductListItem[])=>void;replacing:string|null;
-  startReplace:(slug:string|null)=>void;
+  startReplace:(slug:string|null)=>void;replaceProduct:(slug:string,product:ProductListItem)=>boolean;
 };
 const Context = createContext<CompareState | null>(null);
 export function CompareProvider({ children }: { children: React.ReactNode }) {
@@ -29,6 +29,11 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
     setProducts(normalizeComparison(items));
     setReplacing(null);
   }
+  function replaceProduct(slug:string, product:ProductListItem) {
+    if(!products.some(p=>p.slug===slug)||products.some(p=>p.slug===product.slug))return false;
+    setProducts(old=>old.map(p=>p.slug===slug?product:p));
+    setReplacing(null);setNotice("");return true;
+  }
   function toggle(p: ProductListItem) {
     if(replacing){
       setProducts(old=>{
@@ -41,7 +46,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
     else if (products.length < 3) { setProducts(old => [...old, p]); setNotice(""); }
     else { setNotice("Compare up to three products."); setTimeout(()=>setNotice(""),3000); }
   }
-  return <Context.Provider value={{products,ready,toggle,replaceAll,replacing,startReplace:setReplacing,clear:()=>{setProducts([]);setReplacing(null);}}}>{children}
+  return <Context.Provider value={{products,ready,toggle,replaceAll,replacing,replaceProduct,startReplace:setReplacing,clear:()=>{setProducts([]);setReplacing(null);}}}>{children}
     {products.length > 0 && <aside className="compare-tray" aria-label="Comparison tray">
       <span>{replacing?"Choose a replacement":notice || `Compare · ${products.length}/3`}</span>
       {replacing&&<button type="button" onClick={()=>setReplacing(null)}>Cancel</button>}
