@@ -479,7 +479,7 @@ test("audio guide search connects to a practical checklist and catalog equipment
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get("topic")).toBe("Audio fundamentals");
   await page.getByRole("link", { name: "Understanding impedance", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Understanding impedance" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Understanding impedance", level: 1 })).toBeVisible();
   const checklist = page.getByRole("heading", { name: "Before you enquire" }).locator("..");
   await checklist.getByRole("checkbox").first().check();
   await expect(checklist.getByRole("status")).toContainText("1 of 3");

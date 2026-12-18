@@ -823,3 +823,56 @@ body:has(.compare-tray) main{padding-bottom:64px}
 .guide-checklist label{display:flex;align-items:start;gap:10px;color:#d3d9d0}
 .guide-checklist input{accent-color:#b4f731;width:18px;height:18px;flex-shrink:0;margin-top:3px}
 .guide-checklist button{justify-self:start}
+
+/* The reel and equipment card share the right-hand showroom column. */
+@media(min-width:701px){
+ .cinematic-backdrop{inset:8% 3% 31% 52%}
+ .cinematic-status{bottom:calc(31% + 12px)}
+ .hero-preview{right:3%;bottom:55px;width:45%;max-width:none;padding:10px 12px}
+}
+.hero-preview{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:#171a1bef;border:1px solid #535a53;border-radius:13px}
+.hero-preview .hero-preview-open{width:100%;gap:12px;padding:0}
+.hero-preview .hero-preview-open img{width:74px;height:60px;object-fit:contain;background:radial-gradient(ellipse at center,#414844,#252929)}
+.hero-preview small{font-size:.65rem}
+.hero-preview strong{font-size:clamp(.9rem,1.1vw,1.1rem);line-height:1.25;color:#f4f6f0}
+.hero-preview em{font-style:normal;color:#bcc4b8;font-size:.75rem;display:block;margin-top:3px}
+.hero-preview .preview-expand{margin-left:auto;flex-shrink:0;color:#c5d0bd}
+.hero-preview-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;border-top:1px solid #373d38}
+.hero-preview-controls span{font-family:var(--font-mono-tech,monospace);font-size:.72rem;color:#c3cbbf}
+.hero-preview-controls button{display:grid;place-items:center;min-width:32px;min-height:30px;border-radius:6px}
+.hero-preview-controls button:hover{background:#303730}
+@media(min-width:701px) and (max-width:1000px){
+ .hero-preview .hero-preview-open img{width:55px;height:46px}
+ .hero-preview{bottom:50px}
+}
+@media(max-width:700px){
+ .cinematic-backdrop{height:clamp(170px,49vw,250px);bottom:auto}
+ .cinematic-status{top:calc(clamp(170px,49vw,250px) - 19px)}
+ .showroom-inner{padding-top:calc(clamp(170px,49vw,250px) + 28px)}
+ .hero-preview{width:100%;max-width:100%;margin-top:16px;padding:10px}
+ .hero-preview .hero-preview-open img{width:58px;height:48px}
+ .hero-preview strong{font-size:.95rem}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .cinematic-backdrop{bottom:36%}
+ .cinematic-status{bottom:calc(36% + 12px)}
+ .showroom-copy{max-width:50%}
+ .showroom-copy h1{font-size:clamp(2.5rem,5.5vw,5rem)}
+ .showroom-copy .audio-primary,.showroom-copy .audio-outline{padding-inline:12px}
+}
+.showroom-copy .hero-consult{margin-right:16px;min-height:36px}
+@media(min-width:1001px){
+ .cinematic-backdrop{bottom:max(205px,31%)}
+ .cinematic-status{bottom:calc(max(205px,31%) + 12px)}
+ .hero-preview .hero-preview-open img{width:92px;height:72px}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .cinematic-backdrop{bottom:205px}
+ .cinematic-status{bottom:217px}
+}
+@media(max-width:700px){
+ .showroom-copy .audio-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .showroom-copy .audio-primary,.showroom-copy .audio-outline{padding-inline:7px;font-size:.82rem}
+ .hero-preview-controls button{min-width:40px;min-height:36px}
+ .showroom-copy .hero-consult{margin-right:10px}
+}

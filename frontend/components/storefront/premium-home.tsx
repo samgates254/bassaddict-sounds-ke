@@ -45,7 +45,8 @@ export function PremiumHome({business,categories,products,services,catalogFallba
           <Link className="hero-consult" href="/gallery">View installations <ChevronRight size={17}/></Link>
           <a className="hero-consult" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> WhatsApp consultation</a>
         </div>
-        {preview && <FeaturedPreview product={preview} hasNext={previews.length>1} next={()=>setPreviewIndex(i=>(i+1)%previews.length)}/>}
+        {preview && <FeaturedPreview product={preview} index={previewIndex % previews.length} total={previews.length}
+          previous={()=>setPreviewIndex(i=>(i-1+previews.length)%previews.length)} next={()=>setPreviewIndex(i=>(i+1)%previews.length)}/>}
         <div className="hero-index"><span>01 / SOUND SHOWROOM</span><div className="wave-bars" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{height:`${5+(i*17%24)}px`,animationDelay:`${i*35}ms`}}/>)}</div></div>
       </div>
     </section>

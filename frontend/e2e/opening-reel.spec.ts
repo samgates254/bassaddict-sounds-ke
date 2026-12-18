@@ -47,3 +47,26 @@ test("data saver defers playback and unrelated connection changes preserve pause
   });
   await expect(page.getByRole("button", { name: "Play opening video" })).toBeVisible();
 });
+
+test("featured showroom preview works on desktop and mobile", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+    await page.goto("/");
+    const showcase = page.getByRole("region", { name: "Featured equipment showcase" });
+    await expect(showcase).toBeVisible();
+    const initial = await showcase.getByRole("button", { name: /^Preview / }).getAttribute("aria-label");
+    await page.screenshot({ path: testInfo.outputPath(`homepage-${width}.png`) });
+    await showcase.getByRole("button", { name: "Next featured product" }).click();
+    await expect(showcase.getByRole("button", { name: /^Preview / })).not.toHaveAttribute("aria-label", initial!);
+    await showcase.getByRole("button", { name: "Previous featured product" }).click();
+    await expect(showcase.getByRole("button", { name: /^Preview / })).toHaveAttribute("aria-label", initial!);
+    await showcase.getByRole("button", { name: /^Preview / }).click();
+    const dialog = page.getByRole("dialog", { name: "Featured equipment preview" });
+    await expect(dialog.getByRole("link", { name: "View details" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Add to quote" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
