@@ -376,3 +376,26 @@ test("builder suggestions update as equipment is selected", async ({ page }) => 
   await expect(suggestions.locator("article").filter({ hasText: name })).toHaveCount(0);
   await expect(page.locator(".summary-product").filter({ hasText: name })).toHaveCount(1);
 });
+
+test("signed-in notification panel loads private updates and changes read state", async ({ page }) => {
+  await page.goto("/login?next=%2F");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Notifications", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "Notifications" });
+  const item = panel.locator("article").filter({ hasText: "Workshop panel fixture" });
+  await expect(item).toBeVisible();
+  if (await item.getByRole("button", { name: "Mark as unread" }).count()) {
+    await item.getByRole("button", { name: "Mark as unread" }).click();
+  }
+  await item.getByRole("button", { name: "Mark as read" }).click();
+  await expect(item.getByRole("button", { name: "Mark as unread" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: /Notifications/ })).toBeFocused();
+  await page.getByRole("button", { name: /Notifications/ }).click();
+  await expect(item.getByRole("button", { name: "Mark as unread" })).toBeVisible();
+  await item.getByRole("button", { name: "Mark as unread" }).click();
+  await expect(item.getByRole("button", { name: "Mark as read" })).toBeVisible();
+});

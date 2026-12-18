@@ -5,13 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, MessageCircle, ListChecks, UserRound } from "lucide-react";
+import { NotificationPanel } from "@/components/notification-panel";
 import { SearchPalette } from "@/components/search-palette";
 import { useCart } from "@/context/cart-context";
 import type { BusinessSettings } from "@/lib/api/types";
 import { generalEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
 
 const nav=[["/products","Equipment"],["/build","Audio Studio"],["/gallery","Gallery"],["/services","Services"],["/fitment","Fitment Guide"],["/tools","Tools"]];
-export function Header({business}:{business:BusinessSettings}) {
+export function Header({business,signedIn}:{business:BusinessSettings;signedIn:boolean}) {
   const {itemCount,openCart}=useCart();
   const [menu,setMenu]=useState(false);
   const [search,setSearch]=useState(false);
@@ -26,6 +27,7 @@ export function Header({business}:{business:BusinessSettings}) {
       <nav className="desktop-nav" aria-label="Main navigation">{nav.map(([url,label])=><Link key={url} href={url} aria-current={path.startsWith(url)?"page":undefined}>{label}</Link>)}</nav>
       <div className="header-actions">
         <button aria-label="Search equipment" aria-expanded={search} onClick={()=>{setSearch(!search);setMenu(false);}}><Search size={19}/></button>
+        {signedIn&&<NotificationPanel/>}
         <Link href="/account" aria-label="Customer account"><UserRound size={19}/></Link>
         <button className="quote-trigger" aria-label={`Quote brief, ${itemCount} items`} onClick={openCart}><ListChecks size={19}/><span>Quote</span>{itemCount>0&&<b>{itemCount}</b>}</button>
         <button className="menu-trigger" aria-label={menu?"Close navigation":"Open navigation"} aria-expanded={menu} onClick={()=>{setMenu(!menu);setSearch(false);}}>{menu?<X size={21}/>:<Menu size={21}/>}</button>

@@ -4,8 +4,14 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { readAccessToken } from "@/lib/auth/session";
 import { getApiUrl } from "@/lib/config";
+import { getNotifications } from "@/lib/api/history";
 
-export async function setNotificationRead(id: number, read: boolean) {
+export async function loadNotificationPanel() {
+  const result = await getNotifications();
+  return result.ok ? { ok: true as const, notifications: result.data } : { ok: false as const };
+}
+
+export async function updateNotificationRead(id: number, read: boolean) {
   const token = await readAccessToken();
   let ok = false;
   if (token && Number.isSafeInteger(id) && id > 0 && typeof read === "boolean") {
@@ -18,9 +24,15 @@ export async function setNotificationRead(id: number, read: boolean) {
         signal: AbortSignal.timeout(5000),
       });
       ok = response.ok;
-    } catch { /* Show the failure on the notification page. */ }
+    } catch { /* The caller displays the failure. */ }
   }
-  revalidatePath("/account/notifications");
-  revalidatePath("/account");
-  if (!ok) redirect("/account/notifications?error=1");
+  if (ok) {
+    revalidatePath("/account/notifications");
+    revalidatePath("/account");
+  }
+  return ok;
+}
+
+export async function setNotificationRead(id: number, read: boolean) {
+  if (!await updateNotificationRead(id, read)) redirect("/account/notifications?error=1");
 }

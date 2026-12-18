@@ -27,14 +27,15 @@ export async function saveComparisonAction(name: string, slugs: string[]): Promi
   } catch { return { ok: false, error: "Unable to reach the account service." }; }
 }
 
-export async function deleteComparisonAction(formData: FormData): Promise<void> {
-  const id = Number(formData.get("id"));
+export async function deleteComparisonAction(id: number): Promise<boolean> {
   const token = await readAccessToken();
-  if (!token || !Number.isSafeInteger(id) || id < 1) return;
+  if (!token || !Number.isSafeInteger(id) || id < 1) return false;
   try {
-    await fetch(`${getApiUrl()}/me/comparisons/${id}/`, {
+    const response = await fetch(`${getApiUrl()}/me/comparisons/${id}/`, {
       method: "DELETE", headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(5000),
     });
-  } catch { return; }
+    if (!response.ok) return false;
+  } catch { return false; }
   revalidatePath("/account/comparisons");
+  return true;
 }

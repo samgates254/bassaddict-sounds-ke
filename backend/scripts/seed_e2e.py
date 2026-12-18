@@ -35,3 +35,7 @@ if product:
     })
     ServiceRecord.objects.get_or_create(customer=user, vehicle=vehicle, performed_on="2025-06-01",
         services="Browser inspection fixture")
+
+from apps.services.models import CustomerNotification
+CustomerNotification.objects.get_or_create(customer=user, event_key="browser-panel-fixture",
+    defaults={"message": "Workshop panel fixture", "destination": "/account/history"})

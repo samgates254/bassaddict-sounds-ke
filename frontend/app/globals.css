@@ -768,3 +768,18 @@ body:has(.compare-tray) main{padding-bottom:64px}
 .installation-equipment select{width:100%;min-width:0}
 .installation-equipment input[type=number]{display:block;width:72px;padding:8px;border:1px solid #ffffff30;border-radius:8px;background:#101310;color:white}
 @media(max-width:600px){.catalog-search-filters > .relative{grid-column:1}}
+
+.header-actions .notification-trigger{position:relative}
+.notification-count{position:absolute;top:1px;right:0;min-width:16px;padding:1px 3px;border-radius:20px;background:#b4f731;color:#101310;font-size:.6rem;font-weight:800;line-height:1.2}
+.notification-panel{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;padding:0;border:0;border-left:1px solid #434748;background:#17191b;color:#f4f6f2;overflow:hidden}
+.notification-panel[open]{display:flex;flex-direction:column}
+.notification-panel::backdrop{background:#000a}
+.notification-panel-heading,.notification-panel-footer{padding:20px;border-bottom:1px solid #353839}
+.notification-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notification-panel-heading h2{font-size:1.6rem;font-weight:700}
+.notification-panel-content{padding:20px;overflow:auto;flex:1;min-height:0}
+.notification-panel-item{border-bottom:1px solid #353839;padding:16px 0;display:grid;gap:7px}
+.notification-panel-item time{font-size:.8rem;color:#b4bbb2}
+.notification-panel-footer{border-top:1px solid #353839;border-bottom:0}
+.notification-panel-footer a{width:100%;justify-content:center}
+@media(prefers-reduced-motion:reduce){.notification-panel{scroll-behavior:auto}}
