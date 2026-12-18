@@ -146,3 +146,11 @@ test("workshop notifications can be read and marked unread", async ({ page }) =>
   await card.getByRole("button", { name: "Mark as unread" }).click();
   await expect(card.getByRole("button", { name: "Mark as read" })).toBeVisible();
 });
+
+test("documented manufacturer specifications appear without claiming stock", async ({ page }) => {
+  await page.goto("/products/pioneer-ts-w3254-sub");
+  await expect(page.getByRole("heading", { name: "Technical Specifications" })).toBeVisible();
+  await expect(page.getByText("400 W", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Single 4 Ohm (4 Ω SVC)", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Check availability").first()).toBeVisible();
+});

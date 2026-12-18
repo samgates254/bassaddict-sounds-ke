@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.catalog.models import Category, Product, PriceType, StockStatus
+from apps.catalog.manufacturer_specs import apply_manufacturer_specs
 from apps.services.models import Service
 from apps.core.models import BusinessSettings
 
@@ -1007,6 +1008,8 @@ class Command(BaseCommand):
                     featured=pdata["featured"],
                     active=True,
                 )
+                if apply_manufacturer_specs(prod):
+                    prod.save(update_fields=["specifications", "specification_source", "specifications_verified"])
                 self.stdout.write(f"  Created product: {prod.name}")
 
         self.stdout.write("Processing workshop services...")

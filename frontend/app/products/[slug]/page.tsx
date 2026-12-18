@@ -32,7 +32,7 @@ export async function generateMetadata({
   if (!product.ok) return { title: "Product" };
   const name = [product.data.brand, product.data.name].filter(Boolean).join(" ");
   const description =
-    product.data.description ||
+    (product.data.specifications_verified && product.data.description) ||
     `${name} from Bassaddict Sounds KE. Genuine equipment, showroom auditioning and installation on Luthuli Avenue, Nairobi.`;
   const photo = catalogImages(slug, name || "Product", product.data.images)[0];
   return pageMetadata({
@@ -203,13 +203,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             {/* Description */}
             <div className="mt-10 border-t border-white/10 pt-6">
               <h2 className="font-display text-lg font-semibold text-white">Equipment Overview</h2>
+              {!product.specifications_verified && <p className="catalog-notice">Catalog details await workshop verification. Confirm technical specifications before installation.</p>}
               {product.description ? (
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-stone-300">
                   {product.description}
                 </p>
               ) : (
                 <p className="mt-3 text-sm text-stone-400">
-                  Detailed technical specifications for this unit are catalogued below.
+                  Ask the workshop for details about this equipment.
                 </p>
               )}
             </div>
@@ -310,7 +311,7 @@ function Specs({ value }: { value: unknown }) {
   ) {
     return (
       <p className="mt-4 text-xs text-stone-400">
-        Inquire on WhatsApp or visit our Luthuli showroom for detailed bench test specifications.
+        Verified specifications are not available. Ask the workshop to confirm this equipment’s technical details.
       </p>
     );
   }

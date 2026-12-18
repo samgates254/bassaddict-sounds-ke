@@ -42,6 +42,9 @@ class ProductListSerializer(serializers.ModelSerializer):
             "featured",
             "primary_image",
             "specifications",
+            "specifications_verified",
+            "availability_verified",
+            "public_price_verified",
             "warranty_summary",
         )
 
@@ -68,6 +71,9 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "category",
             "description",
             "specifications",
+            "specifications_verified",
+            "availability_verified",
+            "public_price_verified",
             "warranty_summary",
             "public_price",
             "price_type",

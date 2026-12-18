@@ -117,3 +117,70 @@ class CatalogApiTests(APITestCase):
         self.assertEqual(response.data[0]["model_number"], "TA-1")
         self.assertEqual(response.data[0]["price"], "44000.00")
         self.assertNotIn("43000.00", str(response.data))
+
+    def test_catalog_confirmation_flags_are_public_without_internal_source(self):
+        self.product.specifications_verified = True
+        self.product.specification_source = "Workshop measurement sheet"
+        self.product.availability_verified = True
+        self.product.public_price_verified = True
+        self.product.full_clean()
+        self.product.save()
+        response = self.client.get(reverse("product-detail", args=[self.product.slug]))
+        self.assertTrue(response.data["specifications_verified"])
+        self.assertTrue(response.data["availability_verified"])
+        self.assertTrue(response.data["public_price_verified"])
+        self.assertNotIn("specification_source", response.data)
+
+    def test_editing_confirmed_values_requires_reconfirmation(self):
+        self.product.specifications_verified = True
+        self.product.specification_source = "Manufacturer manual"
+        self.product.availability_verified = True
+        self.product.public_price_verified = True
+        self.product.save()
+        self.product.specifications = {"RMS Power": "100 W"}
+        self.product.stock_status = "LOW_STOCK"
+        self.product.public_price = Decimal("49000.00")
+        self.product.save(update_fields=["specifications", "stock_status", "public_price"])
+        self.product.refresh_from_db()
+        self.assertFalse(self.product.specifications_verified)
+        self.assertFalse(self.product.availability_verified)
+        self.assertFalse(self.product.public_price_verified)
+        self.product.specifications_verified = True
+        self.product.save()
+        self.product.refresh_from_db()
+        self.assertTrue(self.product.specifications_verified)
+
+    def test_specification_confirmation_requires_a_source(self):
+        from django.core.exceptions import ValidationError
+        self.product.specifications_verified = True
+        with self.assertRaises(ValidationError):
+            self.product.full_clean()
+
+    def test_manufacturer_verification_preview_and_apply_preserve_owner_data(self):
+        from io import StringIO
+        from django.core.management import call_command
+        product = Product.objects.create(name="Pioneer sub", slug="pioneer-ts-w3254-sub", brand="Pioneer",
+            model_number="TS-W32S4", category=self.category, specifications={"Old": "Value"},
+            price_type=PriceType.ON_REQUEST)
+        output = StringIO()
+        call_command("verify_manufacturer_catalog", "--replace-unverified", stdout=output)
+        product.refresh_from_db()
+        self.assertEqual(product.specifications, {"Old": "Value"})
+        call_command("verify_manufacturer_catalog", "--apply", stdout=StringIO())
+        product.refresh_from_db()
+        self.assertFalse(product.specifications_verified)
+        call_command("verify_manufacturer_catalog", "--apply", "--replace-unverified", stdout=StringIO())
+        product.refresh_from_db()
+        self.assertTrue(product.specifications_verified)
+        self.assertEqual(product.specifications["RMS power"], "400 W")
+        self.assertIn("pioneer-car.eu", product.specification_source)
+        self.assertIsNone(product.public_price)
+        self.assertFalse(product.availability_verified)
+        product.specifications = {"Workshop": "Verified"}
+        product.specification_source = "Workshop manual"
+        product.save()
+        product.specifications_verified = True
+        product.save()
+        call_command("verify_manufacturer_catalog", "--apply", "--replace-unverified", stdout=StringIO())
+        product.refresh_from_db()
+        self.assertEqual(product.specifications, {"Workshop": "Verified"})

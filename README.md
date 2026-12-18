@@ -125,3 +125,21 @@ The suite builds the storefront and starts isolated local servers on ports
 path. Fixture accounts and fitment records exist only in that database. Set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium executable.
 GitHub Actions runs the Django checks, frontend checks and browser journeys.
+
+## Catalog verification
+
+Existing catalog values remain stored after migration. In Django Admin, confirm
+specifications against a manufacturer document or workshop measurement and enter
+the source before marking them verified. Confirm stock and public pricing
+separately. The storefront uses confirmed values for technical comparisons,
+availability and system estimates. Editing a confirmed value clears its
+confirmation, which can be restored after review. Private customer prices remain
+separate.
+
+A small set of exact Pioneer models includes source references from the
+manufacturer's documentation in `apps/catalog/manufacturer_specs.py`. New
+catalog seeds use these specifications. For an existing database, preview
+`python manage.py verify_manufacturer_catalog --replace-unverified` from
+`backend/`. Add `--apply` after reviewing the proposals to replace unverified
+specifications for matching models. Already verified records are skipped.
+This command never changes stock or prices.

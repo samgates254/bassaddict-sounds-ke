@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { displayImage } from "@/lib/product-assets";
+import { storefrontProduct } from "@/lib/catalog-verification";
 
 import { apiGet, type ApiResult } from "@/lib/api/client";
 import type { Category, CustomerPrice, ProductDetail, ProductListItem } from "@/lib/api/types";
@@ -36,11 +37,11 @@ export async function getProducts(filters: ProductFilters = {}): Promise<ApiResu
   }
   const result = await loadProducts(params.toString());
   if (result.ok && Array.isArray(result.data)) {
-    return { ...result, data: result.data.map(p=>({...p, primary_image:displayImage(p)})) };
+    return { ...result, data: result.data.map(p=>storefrontProduct({...p, primary_image:displayImage(p)})) };
   }
 
   // Filter local fallback items
-  let items = [...FALLBACK_PRODUCT_LIST_ITEMS];
+  let items = FALLBACK_PRODUCT_LIST_ITEMS.map(storefrontProduct);
   if (filters.category) {
     items = items.filter((p) => p.category.slug === filters.category);
   }
@@ -62,13 +63,13 @@ export async function getProducts(filters: ProductFilters = {}): Promise<ApiResu
 export const getProduct = cache(async (slug: string): Promise<ApiResult<ProductDetail>> => {
   const result = await apiGet<ProductDetail>(`/products/${encodeURIComponent(slug)}/`);
   if (result.ok) {
-    return result;
+    return { ...result, data: storefrontProduct(result.data) };
   }
   if (result.status === 404) return result;
   // If the backend is unavailable, check the local snapshot
   const found = FALLBACK_PRODUCTS.find((p) => p.slug === slug);
   if (found) {
-    return { ok: true, data: { ...found, stock_status: "CHECK" }, isFallback: true };
+    return { ok: true, data: storefrontProduct({ ...found, stock_status: "CHECK" }), isFallback: true };
   }
   return result;
 });

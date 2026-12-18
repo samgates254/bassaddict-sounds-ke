@@ -48,6 +48,9 @@ export type ProductListItem = {
   featured: boolean;
   primary_image: ProductImage | null;
   specifications?: unknown;
+  specifications_verified?: boolean;
+  availability_verified?: boolean;
+  public_price_verified?: boolean;
   warranty_summary?: string;
 };
 

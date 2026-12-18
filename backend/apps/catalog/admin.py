@@ -59,6 +59,8 @@ class ProductAdmin(admin.ModelAdmin):
                 ),
             },
         ),
+        ("Verification", {"fields": ("specifications_verified", "specification_source", "availability_verified", "public_price_verified"),
+                          "description": "Confirm each field only after checking the workshop or manufacturer record."}),
         ("Price and stock", {"fields": ("price_type", "public_price", "stock_status")}),
         ("Visibility", {"fields": ("featured", "active")}),
     )

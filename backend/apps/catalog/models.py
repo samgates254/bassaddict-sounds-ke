@@ -60,6 +60,18 @@ class Product(models.Model):
         blank=True,
         help_text="Owner-entered product attributes. Do not invent specifications.",
     )
+    specifications_verified = models.BooleanField(
+        default=False, help_text="Confirm the specifications against a manufacturer document or workshop measurement."
+    )
+    specification_source = models.CharField(
+        max_length=500, blank=True, help_text="Document URL, model manual or workshop measurement reference."
+    )
+    availability_verified = models.BooleanField(
+        default=False, help_text="Confirm the current stock status before displaying it in the storefront."
+    )
+    public_price_verified = models.BooleanField(
+        default=False, help_text="Confirm the public price before using it in system estimates."
+    )
     public_price = models.DecimalField(
         "public price (KES)",
         max_digits=12,
@@ -103,9 +115,38 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        # Editing confirmed data requires a fresh confirmation after the edit.
+        fields = {
+            "specifications_verified": ("specifications", "specification_source"),
+            "availability_verified": ("stock_status",),
+            "public_price_verified": ("public_price", "price_type"),
+        }
+        if self.pk:
+            update_fields = kwargs.get("update_fields")
+            previous = type(self).objects.filter(pk=self.pk).values(
+                *fields, *(field for group in fields.values() for field in group)
+            ).first()
+            if previous:
+                invalidated = set()
+                for flag, related in fields.items():
+                    if not previous[flag]:
+                        continue
+                    if any((update_fields is None or field in update_fields)
+                           and previous[field] != getattr(self, field) for field in related):
+                        setattr(self, flag, False)
+                        invalidated.add(flag)
+                if update_fields is not None and invalidated:
+                    kwargs["update_fields"] = set(update_fields) | invalidated
+        return super().save(*args, **kwargs)
+
     def clean(self):
         super().clean()
         errors = {}
+        if self.specifications_verified and (not self.specifications or not self.specification_source.strip()):
+            errors["specification_source"] = "Add a source for the verified specifications."
+        if self.public_price_verified and (self.price_type != PriceType.FIXED or self.public_price is None):
+            errors["public_price_verified"] = "Confirm a fixed public price first."
         if self.price_type == PriceType.FIXED and self.public_price is None:
             errors["public_price"] = "A fixed price requires a public price."
         if self.public_price is not None and self.public_price < 0:
