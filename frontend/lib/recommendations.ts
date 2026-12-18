@@ -1,5 +1,6 @@
 import type { ProductListItem } from "./api/types";
 import { findSpec } from "./specifications.ts";
+import { storefrontProduct } from "./catalog-verification.ts";
 
 const priorities: Record<string, string[]> = {
   "Daily Driver": ["speaker", "head unit"],
@@ -25,18 +26,32 @@ export function equipmentKind(p:ProductListItem) {
   return kinds.find(([,pattern])=>pattern.test(p.name))?.[0]
     || kinds.find(([,pattern])=>pattern.test(p.category.name))?.[0] || "";
 }
+export function budgetCeiling(budget:string):number|null {
+  if(budget==="Under KSh 20,000")return 19999.99;
+  if(budget==="KSh 20,000–50,000")return 50000;
+  if(budget==="KSh 50,000–100,000")return 100000;
+  if(/^KSh [1-9][0-9]{0,8}$/.test(budget))return Number(budget.slice(4));
+  return null;
+}
+
+function confirmedPrice(product:ProductListItem):number|null {
+  if(product.public_price_verified!==true||product.price_type!=="FIXED"||!product.public_price?.trim())return null;
+  const amount=Number(product.public_price);
+  return Number.isFinite(amount)&&amount>0?amount:null;
+}
+
 export function recommendEquipment(products:ProductListItem[], options:{
   goal:string;budget:string;installation:string[];verifiedSlugs:string[];
   existingEquipment?:Partial<Record<"head_unit"|"speakers"|"amplifier"|"subwoofer"|"dsp",string>>;
 }) {
   const order=priorities[options.goal]||[];
-  const ceiling=options.budget==="Under KSh 20,000"?20000:options.budget==="KSh 20,000–50,000"?50000:options.budget==="KSh 50,000–100,000"?100000:/^KSh [1-9][0-9]{0,8}$/.test(options.budget)?Number(options.budget.slice(4)):Infinity;
+  const ceiling=budgetCeiling(options.budget)??Infinity;
   const verified=new Set(options.verifiedSlugs);
-  const ranked=products.flatMap(product=>{
+  const ranked=products.map(storefrontProduct).flatMap(product=>{
     const kind=equipmentKind(product);
     const rank=order.indexOf(kind);
     if(rank<0||product.stock_status==="OUT_OF_STOCK")return [];
-    const price=product.price_type==="FIXED"&&product.public_price!==null?Number(product.public_price):null;
+    const price=confirmedPrice(product);
     if(price!==null&&Number.isFinite(price)&&price>ceiling)return [];
     const reasons=[`${kind[0].toUpperCase()+kind.slice(1)} for ${options.goal}`];
     const existingKey=({ "head unit":"head_unit",speaker:"speakers",component:"speakers",amplifier:"amplifier",subwoofer:"subwoofer",processor:"dsp" } as Record<string,keyof NonNullable<typeof options.existingEquipment>>)[kind];
@@ -55,4 +70,42 @@ export function recommendEquipment(products:ProductListItem[], options:{
   const groups=order.map(kind=>ranked.filter(r=>r.kind===kind));
   const diversified=Array.from({length:Math.max(0,...groups.map(g=>g.length))},(_,i)=>groups.flatMap(g=>g[i]?[g[i]]:[])).flat();
   return diversified.map(({product,kind,reasons})=>({product,kind,reasons}));
+}
+
+export function systemBudgetStatus(products:ProductListItem[], selected:{slug:string;quantity:number}[], budget:string) {
+  const ceiling=budgetCeiling(budget);
+  const bySlug=new Map(products.map(p=>[p.slug,p]));
+  let knownCost=0, unknownPrices=false;
+  for(const item of selected){
+    const product=bySlug.get(item.slug);
+    const price=product?confirmedPrice(product):null;
+    if(price===null||!Number.isInteger(item.quantity)||item.quantity<1){unknownPrices=true;continue;}
+    knownCost+=price*item.quantity;
+  }
+  return {knownCost,unknownPrices,overBudget:ceiling!==null&&knownCost>ceiling,ceiling};
+}
+
+/** Screen a complementary shortlist against the known equipment cost of the whole brief.
+ * Unpriced equipment remains eligible, with an explicit incomplete-budget warning.
+ */
+export function recommendSystem(products:ProductListItem[], options:Parameters<typeof recommendEquipment>[1],
+  selected:{slug:string;quantity:number}[], limit=4) {
+  const status=systemBudgetStatus(products,selected,options.budget);
+  const bySlug=new Map(products.map(p=>[p.slug,p]));
+  const selectedSlugs=new Set(selected.map(i=>i.slug));
+  const selectedKinds=new Set(selected.flatMap(i=>{const p=bySlug.get(i.slug);return p?[equipmentKind(p)]:[];}));
+  let {knownCost,unknownPrices}=status;
+  const {ceiling,overBudget}=status;
+  const suggestions:ReturnType<typeof recommendEquipment>=[];
+  if(!overBudget)for(const candidate of recommendEquipment(products,options)){
+    if(suggestions.length>=limit)break;
+    if(selectedSlugs.has(candidate.product.slug)||selectedKinds.has(candidate.kind))continue;
+    const price=confirmedPrice(candidate.product);
+    if(price!==null&&ceiling!==null&&knownCost+price>ceiling)continue;
+    if(price===null)unknownPrices=true;
+    else knownCost+=price;
+    selectedKinds.add(candidate.kind);
+    suggestions.push(candidate);
+  }
+  return {suggestions,unknownPrices,overBudget,hasCeiling:ceiling!==null};
 }

@@ -9,7 +9,7 @@ import { saveSystemAction } from "@/lib/systems/actions";
 import type { GarageVehicle } from "@/lib/api/garage";
 import type { SavedSystemRecord } from "@/lib/api/systems";
 import { findSpec } from "@/lib/specifications";
-import { equipmentKind, recommendEquipment } from "@/lib/recommendations";
+import { equipmentKind, recommendSystem, systemBudgetStatus } from "@/lib/recommendations";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ClipboardCopy, MessageCircle, RotateCcw, Save } from "lucide-react";
 import { useCart, type CartItem } from "@/context/cart-context";
@@ -71,7 +71,8 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
   const categories=[...new Set(products.map(p=>p.category.name))].sort();
   const matches=products.filter(p=>(!category||p.category.name===category)&&[p.name,p.brand,p.model_number,p.category.name,JSON.stringify(p.specifications||{})].join(" ").toLowerCase().includes(search.toLowerCase()));
   const matchedFitments=fitments.filter(f=>fitmentMatch(f,vehicle)==="exact");
-  const suggested=recommendEquipment(products,{goal,budget,installation,verifiedSlugs:matchedFitments.flatMap(f=>f.equipment),existingEquipment:existing}).slice(0,4);
+  const recommendation=recommendSystem(products,{goal,budget,installation,verifiedSlugs:matchedFitments.flatMap(f=>f.equipment),existingEquipment:existing},cart.items);
+  const suggested=recommendation.suggestions;
   useEffect(()=>{
     if(initialSystem){
       setGarageId(initialSystem.garage_vehicle||undefined);
@@ -116,11 +117,19 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
   }catch{setNotice("No valid saved system found on this device.");}}
   function clear(){setExisting({...emptyEquipment});setSpace("");setManualBudget("");setGarageId(undefined);setSystemId(undefined);setSystemName("My audio system");setReplace(null);setVehicle({make:"",model:"",year:"",variant:""});setGoal(goals[0]);setBudget(budgets[4]);setInstallation([installs[1]]);setNotes("");cart.clearCart();setStep(0);setNotice("System cleared.");}
   const priced=cart.items.map(i=>({quantity:i.quantity,product:products.find(p=>p.slug===i.slug)}));
-  const knownTotal=priced.reduce((sum,i)=>sum+(i.product?.price_type==="FIXED"&&i.product.public_price!==null?Number(i.product.public_price)*i.quantity:0),0);
-  const unknownPrices=priced.some(i=>i.product?.price_type!=="FIXED"||i.product.public_price===null);
+  const budgetStatus=systemBudgetStatus(products,cart.items,budget);
+  const knownTotal=budgetStatus.knownCost;
+  const unknownPrices=budgetStatus.unknownPrices;
   const selectedKinds=new Set(priced.flatMap(i=>i.product?[equipmentKind(i.product)]:[]));
   const reviewItems=goal==="Deep Bass"?["subwoofer","amplifier"]:goal==="Sound Quality"?["component","amplifier"]:["speaker","head unit"];
-  const missing=reviewItems.filter(k=>!selectedKinds.has(k));
+  const existingKinds=new Set([
+    ...(existing.head_unit?["head unit"]:[]),
+    ...(existing.speakers?["speaker"]:[]),
+    ...(existing.amplifier?["amplifier"]:[]),
+    ...(existing.subwoofer?["subwoofer"]:[]),
+    ...(existing.dsp?["processor"]:[]),
+  ]);
+  const missing=reviewItems.filter(k=>!selectedKinds.has(k)&&!existingKinds.has(k));
   const brief=[ "Hello Bassaddict Sounds KE, please quote my audio system.",
     `Vehicle: ${[vehicle.make,vehicle.model,vehicle.year,vehicle.variant].filter(Boolean).join(" ")||"Workshop assessment"}`,
     `Current equipment: ${equipmentFields.filter(k=>existing[k]).map(k=>k.replaceAll("_"," ")+": "+existing[k]).join(", ")||"Not recorded"}`,
@@ -164,10 +173,11 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
           <p>{p.equipment.map(s=>products.find(x=>x.slug===s)?.name||s).join(", ")}</p>
           <button className="audio-outline" onClick={()=>{p.equipment.forEach(s=>{const item=products.find(x=>x.slug===s);if(item)add(item);});}}>Add package equipment</button>
         </article>)}
-        {!search&&!category&&suggested.length>0&&<div className="suggestion-note"><strong>Suggested equipment for {goal}</strong><p>Individual items are screened against known prices. The workshop confirms the complete system and final quote.</p><div className="suggestion-grid">{suggested.map(({product:p,reasons})=><article key={p.slug}>
+        {!search&&!category&&suggested.length>0&&<div className="suggestion-note"><strong>Suggested equipment for {goal}</strong><p>The shortlist accounts for selected equipment and verified prices. {recommendation.unknownPrices?"Some prices need a quote, so the full budget remains unconfirmed.":"The workshop confirms the final quote and installation costs."}</p><div className="suggestion-grid">{suggested.map(({product:p,reasons})=><article key={p.slug}>
           {p.primary_image&&<img src={p.primary_image.image_url} alt="" loading="lazy"/>}<div><strong>{p.name}</strong><ul>{reasons.map(r=><li key={r}>{r}</li>)}</ul></div>
           <button className="audio-outline" onClick={()=>add(p)}>Add suggestion</button>
         </article>)}</div></div>}
+        {step===2&&recommendation.overBudget&&<p className="suggestion-note" role="status">Selected equipment with verified prices exceeds your budget. Review your selections or adjust the budget.</p>}
         {goal==="Premium Custom Build"&&<p className="audio-muted">Custom builds need workshop design. Include enclosure and installation preferences in your brief.</p>}
         {replace&&<div className="suggestion-note">Choose a replacement for {cart.items.find(i=>i.slug===replace)?.name}.<button className="audio-outline" onClick={()=>setReplace(null)}>Cancel replacement</button></div>}
         <div className="builder-products">{matches.length?matches.map(p=><article key={p.slug}>
@@ -203,6 +213,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
       </div>
       {equipmentFields.some(k=>existing[k])&&<p className="audio-muted">Existing equipment: {equipmentFields.filter(k=>existing[k]).map(k=>existing[k]).join(", ")}</p>}
       {space&&<p className="audio-muted">Space notes: {space}</p>}
+      {budgetStatus.overBudget&&<p className="suggestion-note" role="status">Verified equipment costs exceed the selected budget.</p>}
       {knownTotal>0&&<p>Known equipment subtotal · KSh {knownTotal.toLocaleString("en-KE")}{unknownPrices?" + items on request":""}</p>}
       {missing.length>0&&<p className="audio-muted">Review whether your existing system covers {missing.join(", ")}.</p>}
       <p className="audio-muted">Fitment, installation costs and final pricing require workshop confirmation.</p>

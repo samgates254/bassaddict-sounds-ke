@@ -361,3 +361,18 @@ test("product and category pages publish safe catalog structured data", async ({
   const category = (await readSchemas()).find(s => s["@type"] === "ItemList");
   expect(category?.itemListElement.length).toBeGreaterThan(0);
 });
+
+test("builder suggestions update as equipment is selected", async ({ page }) => {
+  await page.goto("/build");
+  await page.getByRole("button", { name: "02 Sound & budget" }).click();
+  await page.getByRole("button", { name: "Deep Bass" }).click();
+  await page.getByRole("spinbutton", { name: "Custom budget (KSh)" }).fill("20000");
+  await page.getByRole("button", { name: "03 Equipment" }).click();
+  const suggestions = page.locator(".suggestion-note").filter({ hasText: "Suggested equipment for Deep Bass" });
+  await expect(suggestions).toBeVisible();
+  const first = suggestions.locator("article").first();
+  const name = await first.locator("strong").innerText();
+  await first.getByRole("button", { name: "Add suggestion" }).click();
+  await expect(suggestions.locator("article").filter({ hasText: name })).toHaveCount(0);
+  await expect(page.locator(".summary-product").filter({ hasText: name })).toHaveCount(1);
+});
