@@ -45,3 +45,12 @@ class GaragePrivacyTests(APITestCase):
         payload = {"uid": uid, "token": token, "password": "AnotherStrongPass456!"}
         self.assertEqual(self.client.post("/api/v1/auth/password-reset/confirm/", payload).status_code, 200)
         self.assertEqual(self.client.post("/api/v1/auth/password-reset/confirm/", payload).status_code, 400)
+
+    def test_installation_cannot_reference_another_customers_vehicle(self):
+        payload = {"enquiry_type": "INSTALLATION", "message": "Request", "quantity": 1,
+                   "garage_vehicle": self.other.pk}
+        self.assertEqual(self.client.post("/api/v1/enquiries/", payload).status_code, 400)
+        vehicle = GarageVehicle.objects.create(customer=self.a, make="Toyota", model="Axio", year=2016)
+        response = self.client.post("/api/v1/enquiries/", {**payload, "garage_vehicle": vehicle.pk})
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(self.client.get("/api/v1/me/enquiries/").data[0]["garage_vehicle"], vehicle.pk)

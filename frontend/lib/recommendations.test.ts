@@ -18,3 +18,10 @@ test("excludes unavailable and over-budget items, prioritizes verified fitment",
   assert.deepEqual(result.map(r=>r.product.slug),["d","c"]);
   assert.ok(result[0].reasons.includes("Verified vehicle fitment record"));
 });
+test("accounts for existing equipment and custom budget",()=>{
+  const p=[product("sub","Subwoofer","Subwoofers",{price_type:"FIXED",public_price:"12000"}),
+    product("amp","Mono amplifier","Amplifiers",{price_type:"FIXED",public_price:"25000"})];
+  const result=recommendEquipment(p,{goal:"Deep Bass",budget:"KSh 20000",installation:[],verifiedSlugs:[],existingEquipment:{subwoofer:"Existing sub"}});
+  assert.deepEqual(result.map(r=>r.product.slug),["sub"]);
+  assert.ok(result[0].reasons.some(r=>r.includes("existing equipment")));
+});

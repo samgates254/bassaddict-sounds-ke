@@ -3,10 +3,11 @@
 import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 
 import Link from "next/link";
+import { QuoteContextFields } from "@/components/quote-context-fields";
 import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
-import { cartEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
+import { cartEnquiryMessage, whatsappHref, quoteContextMessage } from "@/lib/whatsapp";
 import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, MessageCircle, ShieldCheck, Wrench, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -19,6 +20,7 @@ export default function CartPage() {
     itemCount,
     totalPrice,
     hasUnpricedItems,
+    quote,
     notes,
     setNotes,
   } = useCart();
@@ -32,7 +34,7 @@ export default function CartPage() {
 
   const whatsappNumber = CANONICAL_WHATSAPP_NUMBER;
   const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, notes].filter(Boolean).join("\n\n"));
+  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, quoteContextMessage(quote), notes].filter(Boolean).join("\n\n"));
 
   return (
     <div className="site py-12 sm:py-20">
@@ -62,6 +64,7 @@ export default function CartPage() {
       </div>
 
       <QuoteTools/>
+      <QuoteContextFields/>
       <label className="audio-label">Vehicle, goals and quote notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)}/></label>
       {items.length === 0 && !notes ? (
         <div className="glass-panel mt-12 flex flex-col items-center justify-center p-12 text-center sm:p-20">

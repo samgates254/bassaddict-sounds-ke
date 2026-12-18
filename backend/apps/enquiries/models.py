@@ -26,6 +26,8 @@ class EnquiryStatus(models.TextChoices):
 
 
 class Enquiry(models.Model):
+    garage_vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="enquiries")
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -112,6 +114,8 @@ class Enquiry(models.Model):
     def clean(self):
         super().clean()
         errors = {}
+        if self.garage_vehicle_id and self.garage_vehicle.customer_id != self.customer_id:
+            errors["garage_vehicle"] = "Vehicle must belong to the enquiry customer."
         if self.quantity is not None and self.quantity < 1:
             errors["quantity"] = "Quantity must be at least 1."
         if self.offered_price is not None and self.offered_price < 0:

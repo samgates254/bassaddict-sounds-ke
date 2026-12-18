@@ -1,3 +1,4 @@
+import { BusinessSchema } from "@/components/business-schema";
 import { PremiumHome } from "@/components/storefront/premium-home";
 import { getInstallations } from "@/lib/api/workshop";
 import { getBusiness } from "@/lib/api/business";
@@ -19,6 +20,8 @@ export default async function HomePage() {
   const services = servicesResult.ok ? servicesResult.data : [];
 
   return (
+    <>
+    <BusinessSchema business={business}/>
     <PremiumHome
       installations={installations.ok?installations.data:[]}
       catalogFallback={productsResult.ok && productsResult.isFallback === true}
@@ -27,5 +30,6 @@ export default async function HomePage() {
       products={products}
       services={services}
     />
+    </>
   );
 }

@@ -21,6 +21,7 @@ class EnquirySerializer(serializers.ModelSerializer):
             "product",
             "quantity",
             "vehicle",
+            "garage_vehicle",
             "location",
             "message",
             "status",
@@ -34,6 +35,12 @@ class EnquirySerializer(serializers.ModelSerializer):
 
 
 class EnquiryCreateSerializer(serializers.ModelSerializer):
+    def validate_garage_vehicle(self, value):
+        user = self.context["request"].user
+        if value and value.customer_id != user.pk:
+            raise serializers.ValidationError("Vehicle is unavailable.")
+        return value
+
     product = serializers.SlugRelatedField(
         slug_field="slug",
         queryset=Product.objects.all(),
@@ -48,6 +55,7 @@ class EnquiryCreateSerializer(serializers.ModelSerializer):
             "product",
             "quantity",
             "vehicle",
+            "garage_vehicle",
             "location",
             "message",
         )

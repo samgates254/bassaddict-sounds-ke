@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Bassaddict Sounds KE",
     locale: "en_KE",
+    images: [{url:"/images/hero/candidate-1-hero-bg.webp",alt:"Bassaddict Sounds KE automotive audio"}],
     title: "Bassaddict Sounds KE | Pro Sound. Built To Move You.",
     description:
       "Premium car audio systems, active subwoofers, and custom vehicle sound fabrication on Luthuli Avenue, Nairobi.",

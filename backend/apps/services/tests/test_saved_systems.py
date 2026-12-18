@@ -11,12 +11,17 @@ class SavedSystemTests(TestCase):
         client = APIClient()
         url = "/api/v1/me/systems/"
         self.assertEqual(client.get(url).status_code, 401)
+        from apps.accounts.models import GarageVehicle
+        foreign_vehicle = GarageVehicle.objects.create(customer=other, make="Toyota", model="Vitz", year=2020)
         client.force_authenticate(owner)
         draft = {"name": "My system", "vehicle": {"make": "Toyota", "model": "Axio", "year": "2016", "variant": ""},
                  "goal": "Deep Bass", "budget": "Need Expert Advice", "installation": ["Professional installation"],
                  "items": [], "notes": ""}
-        response = client.post(url, draft, format="json")
+        self.assertEqual(client.post(url, {**draft, "garage_vehicle": foreign_vehicle.pk}, format="json").status_code, 400)
+        self.assertEqual(client.post(url, {**draft, "existing_equipment": {"unknown": "x"}}, format="json").status_code, 400)
+        response = client.post(url, {**draft, "existing_equipment": {"head_unit": "Factory"}, "installation_space": "Under seat"}, format="json")
         self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["existing_equipment"]["head_unit"], "Factory")
         detail = f'{url}{response.data["id"]}/'
         client.force_authenticate(other)
         self.assertEqual(client.get(url).data, [])

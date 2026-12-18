@@ -3,6 +3,8 @@ import { apiGet } from "@/lib/api/client";
 export type SystemDraft = {
   name: string;
   garage_vehicle?: number | null;
+  existing_equipment?: Partial<Record<"head_unit"|"speakers"|"amplifier"|"subwoofer"|"dsp",string>>;
+  installation_space?: string;
   vehicle: {make:string;model:string;year:string;variant:string};
   goal: string;
   budget: string;

@@ -1,4 +1,5 @@
 "use client";
+import { quoteSpecs } from "@/lib/quote-specs";
 import { useRef } from "react";
 import Link from "next/link";
 import type { ProductListItem } from "@/lib/api/types";
@@ -15,6 +16,6 @@ export function QuickView({product:p}:{product:ProductListItem}){
  <p>{p.model_number||"Model unknown"} · {stockLabel(p.stock_status)}</p>
  <p>RMS {findSpec(p.specifications,"rms")} · Impedance {findSpec(p.specifications,"impedance")}</p>
  <div className="audio-actions"><Link className="audio-outline" href={`/products/${p.slug}`}>Details</Link>
- <button className="audio-primary" onClick={()=>{addItem({slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number});dialog.current?.close();}}>Add to system</button>
+ <button className="audio-primary" onClick={()=>{addItem({slug:p.slug,name:p.name,brand:p.brand,price:p.public_price,image_url:p.primary_image?.image_url||null,model_number:p.model_number,specs:quoteSpecs(p.specifications)});dialog.current?.close();}}>Add to system</button>
  <button className="audio-outline" onClick={()=>dialog.current?.close()}>Close</button></div></dialog></>;
 }

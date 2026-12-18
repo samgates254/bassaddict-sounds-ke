@@ -86,6 +86,7 @@ export type Enquiry = {
   product: string | null;
   quantity: number;
   vehicle: string;
+  garage_vehicle?: number | null;
   location: string;
   message: string;
   status: "NEW" | "CONTACTED" | "AWAITING" | "CONFIRMED" | "IN_PROGRESS" | "QUOTED" | "COMPLETED" | "CANCELLED";

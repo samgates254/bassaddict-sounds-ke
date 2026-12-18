@@ -139,7 +139,7 @@ export function generalEnquiryMessage() {
 
 
 export function cartEnquiryMessage(
-  items: { name: string; quantity: number; price?: string | null; slug?: string; model_number?: string }[],
+  items: { name: string; quantity: number; price?: string | null; slug?: string; model_number?: string; brand?:string; specs?:{rms?:string;impedance?:string} }[],
   origin = ""
 ) {
   // Defensively filter valid items with positive quantity
@@ -161,7 +161,9 @@ export function cartEnquiryMessage(
     const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
     const modelStr = item.model_number ? ` [Model: ${item.model_number}]` : "";
     const itemLink = item.slug && origin ? ` (${origin}/products/${item.slug})` : "";
-    lines.push(`${idx + 1}. ${qty}x ${item.name}${modelStr}${itemLink}`);
+    const brand=item.brand&&!item.name.toLowerCase().includes(item.brand.toLowerCase())?` · ${item.brand}`:"";
+    const specs=[item.specs?.rms?`RMS: ${item.specs.rms}`:"",item.specs?.impedance?`Impedance: ${item.specs.impedance}`:""].filter(Boolean).join(", ");
+    lines.push(`${idx + 1}. ${qty}x ${item.name}${brand}${modelStr}${itemLink}${specs?"\n   "+specs:""}`);
   });
 
   lines.push("");
@@ -169,4 +171,9 @@ export function cartEnquiryMessage(
   lines.push("Thank you.");
 
   return lines.join("\n");
+}
+
+export function quoteContextMessage(quote:{vehicle:string;goal:string;budget:string;installation:string}) {
+  return [["Vehicle",quote.vehicle],["Sound goal",quote.goal],["Budget",quote.budget],["Installation",quote.installation]]
+    .filter(([,value])=>value.trim()).map(([label,value])=>label+": "+value.trim()).join("\n");
 }

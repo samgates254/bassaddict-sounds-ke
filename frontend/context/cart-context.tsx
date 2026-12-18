@@ -10,9 +10,14 @@ export type CartItem = {
   image_url: string | null;
   quantity: number;
   model_number?: string;
+  specs?: {rms?:string;impedance?:string};
 };
 
+export type QuoteContext = { vehicle:string; goal:string; budget:string; installation:string };
+const emptyQuote:QuoteContext={vehicle:"",goal:"",budget:"",installation:""};
 type CartContextType = {
+  quote:QuoteContext;
+  setQuote:(value:QuoteContext)=>void;
   items: CartItem[];
   addItem: (product: Omit<CartItem, "quantity">, quantity?: number, showDrawer?: boolean) => void;
   replaceItems: (items: CartItem[]) => void;
@@ -76,17 +81,23 @@ function sanitizeCartItem(raw: unknown): CartItem | null {
     image_url,
     quantity,
     ...(model_number ? { model_number } : {}),
+    ...(obj.specs&&typeof obj.specs==="object"?{specs:Object.fromEntries(
+      ["rms","impedance"].flatMap(key=>{const value=(obj.specs as Record<string,unknown>)[key];return typeof value==="string"?[[key,value.slice(0,100)]]:[];})
+    )}:{}),
   };
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [notes, setNotes] = useState("");
+  const [quote,setQuote]=useState<QuoteContext>(emptyQuote);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
+      const savedQuote=JSON.parse(localStorage.getItem("bassaddict_quote_context")||"null");
+      if(savedQuote&&typeof savedQuote==="object")setQuote(Object.fromEntries(Object.keys(emptyQuote).map(k=>[k,typeof savedQuote[k]==="string"?savedQuote[k].slice(0,1000):""])) as QuoteContext);
       setNotes(localStorage.getItem("bassaddict_quote_notes") || "");
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -109,10 +120,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
       localStorage.setItem("bassaddict_quote_notes", notes);
+      localStorage.setItem("bassaddict_quote_context",JSON.stringify(quote));
     } catch {
       // Storage quota or privacy sandbox errors
     }
-  }, [items, notes, mounted]);
+  }, [items, notes, quote, mounted]);
 
   const addItem = (product: Omit<CartItem, "quantity">, quantity = 1, showDrawer = true) => {
     const rawQty = Math.floor(Number(quantity) || 1);
@@ -159,6 +171,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = () => {
     setItems([]);
     setNotes("");
+    setQuote({...emptyQuote});
   };
 
   const openCart = () => setIsCartOpen(true);
@@ -187,6 +200,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        quote,setQuote,
         addItem,
         replaceItems: (next) => setItems(next.map(sanitizeCartItem).filter((item): item is CartItem => item !== null)),
         removeItem,

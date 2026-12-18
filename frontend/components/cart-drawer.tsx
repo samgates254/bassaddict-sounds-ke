@@ -8,7 +8,7 @@ import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, MessageCircle } from "
 import { QuoteTools } from "@/components/quote-tools";
 import { useCart } from "@/context/cart-context";
 import { formatKes } from "@/lib/format";
-import { whatsappHref, cartEnquiryMessage } from "@/lib/whatsapp";
+import { whatsappHref, cartEnquiryMessage, quoteContextMessage } from "@/lib/whatsapp";
 
 export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { whatsappNumber?: string }) {
   const {
@@ -21,6 +21,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
     hasUnpricedItems,
     isCartOpen,
     closeCart,
+    quote,
     notes,
     setNotes,
   } = useCart();
@@ -65,7 +66,7 @@ export function CartDrawer({ whatsappNumber = CANONICAL_WHATSAPP_NUMBER }: { wha
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const whatsappOrderMessage = cartEnquiryMessage(items, origin);
-  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, notes].filter(Boolean).join("\n\n"));
+  const checkoutHref = whatsappHref(whatsappNumber, [whatsappOrderMessage, quoteContextMessage(quote), notes].filter(Boolean).join("\n\n"));
 
   return (
     <div

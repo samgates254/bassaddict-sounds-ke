@@ -1,4 +1,5 @@
 "use client";
+import { quoteSpecs } from "@/lib/quote-specs";
 
 import { CANONICAL_WHATSAPP_NUMBER } from "@/lib/brand";
 
@@ -35,6 +36,7 @@ export function ProductPurchaseActions({
         price: product.public_price,
         image_url: img ? img.image_url : null,
         model_number: product.model_number,
+        specs:quoteSpecs(product.specifications),
       },
       quantity
     );

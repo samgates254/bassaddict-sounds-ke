@@ -68,6 +68,13 @@ class SystemItemSerializer(serializers.Serializer):
 
 class SavedSystemSerializer(serializers.ModelSerializer):
     vehicle = SystemVehicleSerializer()
+    existing_equipment = serializers.DictField(child=serializers.CharField(max_length=200, allow_blank=True), required=False)
+
+    def validate_existing_equipment(self, value):
+        if set(value) - {"head_unit", "speakers", "amplifier", "subwoofer", "dsp"}:
+            raise serializers.ValidationError("Unknown equipment field.")
+        return value
+
     items = SystemItemSerializer(many=True, max_length=100)
     installation = serializers.ListField(child=serializers.ChoiceField(choices=[
         "Equipment only", "Professional installation", "Custom enclosure",
@@ -85,7 +92,7 @@ class SavedSystemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SavedSystem
-        fields = ("id", "name", "vehicle", "garage_vehicle", "goal", "budget", "installation", "items", "notes", "updated_at")
+        fields = ("id", "name", "vehicle", "garage_vehicle", "existing_equipment", "installation_space", "goal", "budget", "installation", "items", "notes", "updated_at")
         read_only_fields = ("id", "updated_at")
 
     def validate_garage_vehicle(self, value):

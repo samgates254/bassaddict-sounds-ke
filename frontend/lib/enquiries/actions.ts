@@ -162,7 +162,7 @@ export async function createBuildEnquiryAction(
   };
 }
 
-export async function saveInstallationRequest(input:{vehicle:string;service:string;date:string;alternative:string;equipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
+export async function saveInstallationRequest(input:{garageVehicle?:number;vehicle:string;service:string;date:string;alternative:string;equipment:string;notes:string}):Promise<{ok:boolean;error?:string}> {
   const token=await readAccessToken();
   if(!token)return {ok:false,error:"Sign in to save an installation request."};
   const validDate=(value:string)=>{
@@ -177,6 +177,6 @@ export async function saveInstallationRequest(input:{vehicle:string;service:stri
   const message=[`Service: ${input.service.slice(0,150)}`,`Preferred date: ${input.date}`,
     `Alternative date: ${input.alternative||"Flexible"}`,`Equipment: ${input.equipment.slice(0,1000)||"To discuss"}`,
     `Notes: ${input.notes.slice(0,1500)||"None"}`,"Workshop confirmation requested."].join("\n");
-  const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,vehicle:input.vehicle.slice(0,200),location:"",message},token);
+  const result=await apiPost("/enquiries/",{enquiry_type:"INSTALLATION",quantity:1,garage_vehicle:input.garageVehicle||null,vehicle:input.vehicle.slice(0,200),location:"",message},token);
   return result.ok?{ok:true}:{ok:false,error:"Unable to save the request. Please try again."};
 }

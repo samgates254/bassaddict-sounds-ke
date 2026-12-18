@@ -1,3 +1,4 @@
+import { getApiUrl } from "../lib/config.ts";
 import type { MetadataRoute } from "next";
 
 import { FALLBACK_PRODUCT_LIST_ITEMS } from "../lib/fallback-catalog.ts";
@@ -14,6 +15,7 @@ const PUBLIC_PATHS = [
   "/fitment",
   "/tools",
   "/installation",
+  "/learn",
 ] as const;
 
 const EXCLUDED_PATH_PREFIXES = [
@@ -144,6 +146,25 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return buildSitemapEntries(FALLBACK_PRODUCT_LIST_ITEMS);
+async function publicRecords(path:string):Promise<Record<string,unknown>[]|null>{
+  try {
+    const response=await fetch(getApiUrl()+path,{signal:AbortSignal.timeout(5000),next:{revalidate:3600}});
+    if(!response.ok)return null;
+    const data:unknown=await response.json();
+    return Array.isArray(data)?data.filter(x=>x&&typeof x==="object"):null;
+  } catch {return null;}
+}
+export const revalidate=3600;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [products,categories,projects]=await Promise.all([
+    publicRecords("/products/"),publicRecords("/categories/"),publicRecords("/installations/")
+  ]);
+  return buildExtendedSitemap(products||FALLBACK_PRODUCT_LIST_ITEMS,categories||[],projects||[]);
+}
+export function buildExtendedSitemap(products:ReadonlyArray<{slug?:unknown;name?:unknown}>,
+  categories:ReadonlyArray<{slug?:unknown}>,projects:ReadonlyArray<{id?:unknown}>):MetadataRoute.Sitemap{
+  const entries=buildSitemapEntries(products);
+  for(const c of categories)if(isValidProductSlug(c.slug))entries.push({url:CANONICAL_SITE_URL+"/categories/"+c.slug,changeFrequency:"weekly",priority:0.7});
+  for(const p of projects)if(typeof p.id==="number"&&Number.isSafeInteger(p.id)&&p.id>0)entries.push({url:CANONICAL_SITE_URL+"/gallery/"+p.id,changeFrequency:"monthly",priority:0.6});
+  return entries;
 }

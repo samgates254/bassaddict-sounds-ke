@@ -22,6 +22,7 @@ export function GarageManager({vehicles}:{vehicles:GarageVehicle[]}){
   <div className="audio-actions"><button className="audio-outline" onClick={()=>{setDraft({...v,year:String(v.year)});setEditing(v.id);setOpen(true);}}>Edit</button>
   {!v.primary&&<button disabled={busy} className="audio-outline" onClick={()=>change("PATCH",{primary:true},v.id)}>Make primary</button>}
   <Link className="audio-primary" href={`/build?vehicle=${v.id}`}>Plan upgrade</Link>
+  <Link className="audio-outline" href={`/account/installations?vehicle=${v.id}`}>Installation history</Link>
   <button disabled={busy} className="audio-outline" onClick={()=>{if(window.confirm("Delete this vehicle?"))change("DELETE",{},v.id);}}>Delete</button></div>
  </article>)}</div>
  <button className="audio-primary mt-4" onClick={()=>{setDraft(blank);setEditing(undefined);setOpen(true);}}>Add vehicle</button>

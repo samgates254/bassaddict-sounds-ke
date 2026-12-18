@@ -120,6 +120,8 @@ class WarrantyRecord(models.Model):
 
 
 class SavedSystem(models.Model):
+    existing_equipment = models.JSONField(default=dict, blank=True)
+    installation_space = models.TextField(blank=True, max_length=1000)
     garage_vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_systems")
     name = models.CharField(max_length=100)

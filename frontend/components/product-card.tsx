@@ -1,4 +1,5 @@
 "use client";
+import { quoteSpecs } from "@/lib/quote-specs";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -30,7 +31,7 @@ export function ProductCard({product, whatsappNumber = CANONICAL_WHATSAPP_NUMBER
       <div className="card-meta"><span>{stockLabel(product.stock_status)}</span><span>{findSpec(product.specifications,"rms") === "Unknown" ? "RMS unknown" : "RMS " + findSpec(product.specifications,"rms")}</span><span>Impedance {findSpec(product.specifications,"impedance")}</span></div>
       {product.warranty_summary&&<p className="card-model">Warranty information available</p>}
       <div className="card-actions">
-        <button type="button" className="audio-primary" onClick={()=>addItem({slug:product.slug,name:product.name,brand:product.brand,price:product.public_price,image_url:image?.image_url || null,model_number:product.model_number})}><Plus size={16}/> Add to system</button>
+        <button type="button" className="audio-primary" onClick={()=>addItem({slug:product.slug,name:product.name,brand:product.brand,price:product.public_price,image_url:image?.image_url || null,model_number:product.model_number,specs:quoteSpecs(product.specifications)})}><Plus size={16}/> Add to system</button>
         <CompareButton product={product}/>
         <FavoriteButton slug={product.slug}/>
       </div>

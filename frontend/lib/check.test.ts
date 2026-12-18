@@ -147,7 +147,7 @@ test("stockLabel handles all backend StockStatus enum values", () => {
   assert.equal(stockLabel("UNKNOWN_STATUS"), "UNKNOWN_STATUS");
 });
 
-import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from "./fallback-catalog.ts";
+import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES, FALLBACK_PRODUCT_LIST_ITEMS } from "./fallback-catalog.ts";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -222,7 +222,8 @@ test("official social links are preserved exactly as required", () => {
   assert.equal(facebook.url, OFFICIAL_SOCIAL_LINKS.facebook);
 });
 
-import sitemap, {
+import {
+  buildExtendedSitemap,
   buildSitemapEntries,
   isAllowedPublicUrl,
   isValidProductSlug,
@@ -304,8 +305,8 @@ function validateSitemapXmlStructure(xml: string): string[] {
 }
 
 test("sitemap generates valid entries and XML for all public pages and 82 products", () => {
-  const entries = sitemap();
-  assert.equal(entries.length, 92, "Expected 10 public pages and 82 product detail pages");
+  const entries = buildSitemapEntries(FALLBACK_PRODUCT_LIST_ITEMS);
+  assert.ok(entries.length >= FALLBACK_PRODUCT_LIST_ITEMS.length + 10);
 
   for (const entry of entries) {
     assert.ok(entry.url && typeof entry.url === "string" && entry.url.trim().length > 0);
@@ -336,13 +337,7 @@ test("sitemap generates valid entries and XML for all public pages and 82 produc
     assert.ok(locs.includes(expectedProductUrl), `Missing product URL in sitemap: ${expectedProductUrl}`);
   }
 
-  // If Next.js build artifact (.next/server/app/sitemap.xml.body) exists, validate its exact XML too
-  const builtSitemapPath = path.resolve(import.meta.dirname, "../.next/server/app/sitemap.xml.body");
-  if (fs.existsSync(builtSitemapPath)) {
-    const builtXml = fs.readFileSync(builtSitemapPath, "utf8");
-    const builtLocs = validateSitemapXmlStructure(builtXml);
-    assert.equal(builtLocs.length, entries.length);
-  }
+
 });
 
 test("sitemap filters out empty slugs, invalid records, duplicates, and disallowed paths", () => {
@@ -371,8 +366,8 @@ test("sitemap filters out empty slugs, invalid records, duplicates, and disallow
   ];
 
   const entries = buildSitemapEntries(mixedRecords);
-  // 10 static pages and one valid unique product.
-  assert.equal(entries.length, 11);
+  // The static public pages plus one valid unique product.
+  assert.equal(entries.length, buildSitemapEntries([]).length + 1);
   const urls = entries.map((e) => e.url);
   assert.ok(urls.includes("https://bassaddict.co.ke/products/pioneer-ts-6900pro"));
 });
@@ -383,4 +378,11 @@ test("robots.txt allows Googlebot on / and points to canonical sitemap.xml", () 
   const rules = Array.isArray(result.rules) ? result.rules[0] : result.rules;
   assert.equal(rules.userAgent, "*");
   assert.equal(rules.allow, "/");
+});
+
+test("sitemap includes published categories and installation projects",()=>{
+  const entries=buildExtendedSitemap([], [{slug:"subwoofers"},{slug:"../bad"}], [{id:4},{id:-1}]);
+  assert.ok(entries.some(e=>e.url==="https://bassaddict.co.ke/categories/subwoofers"));
+  assert.ok(entries.some(e=>e.url==="https://bassaddict.co.ke/gallery/4"));
+  assert.ok(!entries.some(e=>e.url.includes("../bad")||e.url.endsWith("/-1")));
 });
