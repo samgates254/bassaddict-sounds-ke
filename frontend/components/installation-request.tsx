@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { emptyVehicle, type VehicleContext } from "@/lib/vehicle-context";
 import { saveInstallationRequest } from "@/lib/enquiries/actions";
 import { useState } from "react";
 import type { GarageVehicle } from "@/lib/api/garage";
 import type { Service } from "@/lib/api/types";
 import { whatsappHref } from "@/lib/whatsapp";
 
-export function InstallationRequest({services,number,signedIn,vehicles}:{services:Service[];number:string;signedIn:boolean;vehicles:GarageVehicle[]}) {
-  const [data,setData]=useState({make:"",model:"",year:"",variant:"",service:"",date:"",alternative:"",time:"",equipment:"",newEquipment:"",notes:""});
+export function InstallationRequest({services,number,signedIn,vehicles,initialVehicle=emptyVehicle,assessment=false}:{services:Service[];number:string;signedIn:boolean;vehicles:GarageVehicle[];initialVehicle?:VehicleContext;assessment?:boolean}) {
+  const [data,setData]=useState({...initialVehicle,service:assessment?"Workshop assessment":"",date:"",alternative:"",time:"",equipment:"",newEquipment:"",notes:""});
   const [garageId,setGarageId]=useState<number|undefined>();
   const [review,setReview]=useState(false);
   const [error,setError]=useState("");
@@ -39,7 +40,7 @@ export function InstallationRequest({services,number,signedIn,vehicles}:{service
       {signedIn&&!saved&&<button className="audio-outline" disabled={saving} onClick={saveRequest}>{saving?"Saving…":"Save request to account"}</button>}</div>
       {saved&&<p role="status">Request saved for workshop review. <Link className="text-action" href="/account/installations">View requests</Link></p>}
       {error&&<p role="alert" data-tone="red">{error}</p>}</>:<form onSubmit={submit}>
-      {vehicles.length>0&&<label className="audio-label">Registered vehicle<select defaultValue="" onChange={e=>{
+      {vehicles.length>0&&<label className="audio-label">Registered vehicle<select value={garageId||""} onChange={e=>{
         const v=vehicles.find(v=>v.id===Number(e.target.value));setGarageId(v?.id);if(v)setData(d=>({...d,make:v.make,model:v.model,year:String(v.year),variant:v.variant,equipment:[v.head_unit,v.speakers,v.amplifier,v.subwoofer,v.dsp].filter(Boolean).join(", ")}));
       }}><option value="">Enter a new vehicle</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.make} {v.model} {v.year}</option>)}</select></label>}
       <div className="audio-fields">{(["make","model","year","variant"] as const).map(k=><label key={k}>{k[0].toUpperCase()+k.slice(1)}{k==="variant"?" (optional)":""}

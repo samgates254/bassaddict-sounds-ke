@@ -1,5 +1,6 @@
 "use client";
 import { replaceCompatibilityNote } from "@/lib/system-compatibility";
+import { emptyVehicle, fitmentMatch, vehicleQuery, type VehicleContext } from "@/lib/vehicle-context";
 import { SystemCompatibilityPanel } from "@/components/system-compatibility-panel";
 import { quoteSpecs } from "@/lib/quote-specs";
 
@@ -40,14 +41,14 @@ function validBudget(value:unknown):value is string {
   return typeof value==="string"&&(budgets.includes(value)||/^KSh [1-9][0-9]{0,8}$/.test(value));
 }
 
-export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicles=[],initialGarage,initialGoal="",fitments=[],restoreOnLoad=false,signedIn=false,initialSystem,systemUnavailable=false}:{packages?:EquipmentPackage[];garageVehicles?:GarageVehicle[];initialGarage?:GarageVehicle;products:ProductListItem[];whatsappNumber:string;initialGoal?:string;fitments?:Fitment[];restoreOnLoad?:boolean;signedIn?:boolean;initialSystem?:SavedSystemRecord;systemUnavailable?:boolean}) {
+export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicles=[],initialGarage,initialVehicle=emptyVehicle,initialGoal="",fitments=[],restoreOnLoad=false,signedIn=false,initialSystem,systemUnavailable=false}:{packages?:EquipmentPackage[];garageVehicles?:GarageVehicle[];initialGarage?:GarageVehicle;initialVehicle?:VehicleContext;products:ProductListItem[];whatsappNumber:string;initialGoal?:string;fitments?:Fitment[];restoreOnLoad?:boolean;signedIn?:boolean;initialSystem?:SavedSystemRecord;systemUnavailable?:boolean}) {
   const cart=useCart();
   const [step,setStep]=useState(0);
   const [garageId,setGarageId]=useState<number|undefined>(initialGarage?.id);
   const [manualBudget,setManualBudget]=useState("");
   const [existing,setExisting]=useState<ExistingEquipment>(garageEquipment(initialGarage));
   const [space,setSpace]=useState("");
-  const [vehicle,setVehicle]=useState({make:initialGarage?.make||"",model:initialGarage?.model||"",year:initialGarage?String(initialGarage.year):"",variant:initialGarage?.variant||""});
+  const [vehicle,setVehicle]=useState({make:initialGarage?.make||initialVehicle.make,model:initialGarage?.model||initialVehicle.model,year:initialGarage?String(initialGarage.year):initialVehicle.year,variant:initialGarage?.variant||initialVehicle.variant});
   const [goal,setGoal]=useState(goals.includes(initialGoal)?initialGoal:goals[0]);
   const [budget,setBudget]=useState(budgets[4]);
   const [installation,setInstallation]=useState<string[]>([installs[1]]);
@@ -69,7 +70,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
   };
   const categories=[...new Set(products.map(p=>p.category.name))].sort();
   const matches=products.filter(p=>(!category||p.category.name===category)&&[p.name,p.brand,p.model_number,p.category.name,JSON.stringify(p.specifications||{})].join(" ").toLowerCase().includes(search.toLowerCase()));
-  const matchedFitments=fitments.filter(f=>vehicle.make && vehicle.model && vehicle.year && f.make.toLowerCase()===vehicle.make.trim().toLowerCase() && f.model.toLowerCase()===vehicle.model.trim().toLowerCase() && String(f.year)===vehicle.year && (!f.variant || f.variant.toLowerCase()===vehicle.variant.trim().toLowerCase()));
+  const matchedFitments=fitments.filter(f=>fitmentMatch(f,vehicle)==="exact");
   const suggested=recommendEquipment(products,{goal,budget,installation,verifiedSlugs:matchedFitments.flatMap(f=>f.equipment),existingEquipment:existing}).slice(0,4);
   useEffect(()=>{
     if(initialSystem){
@@ -153,7 +154,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
           <div className="audio-fields">{equipmentFields.map(k=><label key={k}>{k.replaceAll("_"," ")}<input maxLength={200} value={existing[k]} onChange={e=>setExisting(old=>({...old,[k]:e.target.value}))}/></label>)}</div>
           <label className="audio-label">Available installation space<textarea maxLength={1000} value={space} onChange={e=>setSpace(e.target.value)} placeholder="Measurements or space constraints, if known"/></label>
         </details>
-        <Link className="text-action" href="/fitment">Check verified fitment <ArrowRight size={16}/></Link></>}
+        <Link className="text-action" href={`/fitment?${vehicleQuery(vehicle)}`}>Check verified fitment <ArrowRight size={16}/></Link></>}
       {step===1 && <><div className="choice-grid">{goals.map(g=><button type="button" aria-pressed={goal===g} key={g} onClick={()=>setGoal(g)}><strong>{g}</strong><small>{goalDescriptions[g]}</small></button>)}</div><h3>Equipment budget</h3><div className="choice-grid">{budgets.map(b=><button type="button" aria-pressed={budget===b} key={b} onClick={()=>setBudget(b)}>{b}</button>)}</div>
         <label className="audio-label">Custom budget (KSh)<input type="number" min="1" max="999999999" value={manualBudget} onChange={e=>{setManualBudget(e.target.value);if(/^\d{1,9}$/.test(e.target.value)&&Number(e.target.value)>0)setBudget("KSh "+e.target.value);else setBudget(budgets[4]);}}/></label>
         <input aria-label="Adjust budget in Kenyan shillings" type="range" min="5000" max="200000" step="5000" value={Math.min(200000,Number(manualBudget)||5000)} onChange={e=>{setManualBudget(e.target.value);setBudget("KSh "+e.target.value);}}/>
@@ -205,7 +206,7 @@ export function SystemBuilder({products,whatsappNumber,packages=[],garageVehicle
       {knownTotal>0&&<p>Known equipment subtotal · KSh {knownTotal.toLocaleString("en-KE")}{unknownPrices?" + items on request":""}</p>}
       {missing.length>0&&<p className="audio-muted">Review whether your existing system covers {missing.join(", ")}.</p>}
       <p className="audio-muted">Fitment, installation costs and final pricing require workshop confirmation.</p>
-      <div className="audio-actions"><Link className="text-action" href="/tools">RMS &amp; impedance matcher <ArrowRight size={16}/></Link><Link className="text-action" href="/installation">Request installation <ArrowRight size={16}/></Link></div>
+      <div className="audio-actions"><Link className="text-action" href="/tools">RMS &amp; impedance matcher <ArrowRight size={16}/></Link><Link className="text-action" href={`/installation?${vehicleQuery(vehicle)}`}>Request installation <ArrowRight size={16}/></Link></div>
       {signedIn ? <><label className="audio-label">System name<input value={systemName} maxLength={100} onChange={e=>setSystemName(e.target.value)}/></label>
         <div className="audio-actions"><button className="audio-outline" disabled={saving} onClick={()=>saveAccount()}><Save size={16}/> {saving?"Saving…":"Save to account"}</button>{systemId&&<button className="audio-outline" disabled={saving} onClick={()=>saveAccount(true)}>Save a copy</button>}<Link className="audio-outline" href="/account/systems">Saved systems</Link><button className="audio-outline" onClick={clear}>Clear</button></div></> :
         <div className="audio-actions"><button className="audio-outline" onClick={save}><Save size={16}/> Save on device</button><button className="audio-outline" onClick={restore}><RotateCcw size={16}/> Restore</button><button className="audio-outline" onClick={clear}>Clear</button><Link className="text-action" href="/login?next=/build">Sign in to save to account</Link></div>}
