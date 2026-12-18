@@ -700,3 +700,12 @@ body:has(.compare-tray) main{padding-bottom:64px}
  .warranty-paper .audio-kicker,.warranty-details dt{color:#333!important}
  .warranty-details>div,.warranty-service{border-color:#aaa}
 }
+
+.notification-card{display:flex;align-items:start;gap:14px}
+.notification-card>svg{flex-shrink:0;color:var(--audio-muted)}
+.notification-card[data-unread=true]{border-color:#657346}
+.notification-card[data-unread=true]>svg{color:var(--audio-accent)}
+.notification-card time{color:var(--audio-muted);font-size:.8rem}
+.notification-card .audio-actions{margin-top:12px}
+.brand-chips a{border:1px solid var(--audio-line);border-radius:999px;padding:8px 15px;font-size:.85rem}
+.brand-chips a[aria-current=page]{color:var(--audio-accent);border-color:#677b35;background:#28311c}

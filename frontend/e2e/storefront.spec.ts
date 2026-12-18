@@ -19,7 +19,7 @@ test("system planning and technical tool handoff", async ({ page }) => {
   await page.goto("/tools");
   await page.getByLabel("Coils per sub").first().selectOption("2");
   await page.getByLabel("Identical subwoofers").first().selectOption("2");
-  await page.getByText("Understand series and parallel wiring").click();
+  await page.getByRole("region", { name: "RMS & impedance matcher" }).getByText("Understand series and parallel wiring").click();
   await expect(page.getByRole("img", { name: "Complete subwoofers: 2 loads in parallel" })).toBeVisible();
   await page.getByRole("region", { name: "RMS & impedance matcher" }).getByRole("button", { name: "Attach to quote brief" }).click();
   await expect(page.getByText(/Audio load estimate:/).first()).toBeVisible();
@@ -114,6 +114,7 @@ test("individual warranty document shows owner records and prints separately", a
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
   await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/account\/warranties$/);
   await page.getByRole("link", { name: "View warranty document" }).click();
   await expect(page.getByRole("heading", { name: "Warranty document" })).toBeVisible();
   await expect(page.getByText("BROWSER-TEST-ONLY")).toBeVisible();
@@ -125,4 +126,23 @@ test("individual warranty document shows owner records and prints separately", a
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Warranty document" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Account", exact: true })).toBeHidden();
+});
+
+test("workshop notifications can be read and marked unread", async ({ page }) => {
+  await page.goto("/login?next=%2Faccount%2Fnotifications");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("browser-test@example.com");
+  await page.locator('input[name="password"]:visible').fill("Browser-Test-Password-82");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const card = page.locator(".notification-card").filter({ hasText: "BROWSER-TEST-ONLY" }).first();
+  await expect(card).toBeVisible();
+  if (await card.getByRole("button", { name: "Mark as unread" }).count()) {
+    await card.getByRole("button", { name: "Mark as unread" }).click();
+  }
+  await card.getByRole("button", { name: "Mark as read" }).click();
+  await expect(card.getByRole("button", { name: "Mark as unread" })).toBeVisible();
+  await page.getByRole("link", { name: "Unread", exact: true }).click();
+  await expect(page.locator(".notification-card").filter({ hasText: "BROWSER-TEST-ONLY" })).toHaveCount(0);
+  await page.getByRole("link", { name: "All updates" }).click();
+  await card.getByRole("button", { name: "Mark as unread" }).click();
+  await expect(card.getByRole("button", { name: "Mark as read" })).toBeVisible();
 });

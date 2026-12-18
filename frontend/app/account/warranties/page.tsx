@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { getMyWarranties } from "@/lib/api/workshop";
 
@@ -13,7 +12,7 @@ export default async function WarrantiesPage() {
         <h2>{w.product_name}</h2>
         <dl>{[["Vehicle", w.vehicle_name], ["Reference", w.reference], ["Installed", w.installation_date], ["Expiry", w.expiry_date]].map(([k,v]) =>
           <div key={k}><dt>{k}</dt><dd>{v || "Not recorded"}</dd></div>)}</dl>
-        <Link className="audio-outline" href={`/account/warranties/${w.id}`}>View warranty document <ArrowRight size={16}/></Link>
+        <a className="audio-outline" href={`/account/warranties/${w.id}`}>View warranty document <ArrowRight size={16}/></a>
       </article>)}</div> :
       <div className="audio-panel"><h2>No warranty records yet</h2><p>Contact the workshop if you need help with an installation record.</p></div>}
   </section>;

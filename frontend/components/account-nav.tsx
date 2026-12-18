@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
 import { Bell, ClipboardList, Gauge, Heart, History, Layers3, ShieldCheck, UserRound, Wallet, Wrench, CarFront } from "lucide-react";
 
 const groups = [
@@ -27,21 +26,25 @@ const groups = [
 
 export function AccountNav() {
   const pathname = usePathname();
-  const mobileMenu = useRef<HTMLDetailsElement>(null);
-  useEffect(() => { if (mobileMenu.current) mobileMenu.current.open = false; }, [pathname]);
   const current = groups.flatMap(group => group.links).find(link => link.href === pathname);
-  const links = <>{groups.map(group => <div className="account-nav-group" key={group.label}>
-    <p>{group.label}</p>
-    {group.links.map(({ href, label, icon: Icon }) => <Link key={href} href={href}
-      aria-current={pathname === href ? "page" : undefined}>
-      <Icon size={18} aria-hidden="true"/>{label}
-    </Link>)}
-  </div>)}</>;
+  function links(mobile = false) {
+    return <>{groups.map(group => <div className="account-nav-group" key={group.label}>
+      <p>{group.label}</p>
+      {group.links.map(({ href, label, icon: Icon }) => {
+        const content = <><Icon size={18} aria-hidden="true"/>{label}</>;
+        const currentPage = pathname === href ? "page" as const : undefined;
+        // Native links work before hydration inside the native disclosure.
+        return mobile
+          ? <a key={href} href={href} aria-current={currentPage}>{content}</a>
+          : <Link key={href} href={href} aria-current={currentPage}>{content}</Link>;
+      })}
+    </div>)}</>;
+  }
   return <>
-    <nav className="account-sidebar" aria-label="Account">{links}</nav>
-    <details ref={mobileMenu} className="account-mobile-nav">
+    <nav className="account-sidebar" aria-label="Account">{links()}</nav>
+    <details className="account-mobile-nav">
       <summary>Account navigation <span>{current?.label || "Choose a page"}</span></summary>
-      <nav aria-label="Mobile account">{links}</nav>
+      <nav aria-label="Mobile account">{links(true)}</nav>
     </details>
   </>;
 }

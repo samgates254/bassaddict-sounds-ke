@@ -122,9 +122,14 @@ class MyNotificationReadView(generics.UpdateAPIView):
     def update(self, request, *args, **kwargs):
         from rest_framework.response import Response
         obj = self.get_object()
-        obj.read = True
-        obj.save(update_fields=["read"])
-        return Response(self.get_serializer(obj).data)
+        from collections.abc import Mapping
+        from rest_framework.exceptions import ValidationError
+        if not isinstance(request.data, Mapping):
+            raise ValidationError("Expected a notification update object.")
+        serializer = self.get_serializer(obj, data={"read": request.data.get("read", True)}, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
 
 from .models import EquipmentPackage
