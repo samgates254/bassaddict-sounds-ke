@@ -12,6 +12,7 @@ Django Admin contains Fitment records, Installation projects and Warranty record
 - Add installation image URLs and remove identifying details. Confirm image publication permission before publishing. Use display order to arrange projects. Before images are optional and should be authentic pairs.
 - Assign warranty records to the correct customer and product. Enter the actual installation and expiry dates and terms. The private endpoint returns records for the authenticated customer only.
 - Catalog warranty summaries and wiring diagrams can be entered in the product editor after verification.
+- Add authorized product demonstrations in the product editor. Use an HTTPS MP4/WebM file or YouTube watch/share URL, confirm publication permission, and publish the record. Optional WebVTT captions require a host that permits cross-origin access. YouTube players load only after the visitor chooses to play.
 - Existing catalog image URLs take precedence over the repository's product photographs.
 
 No new records are seeded by the migration. Until the workshop publishes records, the fitment guide and gallery show enquiry options.

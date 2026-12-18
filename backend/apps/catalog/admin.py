@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Category, CustomerPrice, Product, ProductImage
+from .models import Category, CustomerPrice, Product, ProductImage, ProductVideo
 
 
 class ProductImageInline(admin.TabularInline):
@@ -10,6 +10,12 @@ class ProductImageInline(admin.TabularInline):
     extra = 1
     fields = ("image_url", "kind", "alt_text", "is_primary", "sort_order")
     ordering = ("sort_order", "id")
+
+
+class ProductVideoInline(admin.StackedInline):
+    model = ProductVideo
+    extra = 0
+    fields = ("title", "video_url", "captions_url", "description", "permission_confirmed", "published", "sort_order")
 
 
 @admin.register(Category)
@@ -45,7 +51,7 @@ class ProductAdmin(admin.ModelAdmin):
     ordering = ("name",)
     prepopulated_fields = {"slug": ("name",)}
     autocomplete_fields = ("category",)
-    inlines = (ProductImageInline,)
+    inlines = (ProductImageInline, ProductVideoInline)
     save_on_top = True
     fieldsets = (
         (None, {"fields": ("name", "slug", "brand", "model_number", "category")}),

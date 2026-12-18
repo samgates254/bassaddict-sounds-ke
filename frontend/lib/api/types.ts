@@ -58,6 +58,14 @@ export type ProductDetail = ProductListItem & {
   description: string;
   specifications: unknown;
   images: ProductImage[];
+  videos?: ProductVideo[];
+};
+
+export type ProductVideo = {
+  title: string;
+  description: string;
+  source: { kind: "file" | "youtube"; url: string };
+  captions_url: string;
 };
 
 export type CustomerPrice = {

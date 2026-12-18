@@ -22,8 +22,12 @@ InstallationProject.objects.update_or_create(
 )
 
 from apps.accounts.models import GarageVehicle
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVideo
 from apps.services.models import WarrantyRecord, ServiceRecord
+
+demo_product = Product.objects.get(slug="pioneer-ts-w312d4")
+ProductVideo.objects.update_or_create(product=demo_product, title="Browser demonstration fixture",
+    defaults={"video_url": "https://youtu.be/abcdefghijk", "published": True, "permission_confirmed": True})
 
 vehicle, _ = GarageVehicle.objects.get_or_create(customer=user, make="Test Make", model="Test Model", year=2016)
 product = Product.objects.filter(active=True).first()

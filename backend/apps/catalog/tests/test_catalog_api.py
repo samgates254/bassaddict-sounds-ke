@@ -6,10 +6,27 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import User
-from apps.catalog.models import Category, CustomerPrice, PriceType, Product, ProductImage
+from apps.catalog.models import Category, CustomerPrice, PriceType, Product, ProductImage, ProductVideo
 
 
 class CatalogApiTests(APITestCase):
+    def test_only_authorized_supported_product_videos_are_public(self):
+        for title, url, published, permission in (
+            ("Workshop demo", "https://youtu.be/abcdefghijk", True, True),
+            ("File demo", "https://example.com/demo.mp4", True, True),
+            ("Draft", "https://example.com/draft.webm", False, True),
+            ("Unapproved", "https://example.com/private.mp4", True, False),
+            ("Invalid", "https://evil.example/watch", True, True),
+        ):
+            ProductVideo.objects.create(product=self.product, title=title, video_url=url,
+                                        published=published, permission_confirmed=permission)
+        response = self.client.get(reverse("product-detail", args=[self.product.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([v["title"] for v in response.data["videos"]], ["Workshop demo", "File demo"])
+        self.assertEqual(response.data["videos"][0]["source"], {
+            "kind": "youtube", "url": "https://www.youtube-nocookie.com/embed/abcdefghijk"
+        })
+
     def setUp(self):
         super().setUp()
         cache.clear()

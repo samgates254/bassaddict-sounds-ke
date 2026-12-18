@@ -2,7 +2,7 @@
 
 from rest_framework import serializers
 
-from .models import Category, CustomerPrice, Product, ProductImage
+from .models import Category, CustomerPrice, Product, ProductImage, product_video_source
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -59,6 +59,20 @@ class ProductListSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(serializers.ModelSerializer):
     category = CategoryBriefSerializer(read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
+    videos = serializers.SerializerMethodField()
+
+    def get_videos(self, product):
+        videos = []
+        for video in product.videos.filter(published=True, permission_confirmed=True):
+            source = product_video_source(video.video_url)
+            if source:
+                videos.append({
+                    "title": video.title,
+                    "description": video.description,
+                    "source": source,
+                    "captions_url": video.captions_url if video.captions_url.startswith("https://") else "",
+                })
+        return videos
 
     class Meta:
         model = Product
@@ -80,6 +94,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "stock_status",
             "featured",
             "images",
+            "videos",
         )
 
 

@@ -10,6 +10,7 @@ import { EnquiryForm } from "@/components/enquiry-form";
 import { ErrorState } from "@/components/error-state";
 import { TrackProduct } from "@/components/recent-products";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductVideos } from "@/components/product-videos";
 import { ProductCard } from "@/components/product-card";
 import { ProductPurchaseActions } from "@/components/product-purchase-actions";
 import { getFitments } from "@/lib/api/workshop";
@@ -114,6 +115,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <div className="lg:col-span-7">
           <TrackProduct slug={product.slug}/>
           <ProductGallery images={images} name={product.name} />
+          {!!product.videos?.length && <ProductVideos videos={product.videos}/>}
           {product.slug==="misound-pro-650m-midrange"&&<section className="audio-panel"><h2>Product demonstration</h2>
             <video className="gallery-video" controls playsInline preload="none" src="/videos/misound-pro-650m-demo.mp4"/>
           </section>}

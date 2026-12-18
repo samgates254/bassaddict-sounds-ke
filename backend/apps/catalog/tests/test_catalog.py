@@ -11,11 +11,28 @@ from apps.catalog.models import (
     PriceType,
     Product,
     ProductImage,
+    ProductVideo,
+    product_video_source,
     StockStatus,
 )
 
 
 class CatalogTests(TestCase):
+    def test_product_video_validation(self):
+        product = Product.objects.create(name="Demo", slug="demo", category=self.category,
+                                         price_type=PriceType.ON_REQUEST)
+        video = ProductVideo(product=product, title="Demo", video_url="https://example.com/demo.mp4", published=True)
+        with self.assertRaises(ValidationError):
+            video.full_clean()
+        video.permission_confirmed = True
+        video.full_clean()
+        for url in ("http://example.com/demo.mp4", "https://youtube.com.evil.example/watch?v=abcdefghijk",
+                    "https://user@example.com/demo.mp4", "https://youtu.be/invalid", "javascript:alert(1)"):
+            self.assertIsNone(product_video_source(url))
+        video.captions_url = "https://example.com/captions.srt"
+        with self.assertRaises(ValidationError):
+            video.full_clean()
+
     def setUp(self):
         self.category = Category.objects.create(
             name="Amplifiers",

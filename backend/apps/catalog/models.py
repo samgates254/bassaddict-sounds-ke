@@ -190,6 +190,60 @@ class ProductImage(models.Model):
         return f"{self.product} ({label})"
 
 
+def product_video_source(url):
+    """Return a safe playback source for supported HTTPS video URLs."""
+    import re
+    from urllib.parse import parse_qs, urlsplit
+
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port:
+            return None
+        host = (parsed.hostname or "").lower()
+        video_id = None
+        if host in ("youtube.com", "www.youtube.com", "m.youtube.com") and parsed.path == "/watch":
+            video_id = parse_qs(parsed.query).get("v", [None])[0]
+        elif host == "youtu.be":
+            video_id = parsed.path.strip("/")
+        if video_id and re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            return {"kind": "youtube", "url": f"https://www.youtube-nocookie.com/embed/{video_id}"}
+        if host not in ("youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be") and parsed.path.lower().endswith((".mp4", ".webm")):
+            return {"kind": "file", "url": url}
+    except ValueError:
+        pass
+    return None
+
+
+class ProductVideo(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="videos")
+    title = models.CharField(max_length=160)
+    video_url = models.URLField(max_length=500, help_text="HTTPS MP4/WebM file or YouTube watch/share URL.")
+    captions_url = models.URLField(max_length=500, blank=True, help_text="Optional HTTPS WebVTT captions for a video file.")
+    description = models.TextField(blank=True, help_text="Describe the demonstration or provide a transcript.")
+    permission_confirmed = models.BooleanField(default=False)
+    published = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.product} · {self.title}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        source = product_video_source(self.video_url)
+        if not source:
+            errors["video_url"] = "Use an HTTPS MP4/WebM file or a YouTube watch/share URL."
+        if self.captions_url and (not self.captions_url.startswith("https://") or not self.captions_url.split("?")[0].lower().endswith(".vtt")):
+            errors["captions_url"] = "Use an HTTPS WebVTT file."
+        if self.published and not self.permission_confirmed:
+            errors["published"] = "Confirm permission to publish this video first."
+        if errors:
+            raise ValidationError(errors)
+
+
 class CustomerPrice(models.Model):
     """Negotiated price for one customer and one product.
 
