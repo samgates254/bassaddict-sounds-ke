@@ -16,7 +16,7 @@ urlpatterns += [
     path("me/warranties/", MyWarrantyListView.as_view(), name="my-warranties"),
 ]
 
-from .views import MySystemListView, MySystemDetailView, MySystemCalculationView, MyComparisonListView, MyComparisonDetailView
+from .views import MySystemListView, MySystemDetailView, MySystemCalculationView, MyComparisonListView, MyComparisonDetailView, MyQuoteBriefListView, MyQuoteBriefDetailView
 
 urlpatterns += [
     path("me/systems/", MySystemListView.as_view(), name="my-systems"),
@@ -24,6 +24,8 @@ urlpatterns += [
     path("me/systems/<int:pk>/", MySystemDetailView.as_view(), name="my-system-detail"),
     path("me/comparisons/", MyComparisonListView.as_view(), name="my-comparisons"),
     path("me/comparisons/<int:pk>/", MyComparisonDetailView.as_view(), name="my-comparison-detail"),
+    path("me/quote-briefs/", MyQuoteBriefListView.as_view()),
+    path("me/quote-briefs/<int:pk>/", MyQuoteBriefDetailView.as_view()),
 ]
 
 from apps.accounts.views import GarageListView, GarageDetailView, GaragePhotoView, FavoriteListView, FavoriteDetailView

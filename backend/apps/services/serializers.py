@@ -101,6 +101,43 @@ class SystemItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=99)
 
 
+from .models import SavedQuoteBrief
+
+
+class QuoteContextSerializer(serializers.Serializer):
+    vehicle = serializers.CharField(max_length=1000, allow_blank=True, default="")
+    goal = serializers.CharField(max_length=1000, allow_blank=True, default="")
+    budget = serializers.CharField(max_length=1000, allow_blank=True, default="")
+    installation = serializers.CharField(max_length=1000, allow_blank=True, default="")
+
+
+class SavedQuoteBriefSerializer(serializers.ModelSerializer):
+    items = SystemItemSerializer(many=True, max_length=30)
+    context = QuoteContextSerializer()
+
+    class Meta:
+        model = SavedQuoteBrief
+        fields = ("id", "name", "items", "context", "notes", "updated_at")
+        read_only_fields = ("id", "updated_at")
+
+    def validate_items(self, items):
+        slugs = [item["slug"] for item in items]
+        if len(set(slugs)) != len(slugs):
+            raise serializers.ValidationError("Choose distinct equipment lines.")
+        if Product.objects.filter(active=True, slug__in=slugs).count() != len(slugs):
+            raise serializers.ValidationError("One or more products are no longer in the catalog.")
+        return items
+
+    def validate(self, attrs):
+        current = self.instance
+        items = attrs.get("items", current.items if current else [])
+        notes = attrs.get("notes", current.notes if current else "")
+        context = attrs.get("context", current.context if current else {})
+        if not (items or notes.strip() or any(context.values())):
+            raise serializers.ValidationError("Add equipment or quotation details first.")
+        return attrs
+
+
 class SavedCalculationSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=["RMS and impedance", "Impedance network", "Speaker size conversion",
                                            "Enclosure volume", "Electrical current estimate"])

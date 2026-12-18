@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Bell, CarFront, ClipboardList, Columns3, Heart, Layers3, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, Bell, CarFront, ClipboardList, Columns3, FileText, Heart, Layers3, ShieldCheck, Wrench } from "lucide-react";
 import { getMe } from "@/lib/api/auth";
 import { getMyEnquiries } from "@/lib/api/enquiries";
 import { getGarage, getFavorites } from "@/lib/api/garage";
 import { getMySystems } from "@/lib/api/systems";
 import { getMyComparisons } from "@/lib/api/comparisons";
+import { getMyQuoteBriefs } from "@/lib/api/quote-briefs";
 import { getMyWarranties } from "@/lib/api/workshop";
 import { getNotifications } from "@/lib/api/history";
 import { enquiryTypeLabel, formatWhen, statusLabel } from "@/lib/format";
@@ -17,14 +18,15 @@ export const metadata: Metadata = { title: "My Bassaddict" };
 export default async function AccountPage() {
   const me = await getMe();
   if (!me.ok) return null;
-  const [garage, systems, comparisons, favorites, enquiries, warranties, notifications, products] = await Promise.all([
-    getGarage(), getMySystems(), getMyComparisons(), getFavorites(), getMyEnquiries(), getMyWarranties(), getNotifications(), getProducts(),
+  const [garage, systems, comparisons, quotes, favorites, enquiries, warranties, notifications, products] = await Promise.all([
+    getGarage(), getMySystems(), getMyComparisons(), getMyQuoteBriefs(), getFavorites(), getMyEnquiries(), getMyWarranties(), getNotifications(), getProducts(),
   ]);
   const requests = enquiries.ok ? enquiries.data.filter(e => e.enquiry_type === "INSTALLATION") : null;
   const unread = notifications.ok ? notifications.data.filter(n => !n.read) : null;
   const cards = [
     { label: "My Garage", count: garage.ok ? garage.data.length : null, href: "/account/garage", icon: CarFront, detail: "Registered vehicles" },
     { label: "Saved systems", count: systems.ok ? systems.data.length : null, href: "/account/systems", icon: Layers3, detail: "Audio plans" },
+    { label: "Quote briefs", count: quotes.ok ? quotes.data.length : null, href: "/account/quotes", icon: FileText, detail: "Saved quotations" },
     { label: "Comparisons", count: comparisons.ok ? comparisons.data.length : null, href: "/account/comparisons", icon: Columns3, detail: "Saved comparisons" },
     { label: "Favorites", count: favorites.ok ? favorites.data.length : null, href: "/account/favorites", icon: Heart, detail: "Saved equipment" },
     { label: "Installations", count: requests?.length ?? null, href: "/account/installations", icon: Wrench, detail: "Workshop requests" },

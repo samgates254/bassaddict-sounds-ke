@@ -59,7 +59,27 @@ class MyWarrantyListView(generics.ListAPIView):
 
 
 from .models import SavedSystem, SavedComparison
-from .serializers import SavedSystemSerializer, SavedComparisonSerializer
+from .models import SavedQuoteBrief
+from .serializers import SavedSystemSerializer, SavedComparisonSerializer, SavedQuoteBriefSerializer
+
+
+class MyQuoteBriefListView(generics.ListCreateAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SavedQuoteBriefSerializer
+
+    def get_queryset(self):
+        return SavedQuoteBrief.objects.filter(customer=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(customer=self.request.user)
+
+
+class MyQuoteBriefDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = SavedQuoteBriefSerializer
+
+    def get_queryset(self):
+        return SavedQuoteBrief.objects.filter(customer=self.request.user)
 
 
 class MyComparisonListView(generics.ListCreateAPIView):

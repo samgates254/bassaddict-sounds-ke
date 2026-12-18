@@ -161,6 +161,21 @@ class SavedComparison(models.Model):
         return self.name
 
 
+class SavedQuoteBrief(models.Model):
+    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_quote_briefs")
+    name = models.CharField(max_length=100)
+    items = models.JSONField(default=list)
+    context = models.JSONField(default=dict)
+    notes = models.TextField(blank=True, max_length=5000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
+    def __str__(self):
+        return self.name
+
+
 class ServiceRecord(models.Model):
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="service_records")
     vehicle = models.ForeignKey("accounts.GarageVehicle", null=True, blank=True, on_delete=models.SET_NULL)

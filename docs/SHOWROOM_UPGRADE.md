@@ -23,6 +23,8 @@ The Audio Studio builds a quotation brief. The matcher estimates identical subwo
 
 Quote briefs and guest system drafts are stored in the current browser. Signed-in customers can save systems and installation requests to their private account. They can be copied or opened in WhatsApp for the customer to send. Installation dates are requests for workshop confirmation. No payment processing is included.
 
+Customers can also save named quote briefs to their account, restore them on another device, update them, rename them, or delete them in My Bassaddict. Restored private briefs stay in memory on the device. Reloading an edit link reloads the saved version, so customers should update the brief before leaving. Run Django migrations to enable account quote storage.
+
 ## Verification
 
 Run the frontend type check, tests and production build. Run Django checks, migrations check and the apps test suite.

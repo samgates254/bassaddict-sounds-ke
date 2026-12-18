@@ -63,7 +63,7 @@ export default function CartPage() {
         )}
       </div>
 
-      <QuoteTools/>
+      <QuoteTools editExisting/>
       <QuoteContextFields/>
       <label className="audio-label">Vehicle, goals and quote notes<textarea value={notes} maxLength={5000} onChange={e=>setNotes(e.target.value)}/></label>
       {!hasQuoteBrief(items, quote, notes) ? (

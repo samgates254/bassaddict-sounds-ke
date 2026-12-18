@@ -17,6 +17,9 @@ export type QuoteContext = { vehicle:string; goal:string; budget:string; install
 const emptyQuote:QuoteContext={vehicle:"",goal:"",budget:"",installation:""};
 type CartContextType = {
   ready: boolean;
+  privateDraft: boolean;
+  privateDraftId: number | null;
+  markPrivateDraft: (id: number) => void;
   quote:QuoteContext;
   setQuote:(value:QuoteContext)=>void;
   items: CartItem[];
@@ -94,6 +97,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [quote,setQuote]=useState<QuoteContext>(emptyQuote);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [privateDraftId,setPrivateDraftId]=useState<number|null>(null);
+  const privateDraft=privateDraftId!==null;
 
   useEffect(() => {
     try {
@@ -119,13 +124,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!mounted) return;
     try {
+      if(privateDraft){
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("bassaddict_quote_notes");
+        localStorage.removeItem("bassaddict_quote_context");
+        return;
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
       localStorage.setItem("bassaddict_quote_notes", notes);
       localStorage.setItem("bassaddict_quote_context",JSON.stringify(quote));
     } catch {
       // Storage quota or privacy sandbox errors
     }
-  }, [items, notes, quote, mounted]);
+  }, [items, notes, quote, mounted, privateDraft]);
 
   const addItem = (product: Omit<CartItem, "quantity">, quantity = 1, showDrawer = true) => {
     const rawQty = Math.floor(Number(quantity) || 1);
@@ -173,6 +184,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
     setNotes("");
     setQuote({...emptyQuote});
+    setPrivateDraftId(null);
   };
 
   const openCart = () => setIsCartOpen(true);
@@ -201,6 +213,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     <CartContext.Provider
       value={{
         ready: mounted,
+        privateDraft,
+        privateDraftId,
+        markPrivateDraft:setPrivateDraftId,
         items,
         quote,setQuote,
         addItem,
