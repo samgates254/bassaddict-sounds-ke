@@ -1,10 +1,28 @@
+import { unstable_cache } from "next/cache";
 import { getProducts, getCategories } from "@/lib/api/products";
-export async function GET(request:Request){
- const q=new URL(request.url).searchParams.get("q")?.trim().toLowerCase().slice(0,100)||"";
- if(q.length<2)return Response.json({products:[],categories:[]});
- const [p,c]=await Promise.all([getProducts(),getCategories()]);
- return Response.json({
-  products:p.ok?p.data.filter(x=>[x.name,x.brand,x.model_number,x.category.name,JSON.stringify(x.specifications||{})].join(" ").toLowerCase().includes(q)).slice(0,6).map(x=>({slug:x.slug,name:x.name,brand:x.brand})):[],
-  categories:c.ok?c.data.filter(x=>x.name.toLowerCase().includes(q)).slice(0,4).map(x=>({slug:x.slug,name:x.name})):[]
- });
+import { emptyDiscovery, searchDiscovery } from "@/lib/discovery-search";
+
+async function loadIndex() {
+  const [products,categories]=await Promise.all([getProducts(),getCategories()]);
+  if(!products.ok||!categories.ok)throw new Error("Catalog unavailable");
+  return {products:products.data,categories:categories.data,fallback:!!(products.isFallback||categories.isFallback)};
+}
+
+// Cache only successful public catalog reads. A fallback is never stored as the live index.
+const cachedIndex=unstable_cache(async()=>{
+  const index=await loadIndex();
+  if(index.fallback)throw new Error("Catalog unavailable");
+  return index;
+},["bassaddict-discovery-index-v1"],{revalidate:60});
+
+export async function GET(request:Request) {
+  const query=new URL(request.url).searchParams.get("q")?.trim().slice(0,100)||"";
+  if(query.length<2)return Response.json(emptyDiscovery);
+  try{
+    let index;
+    try{index=await cachedIndex();}catch{index=await loadIndex();}
+    return Response.json({...searchDiscovery(index.products,index.categories,query),fallback:index.fallback});
+  }catch{
+    return Response.json({...searchDiscovery([],[],query),fallback:true});
+  }
 }

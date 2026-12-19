@@ -19,6 +19,7 @@ import { getMe } from "@/lib/api/auth";
 import { getMyPrices, getProduct, getProducts } from "@/lib/api/products";
 import { formatKes, publicPriceLabel, stockLabel } from "@/lib/format";
 import { catalogImages } from "@/lib/product-assets";
+import { equipmentKind } from "@/lib/recommendations";
 import { pageMetadata } from "@/lib/seo";
 import { SOCIAL_PLATFORMS } from "@/lib/social";
 import { SocialIcon } from "@/components/social-icons";
@@ -119,6 +120,11 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           {product.slug==="misound-pro-650m-midrange"&&<section className="audio-panel"><h2>Product demonstration</h2>
             <video className="gallery-video" controls playsInline preload="none" src="/videos/misound-pro-650m-demo.mp4"/>
           </section>}
+
+          <Link className="product-lab-link" href={`/sound-lab?style=${equipmentKind(product) === "subwoofer" ? "bass" : "afrobeat"}`}>
+            <span><strong>Explore Sound Lab</strong><small>Listen to original rhythm previews and explore system ideas.</small></span>
+            <span aria-hidden="true">↗</span>
+          </Link>
 
           {/* Value Badges */}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 border-t border-white/10 pt-6">

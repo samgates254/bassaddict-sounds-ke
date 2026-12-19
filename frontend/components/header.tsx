@@ -11,7 +11,7 @@ import { useCart } from "@/context/cart-context";
 import type { BusinessSettings } from "@/lib/api/types";
 import { generalEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
 
-const nav=[["/products","Equipment"],["/build","Audio Studio"],["/gallery","Gallery"],["/services","Services"],["/fitment","Fitment Guide"],["/tools","Tools"]];
+const nav=[["/products","Equipment"],["/build","Audio Studio"],["/sound-lab","Sound Lab"],["/gallery","Gallery"],["/services","Services"],["/fitment","Fitment Guide"],["/tools","Tools"]];
 export function Header({business,signedIn,unread}:{business:BusinessSettings;signedIn:boolean;unread:number|null}) {
   const {itemCount,openCart}=useCart();
   const [menu,setMenu]=useState(false);

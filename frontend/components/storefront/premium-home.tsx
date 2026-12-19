@@ -11,6 +11,7 @@ import { WorkshopSpotlight } from "@/components/workshop-spotlight";
 import { FeaturedPreview } from "@/components/featured-preview";
 import { CinematicBackdrop } from "@/components/cinematic-backdrop";
 import { ProductCard } from "@/components/product-card";
+import { ShowroomFilm } from "@/components/showroom-film";
 import { generalEnquiryMessage, whatsappHref } from "@/lib/whatsapp";
 
 const goals = [
@@ -50,6 +51,7 @@ export function PremiumHome({business,categories,products,services,catalogFallba
         <div className="hero-index"><span>01 / SOUND SHOWROOM</span><div className="wave-bars" aria-hidden="true">{Array.from({length:30},(_,i)=><i key={i} style={{height:`${5+(i*17%24)}px`,animationDelay:`${i*35}ms`}}/>)}</div></div>
       </div>
     </section>
+    <ShowroomFilm/>
     {catalogFallback && <p className="audio-container catalog-notice" role="status">Showing the local catalog snapshot. Confirm current availability and specifications with the workshop.</p>}
     <div className="showroom-strip"><div className="audio-container strip-inner">
       <span><Radio size={18}/> Car audio equipment</span><span><SlidersHorizontal size={18}/> System planning</span><span><Wrench size={18}/> Workshop installation</span><span><CarFront size={18}/> Nairobi showroom</span>

@@ -166,7 +166,7 @@ test("dual coil subwoofer shows sourced RMS and per-coil impedance", async ({ pa
 
 test("workshop-only quote previews and preserves details", async ({ page }) => {
   await page.goto("/cart");
-  await page.getByLabel("Vehicle", { exact: true }).fill("Toyota Axio");
+  await page.getByRole("textbox", { name: "Vehicle", exact: true }).fill("Toyota Axio");
   await page.getByLabel("Sound goal").fill("Daily Driver");
   await page.getByLabel("Installation preferences").fill("DSP tuning");
   await page.getByText("Preview WhatsApp message").click();
@@ -176,7 +176,7 @@ test("workshop-only quote previews and preserves details", async ({ page }) => {
   expect(decodeURIComponent((await link.getAttribute("href")) || "")).toContain("Installation: DSP tuning");
   await page.getByRole("button", { name: "Save brief" }).first().click();
   await page.reload();
-  await expect(page.getByLabel("Vehicle", { exact: true })).toHaveValue("Toyota Axio");
+  await expect(page.getByRole("textbox", { name: "Vehicle", exact: true })).toHaveValue("Toyota Axio");
 });
 
 test("installation requests retain structured workshop details", async ({ page }) => {
