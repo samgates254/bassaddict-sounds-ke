@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("opening reel respects reduced motion and can be played on request", async ({ page }) => {
   const videoRequests: string[] = [];
   page.on("request", request => {
-    if (/\/videos\/hero-sound\./.test(request.url())) videoRequests.push(request.url());
+    if (/\/videos\/bassaddict-tuning-preview\.mp4/.test(request.url())) videoRequests.push(request.url());
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -18,11 +18,11 @@ test("opening reel respects reduced motion and can be played on request", async 
 });
 
 test("failed opening reel keeps its poster and offers retry", async ({ page }) => {
-  await page.route("**/videos/hero-sound.*", route => route.abort());
+  await page.route("**/videos/bassaddict-tuning-preview.mp4", route => route.abort());
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Retry opening video" })).toBeVisible({ timeout: 20000 });
   await expect(page.getByText("Video unavailable · Retry")).toBeVisible();
-  await page.unroute("**/videos/hero-sound.*");
+  await page.unroute("**/videos/bassaddict-tuning-preview.mp4");
   await page.getByRole("button", { name: "Retry opening video" }).click();
   await expect(page.getByRole("button", { name: "Pause opening video" })).toBeVisible();
 });
@@ -69,4 +69,32 @@ test("featured showroom preview works on desktop and mobile", async ({ page }, t
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+test("opening reel can switch to the supplied unboxing and control its audio", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Opening reel", exact: true }).selectOption("unboxing");
+  await page.getByRole("button", { name: "Play opening video" }).click();
+  await expect(page.getByRole("button", { name: "Pause opening video" })).toBeVisible();
+  const video = page.locator(".cinematic-backdrop video");
+  await expect(video).toHaveJSProperty("muted", true);
+  await page.getByRole("button", { name: "Unmute opening video" }).click();
+  await expect(video).toHaveJSProperty("muted", false);
+  await page.getByRole("button", { name: "Mute opening video" }).click();
+  await page.getByRole("combobox", { name: "Opening reel", exact: true }).selectOption("workshop");
+  await expect(page.getByRole("button", { name: "Play opening video" })).toBeVisible();
+});
+
+test("workshop preview respects reduced motion and supports pausing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".spotlight-poster").scrollIntoViewIfNeeded();
+  await expect(page.locator(".spotlight-inline")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".spotlight-inline")).toHaveCount(1);
+  await page.getByRole("button", { name: "Pause silent workshop preview" }).click();
+  await expect(page.locator(".spotlight-inline")).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Resume silent workshop preview" }).click();
+  await expect(page.locator(".spotlight-inline")).toHaveJSProperty("paused", false);
 });

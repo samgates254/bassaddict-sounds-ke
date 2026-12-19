@@ -5,6 +5,8 @@ test("technical tools calculate ideal loads, dimensions and current",()=>{
  assert.equal(calculateTechnical(0,["4,4"],"series"),"8.00 Ω");
  assert.equal(calculateTechnical(0,["4,4"],"parallel"),"2.00 Ω");
  assert.equal(calculateTechnical(1,["254"],"series"),"10.00 inches");
+ assert.equal(calculateTechnical(1,["10"],"series","in"),"254.00 mm");
+ assert.equal(calculateTechnical(1,["0"],"series","in"),"");
  assert.equal(calculateTechnical(2,["50","40","30","5"],"series"),"55.00 litres");
  assert.equal(calculateTechnical(3,["500","12","80"],"series"),"52.08 A");
 });

@@ -17,6 +17,7 @@ const PUBLIC_PATHS = [
   "/tools",
   "/installation",
   "/learn",
+  "/sound-lab",
 ] as const;
 
 const EXCLUDED_PATH_PREFIXES = [

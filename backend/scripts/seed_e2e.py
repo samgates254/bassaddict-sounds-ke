@@ -1,5 +1,7 @@
 """Run via manage.py shell only with config.settings.e2e."""
 import os
+from datetime import timedelta
+from django.utils import timezone
 
 if os.environ.get("DJANGO_SETTINGS_MODULE") != "config.settings.e2e":
     raise RuntimeError("Browser fixtures require config.settings.e2e")
@@ -40,8 +42,9 @@ if product:
         "installation_date": "2025-01-01", "expiry_date": "2030-01-01",
         "terms": "Browser fixture only",
     })
-    ServiceRecord.objects.get_or_create(customer=user, vehicle=vehicle, performed_on="2025-06-01",
-        services="Browser inspection fixture")
+    ServiceRecord.objects.update_or_create(customer=user, vehicle=vehicle, performed_on="2025-06-01",
+        services="Browser inspection fixture", defaults={"equipment": "Browser fitted equipment",
+            "next_inspection": timezone.localdate() + timedelta(days=14)})
 
 from apps.services.models import CustomerNotification
 CustomerNotification.objects.get_or_create(customer=user, event_key="browser-panel-fixture",

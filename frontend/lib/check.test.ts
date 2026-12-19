@@ -382,6 +382,7 @@ test("robots.txt allows Googlebot on / and points to canonical sitemap.xml", () 
 
 test("sitemap includes published categories and installation projects",()=>{
   const entries=buildExtendedSitemap([], [{slug:"subwoofers"},{slug:"../bad"}], [{id:4},{id:-1}]);
+  assert.ok(entries.some(e=>e.url==="https://bassaddict.co.ke/sound-lab"));
   assert.ok(entries.some(e=>e.url==="https://bassaddict.co.ke/categories/subwoofers"));
   assert.ok(entries.some(e=>e.url==="https://bassaddict.co.ke/gallery/4"));
   assert.ok(!entries.some(e=>e.url.includes("../bad")||e.url.endsWith("/-1")));

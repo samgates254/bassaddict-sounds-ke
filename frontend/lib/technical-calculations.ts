@@ -1,5 +1,6 @@
 export type TechnicalTool=0|1|2|3;
-export function calculateTechnical(tool:TechnicalTool,values:string[],mode:"series"|"parallel"):string{
+export type SpeakerSizeUnit = "mm" | "in";
+export function calculateTechnical(tool:TechnicalTool,values:string[],mode:"series"|"parallel",sizeUnit:SpeakerSizeUnit="mm"):string{
  const finitePositive=(n:number)=>Number.isFinite(n)&&n>0;
  const format=(n:number,unit:string)=>Number.isFinite(n)&&n>0?`${n.toFixed(2)} ${unit}`:"";
  if(tool===0){
@@ -8,7 +9,9 @@ export function calculateTechnical(tool:TechnicalTool,values:string[],mode:"seri
   return format(mode==="series"?loads.reduce((a,b)=>a+b,0):1/loads.reduce((a,b)=>a+1/b,0),"Ω");
  }
  const numbers=Array.from({length:4},(_,i)=>values[i]?.trim()?Number(values[i]):NaN);
- if(tool===1)return finitePositive(numbers[0])?format(numbers[0]/25.4,"inches"):"";
+ if(tool===1)return finitePositive(numbers[0])
+  ?sizeUnit==="mm"?format(numbers[0]/25.4,"inches"):format(numbers[0]*25.4,"mm")
+  :"";
  if(tool===2){
   const [length,width,height,displacement]=numbers;
   return [length,width,height].every(finitePositive)&&Number.isFinite(displacement)&&displacement>=0

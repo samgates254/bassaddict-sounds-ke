@@ -8,7 +8,7 @@ import { getMySystems } from "@/lib/api/systems";
 import { getMyComparisons } from "@/lib/api/comparisons";
 import { getMyQuoteBriefs } from "@/lib/api/quote-briefs";
 import { getMyWarranties } from "@/lib/api/workshop";
-import { getNotifications } from "@/lib/api/history";
+import { getNotifications, getHistory } from "@/lib/api/history";
 import { enquiryTypeLabel, formatWhen, statusLabel } from "@/lib/format";
 import { RecentProducts } from "@/components/recent-products";
 import { getProducts } from "@/lib/api/products";
@@ -18,11 +18,15 @@ export const metadata: Metadata = { title: "My Bassaddict" };
 export default async function AccountPage() {
   const me = await getMe();
   if (!me.ok) return null;
-  const [garage, systems, comparisons, quotes, favorites, enquiries, warranties, notifications, products] = await Promise.all([
-    getGarage(), getMySystems(), getMyComparisons(), getMyQuoteBriefs(), getFavorites(), getMyEnquiries(), getMyWarranties(), getNotifications(), getProducts(),
+  const [garage, systems, comparisons, quotes, favorites, enquiries, warranties, notifications, products, history] = await Promise.all([
+    getGarage(), getMySystems(), getMyComparisons(), getMyQuoteBriefs(), getFavorites(), getMyEnquiries(), getMyWarranties(), getNotifications(), getProducts(), getHistory(),
   ]);
   const requests = enquiries.ok ? enquiries.data.filter(e => e.enquiry_type === "INSTALLATION") : null;
   const unread = notifications.ok ? notifications.data.filter(n => !n.read) : null;
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const inspections = history.ok ? history.data.filter(record => record.next_inspection && record.next_inspection >= today)
+    .sort((a, b) => (a.next_inspection || "").localeCompare(b.next_inspection || "")) : [];
+  const installed = warranties.ok ? warranties.data : [];
   const cards = [
     { label: "My Garage", count: garage.ok ? garage.data.length : null, href: "/account/garage", icon: CarFront, detail: "Registered vehicles" },
     { label: "Saved systems", count: systems.ok ? systems.data.length : null, href: "/account/systems", icon: Layers3, detail: "Audio plans" },
@@ -31,6 +35,7 @@ export default async function AccountPage() {
     { label: "Favorites", count: favorites.ok ? favorites.data.length : null, href: "/account/favorites", icon: Heart, detail: "Saved equipment" },
     { label: "Installations", count: requests?.length ?? null, href: "/account/installations", icon: Wrench, detail: "Workshop requests" },
     { label: "Warranties", count: warranties.ok ? warranties.data.length : null, href: "/account/warranties", icon: ShieldCheck, detail: "Private records" },
+    { label: "Service history", count: history.ok ? history.data.length : null, href: "/account/history", icon: Wrench, detail: "Workshop records" },
     { label: "Notifications", count: unread?.length ?? null, href: "/account/notifications", icon: Bell, detail: "Unread updates" },
   ];
   const latest = enquiries.ok ? enquiries.data[0] : undefined;
@@ -61,6 +66,22 @@ export default async function AccountPage() {
           <p className="line-clamp-3 whitespace-pre-wrap">{latest.message}</p>
         </div></div> : <p>No enquiries yet. Prepare a system brief to discuss with the workshop.</p>}
       <Link className="text-action" href="/account/enquiries">View all enquiries <ArrowRight size={16}/></Link>
+    </section>
+    <section className="account-activity">
+      <div className="account-section-heading"><p className="audio-kicker">Vehicle care</p><h2>Installed equipment</h2></div>
+      {!warranties.ok ? <p role="alert">Equipment records could not be loaded.</p> : installed.length ?
+        <div className="account-record-list">{installed.slice(0, 3).map(record => <Link key={record.id} href={`/account/warranties/${record.id}`}>
+          <strong>{record.product_name}</strong><span>{record.vehicle_name || "Vehicle not recorded"} · Installed {record.installation_date}</span>
+        </Link>)}</div> : <p>No workshop warranty equipment records yet.</p>}
+      <Link className="text-action" href="/account/warranties">View warranty records <ArrowRight size={16}/></Link>
+    </section>
+    <section className="account-activity">
+      <div className="account-section-heading"><p className="audio-kicker">Workshop schedule</p><h2>Maintenance reminders</h2></div>
+      {!history.ok ? <p role="alert">Service history could not be loaded.</p> : inspections.length ?
+        <div className="account-record-list">{inspections.slice(0, 3).map(record => <Link key={record.id} href="/account/history">
+          <strong>Inspection · {record.next_inspection}</strong><span>{record.vehicle_name || "Workshop service"}</span>
+        </Link>)}</div> : <p>No upcoming workshop inspections are recorded.</p>}
+      <Link className="text-action" href="/account/history">View service history <ArrowRight size={16}/></Link>
     </section>
     <RecentProducts products={products.ok ? products.data : []}/>
   </div>;

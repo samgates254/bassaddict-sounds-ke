@@ -123,7 +123,7 @@ export function SoundLab({ initialStyle, recommendations, catalogFallback }: Pro
     });
   }
 
-  return <main className="lab-page">
+  return <div className="lab-page">
     <div className="audio-container">
       <div className="lab-intro">
         <p className="audio-kicker"><span className="audio-indicator"/> Bassaddict listening experience</p>
@@ -220,5 +220,5 @@ export function SoundLab({ initialStyle, recommendations, catalogFallback }: Pro
           <button aria-label="Next photo" onClick={() => shiftPhoto(1)}><ChevronRight/></button></div>
       </div>
     </dialog>
-  </main>;
+  </div>;
 }

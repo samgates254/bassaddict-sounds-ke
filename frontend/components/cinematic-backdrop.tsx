@@ -6,7 +6,47 @@ import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 type Playback = "checking" | "poster" | "loading" | "playing" | "paused" | "error";
 type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
 
-export function CinematicBackdrop({ hasAudio = false }: { hasAudio?: boolean }) {
+const openingClips = {
+  tuning: {
+    label: "Workshop tuning",
+    poster: "/images/hero/tuning-video-poster.jpg",
+    sources: [{ src: "/videos/bassaddict-tuning-preview.mp4", type: "video/mp4" }],
+    hasAudio: true,
+  },
+  workshop: {
+    label: "Workshop reel",
+    poster: "/images/hero/opening-reel-poster.webp",
+    sources: [
+      { src: "/videos/hero-sound.webm", type: "video/webm" },
+      { src: "/videos/hero-sound.mp4", type: "video/mp4" },
+    ],
+    hasAudio: false,
+  },
+  unboxing: {
+    label: "Amplifier unboxing",
+    poster: "/images/sound-lab/unboxing-poster.webp",
+    sources: [{ src: "/videos/sound-lab/amplifier-unboxing.mp4", type: "video/mp4" }],
+    hasAudio: true,
+  },
+} as const;
+
+type OpeningClip = keyof typeof openingClips;
+
+export function CinematicBackdrop() {
+  const [clip, setClip] = useState<OpeningClip>("tuning");
+  return <>
+    <OpeningReelPlayer key={clip} clip={clip}/>
+    <label className="cinematic-clip-select">
+      <span className="sr-only">Opening reel</span>
+      <select value={clip} onChange={e => setClip(e.target.value as OpeningClip)}>
+        {Object.entries(openingClips).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
+      </select>
+    </label>
+  </>;
+}
+
+function OpeningReelPlayer({ clip }: { clip: OpeningClip }) {
+  const { poster, sources, hasAudio } = openingClips[clip];
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [playback, setPlayback] = useState<Playback>("checking");
@@ -82,18 +122,17 @@ export function CinematicBackdrop({ hasAudio = false }: { hasAudio?: boolean }) 
   }
 
   return <>
-    <div className="cinematic-backdrop" style={{ backgroundImage: "url(/images/hero/opening-reel-poster.webp)" }}>
+    <div className={`cinematic-backdrop ${clip !== "workshop" ? "cinematic-portrait" : ""}`} style={{ backgroundImage: `url("${poster}")` }}>
       {enabled && <video ref={video} muted={muted} loop playsInline preload="none"
-        aria-label="Bassaddict opening workshop reel"
-        poster="/images/hero/opening-reel-poster.webp"
+        aria-label={`Bassaddict opening video · ${openingClips[clip].label}`}
+        poster={poster}
         className={frameReady ? "is-ready" : ""}
         onLoadedData={() => setFrameReady(true)}
         onPlaying={() => setPlayback("playing")}
         onWaiting={() => setPlayback("loading")}
         onPause={() => setPlayback("paused")}
         onError={() => { setEnabled(false); setFrameReady(false); setPlayback("error"); }}>
-        <source src="/videos/hero-sound.webm" type="video/webm" />
-        <source src="/videos/hero-sound.mp4" type="video/mp4" />
+        {sources.map(source => <source key={source.src} src={source.src} type={source.type}/>)}
       </video>}
     </div>
     {playback !== "checking" && <div className="cinematic-controls" role="group" aria-label="Opening video controls">

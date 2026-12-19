@@ -37,7 +37,7 @@ export function PremiumHome({business,categories,products,services,catalogFallba
       <div className="showroom-inner">
         <div className="showroom-copy">
           <p className="audio-kicker"><span className="audio-indicator"/> Nairobi · Automotive audio specialists</p>
-          <h1>Addicted to Bass.<br/><span>Driven by Sound.</span></h1>
+          <h1>Find Your Sound.<br/><span>Build Your System.</span></h1>
           <p className="showroom-lede">Specialist car audio equipment, system planning and professional installation. Start with the sound you want.</p>
           <div className="audio-actions">
             <Link className="audio-primary" href="/build">Build Your System <ArrowRight size={19}/></Link>
@@ -62,7 +62,7 @@ export function PremiumHome({business,categories,products,services,catalogFallba
     </section>
     <section className="audio-section section-tinted"><div className="audio-container">
       <div className="section-heading"><div><p className="audio-kicker">Browse the catalog</p><h2>Shop by category</h2></div></div>
-      <div className="category-grid">{categories.map((c,i)=>{
+      <div className="category-grid bento-categories">{categories.map((c,i)=>{
         const p=products.find(p=>p.category?.slug===c.slug && p.primary_image);
         return <Link className="category-tile" key={c.slug} href={`/categories/${encodeURIComponent(c.slug)}`}>
           <div className="category-image">{p?.primary_image ? <img src={p.primary_image.image_url} alt="" loading="lazy"/> : <AudioLines size={36}/>}</div>
