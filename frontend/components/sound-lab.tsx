@@ -11,19 +11,7 @@ import { findSpec } from "@/lib/specifications";
 
 type Recommendation = { product: ProductListItem; kind: string; reasons: string[] };
 type Props = { initialStyle?: string; recommendations: Record<string, Recommendation[]>; catalogFallback: boolean };
-const featuredPhotos = [
-  { src: "/images/sound-lab/subwoofer.webp", alt: "Showroom subwoofer driver", label: "Subwoofer driver", category: "Subwoofers" },
-  { src: "/images/sound-lab/enclosure.webp", alt: "Subwoofer fitted in a showroom enclosure", label: "Subwoofer enclosure", category: "Subwoofers" },
-  { src: "/images/sound-lab/taramps-amplifier.webp", alt: "Silver Taramps amplifier on its box", label: "Taramps amplifier", category: "Amplifiers" },
-  { src: "/images/sound-lab/amplifier.webp", alt: "Dark amplifier on a showroom table", label: "Amplifier detail", category: "Amplifiers" },
-  { src: "/images/sound-lab/head-unit.webp", alt: "Pioneer head unit packaging", label: "Head unit packaging", category: "Head units" },
-  { src: "/images/sound-lab/kenwood-box.webp", alt: "Kenwood amplifier packaging", label: "Kenwood packaging", category: "Amplifiers" },
-  { src: "/images/sound-lab/accessory.webp", alt: "Audio accessory displayed in a clear case", label: "Audio accessory", category: "Accessories" },
-  { src: "/images/sound-lab/wiring.webp", alt: "Showroom audio wiring distribution blocks", label: "Wiring distribution", category: "Wiring" },
-];
-const photos = [...featuredPhotos, ...soundLabPhotos.slice(featuredPhotos.length).map((photo, i) => ({
-  ...photo, label: `${photo.label} · angle ${i + 1}`, alt: `${photo.alt}, alternate view`,
-}))];
+const photos = soundLabPhotos;
 const categories = ["All photos", "Subwoofers", "Amplifiers", "Head units", "Accessories", "Wiring"];
 
 function Spectrum({ engine }: { engine: SoundLabEngine | null }) {
@@ -205,7 +193,8 @@ export function SoundLab({ initialStyle, recommendations, catalogFallback }: Pro
           {categories.map(item => <button key={item} aria-pressed={item === category} onClick={() => { setCategory(item); setVisibleCount(12); }}>{item}</button>)}
         </div>
         <div className="lab-photo-grid">{filteredPhotos.slice(0, visibleCount).map(({ photo, i }) => <button key={photo.src} onClick={() => openPhoto(i)} className="lab-photo">
-          <div><img src={photo.src} alt={photo.alt} loading="lazy"/><Expand size={17}/></div><strong>{photo.label}</strong>
+          <div><img src={photo.src} alt={photo.alt} loading="lazy"/><Expand size={17}/></div>
+          <strong>{photo.label}</strong><p>{photo.description}</p>
         </button>)}</div>
         {visibleCount < filteredPhotos.length && <button className="lab-more-photos" onClick={() => setVisibleCount(n => n + 12)}>Show more photos ({filteredPhotos.length - visibleCount} remaining)</button>}
       </section>
@@ -215,8 +204,13 @@ export function SoundLab({ initialStyle, recommendations, catalogFallback }: Pro
       <div className="lab-dialog-content">
         <button className="lab-dialog-close" aria-label="Close photo gallery" onClick={() => dialog.current?.close()}><X size={22}/></button>
         <img src={photos[photoIndex].src} alt={photos[photoIndex].alt}/>
+        <div className="lab-dialog-caption"><h2>{photos[photoIndex].label}</h2>
+          <p>{photos[photoIndex].description}</p>
+          <Link className="text-action" href={`/products?search=${encodeURIComponent(photos[photoIndex].category)}`}
+            onClick={() => dialog.current?.close()}>Browse related equipment <ArrowRight size={16}/></Link>
+        </div>
         <div className="lab-dialog-nav"><button aria-label="Previous photo" onClick={() => shiftPhoto(-1)}><ChevronLeft/></button>
-          <span>{photos[photoIndex].label} · {filteredPhotos.findIndex(item => item.i === photoIndex) + 1} / {filteredPhotos.length}</span>
+          <span>{filteredPhotos.findIndex(item => item.i === photoIndex) + 1} / {filteredPhotos.length}</span>
           <button aria-label="Next photo" onClick={() => shiftPhoto(1)}><ChevronRight/></button></div>
       </div>
     </dialog>

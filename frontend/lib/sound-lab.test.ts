@@ -24,7 +24,10 @@ import { fileURLToPath } from "node:url";
 test("every supplied gallery image has a unique, local optimized asset", () => {
   assert.equal(soundLabPhotos.length, 59);
   assert.equal(new Set(soundLabPhotos.map(photo => photo.src)).size, soundLabPhotos.length);
+  assert.equal(new Set(soundLabPhotos.map(photo => photo.label)).size, soundLabPhotos.length);
   for (const photo of soundLabPhotos) {
     assert.ok(existsSync(fileURLToPath(new URL(`../public${photo.src}`, import.meta.url))), photo.src);
+    assert.ok(photo.description.length > 30, photo.src);
+    assert.ok(photo.alt && photo.category, photo.src);
   }
 });
