@@ -89,7 +89,8 @@ test("opening reel can switch to the supplied unboxing and control its audio", a
 test("workshop preview respects reduced motion and supports pausing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator(".spotlight-poster").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Play opening video" })).toBeVisible();
+  await page.getByRole("button", { name: "Play workshop preview" }).scrollIntoViewIfNeeded();
   await expect(page.locator(".spotlight-inline")).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator(".spotlight-inline")).toHaveCount(1);

@@ -167,8 +167,8 @@ test("dual coil subwoofer shows sourced RMS and per-coil impedance", async ({ pa
 test("workshop-only quote previews and preserves details", async ({ page }) => {
   await page.goto("/cart");
   await page.getByRole("textbox", { name: "Vehicle", exact: true }).fill("Toyota Axio");
-  await page.getByLabel("Sound goal").fill("Daily Driver");
-  await page.getByLabel("Installation preferences").fill("DSP tuning");
+  await page.getByRole("textbox", { name: "Sound goal", exact: true }).fill("Daily Driver");
+  await page.getByRole("textbox", { name: "Installation preferences", exact: true }).fill("DSP tuning");
   await page.getByText("Preview WhatsApp message").click();
   await expect(page.locator("pre")).toContainText("Vehicle: Toyota Axio");
   const link = page.getByRole("link", { name: "Request Quote via WhatsApp" });
@@ -486,8 +486,10 @@ test("audio guide search connects to a practical checklist and catalog equipment
   await page.getByRole("link", { name: "Audio fundamentals" }).click();
   await page.getByRole("textbox", { name: "Search guides" }).fill("impedance");
   await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("impedance");
   await expect.poll(() => new URL(page.url()).searchParams.get("topic")).toBe("Audio fundamentals");
   await page.getByRole("link", { name: "Understanding impedance", exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/understanding-impedance$/);
   await expect(page.getByRole("heading", { name: "Understanding impedance", level: 1 })).toBeVisible();
   const checklist = page.getByRole("heading", { name: "Before you enquire" }).locator("..");
   await checklist.getByRole("checkbox").first().check();
